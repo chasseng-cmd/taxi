@@ -42,6 +42,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}form{display:grid;gap:
 .s3{grid-template-columns:repeat(3,1fr)}.who{display:flex;gap:12px;align-items:center}.who svg{width:72px;height:72px;flex:none}
 .logo{width:58px;height:58px;display:block;flex:none;border-radius:15px;box-shadow:0 4px 14px #3a0d2455}.brand{display:flex;align-items:center;justify-content:center;gap:12px}
 select,input{font-size:16px}
+.face{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--g)}.pick{display:flex;align-items:center;gap:12px;position:relative}.pick svg{width:72px;height:72px;display:block}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.mlist{display:grid;gap:8px;max-height:46vh;overflow-y:auto}.msg{overflow-wrap:anywhere;max-width:85%}.box .msg:not(.me){background:var(--bg)}.acts{display:flex;gap:6px;flex:none}.bar .acts button{padding:6px 11px;font-size:15px}.bar .brand{gap:8px}.bar h1{font-size:17px}.bar #supb.new{background:var(--g);color:#3a0d24}.trk .face{width:96px;height:96px}
 </style></head><body><div id="wrap">
 <div class="hero" id="hero"><svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b0f37"/><stop offset=".55" stop-color="#e8507f"/><stop offset="1" stop-color="#ffc793"/></linearGradient>
@@ -78,7 +79,7 @@ select,input{font-size:16px}
 <path d="M184 194c4-50 30-76 72-76s68 26 72 76c-26-34-118-34-144 0Z" fill="#8e1244"/>
 <path d="M207 212q14 13 29 0M276 212q14 13 29 0" stroke="#4a0d2b" stroke-width="8" fill="none" stroke-linecap="round"/>
 <circle cx="205" cy="238" r="12" fill="#f4959f" opacity=".75"/><circle cx="307" cy="238" r="12" fill="#f4959f" opacity=".75"/>
-<path d="M234 255q22 20 44 0" stroke="#cf2463" stroke-width="9" fill="none" stroke-linecap="round"/></svg><h1>تكسي بنات النجف</h1></div><button data-a="out">خروج</button></div>
+<path d="M234 255q22 20 44 0" stroke="#cf2463" stroke-width="9" fill="none" stroke-linecap="round"/></svg><h1>تكسي بنات النجف</h1></div><div class="acts"><button id="supb" data-a="support" hidden>الدعم</button><button data-a="out">خروج</button></div></div>
 <div id="map" hidden></div><div id="v"><p>جاري الفتح…</p></div></div><div id="toast" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script type="module" src="app.js?v=4"></script></body></html>
+<script type="module" src="app.js?v=5"></script></body></html>

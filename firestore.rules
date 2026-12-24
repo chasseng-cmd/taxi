@@ -25,12 +25,14 @@ service cloud.firestore {
 
     match /drivers/{id} {
       allow get: if signed() && (uid() == id || admin());
-      allow list: if admin();
+      allow list, delete: if admin();
       allow create: if signed() && uid() == id
-        && now().keys().hasOnly(['name', 'phone', 'car', 'plate', 'fem', 'ok', 'sub', 'claim', 'payTo'])
+        && now().keys().hasOnly(['name', 'phone', 'car', 'plate', 'fem', 'ok', 'sub', 'claim', 'payTo', 'photo'])
+        && now().get('photo', '') is string && now().get('photo', '').size() <= 60000
         && now().payTo is string && now().payTo.size() <= 200
         && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
-      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo'])
+      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto'])
+        && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200);
     }
 
@@ -41,6 +43,20 @@ service cloud.firestore {
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
       allow delete: if signed() && (uid() == id || admin());
+    }
+
+    match /support/{id} {
+      function last() { return now().msgs[now().msgs.size() - 1]; }
+      allow get: if signed() && (uid() == id || admin());
+      allow list, delete: if admin();
+      allow create: if admin() || (signed() && uid() == id
+        && now().keys().hasOnly(['name', 'phone', 'role', 'msgs', 'at', 'open', 'seen'])
+        && myPhone(now().phone) && now().name is string && now().name.size() < 60
+        && now().msgs.size() == 1 && last().w == 'u' && last().t is string && last().t.size() <= 500);
+      allow update: if admin() || (signed() && uid() == id && (ch().hasOnly(['seen'])
+        || (ch().hasOnly(['msgs', 'at', 'open']) && now().msgs.hasAll(resource.data.msgs)
+          && now().msgs.size() == resource.data.msgs.size() + 1 && now().msgs.size() <= 300
+          && last().w == 'u' && last().t is string && last().t.size() <= 500)));
     }
 
     match /trips/{id} {
@@ -72,6 +88,7 @@ service cloud.firestore {
         || (drv() && old().status == 'search' && to('acc') && ch().hasOnly(['status', 'drv']) && active()
             && now().drv.phone == me().phone && now().drv.plate == me().plate && now().drv.name == me().name
             && now().drv.payTo == me().payTo && now().drv.fem == me().fem
+            && now().drv.get('photo', '') == me().get('photo', '')
             && (old().want == '' || (old().want == 'f') == me().fem))
         // السايق يأكد وصول الأجرة إلى حسابه
         || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed']
