@@ -21,6 +21,7 @@ f:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fi
 m:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#ffe7b3"/><path d="M12 96q2-26 36-28 34 2 36 28Z" fill="#0c6a5a"/><path d="M39 58h18v13q-9 8-18 0Z" fill="#dba679"/><path d="M48 19c-13 0-18 9-18 21s7 25 18 25 18-13 18-25-5-21-18-21Z" fill="#efbd92"/><path d="M29 41c-3-18 6-27 20-27s21 9 18 27c-3-8-6-12-10-13-8 3-17 3-22 1-3 3-5 7-6 12Z" fill="#2b1710"/><path d="M36 39q4-3 8-1M52 38q4-2 8 1" stroke="#2b1710" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="40" cy="44" r="2.500" fill="#2b1710"/><circle cx="56" cy="44" r="2.500" fill="#2b1710"/><path d="M39 54q9-6 18 0-9 1-18 0Z" fill="#2b1710"/><path d="M43 58q5 3 10 0" stroke="#a85a44" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 96a24 22 0 0 1 48 0" fill="none" stroke="#2b0b1a" stroke-width="6"/></svg>',
 a:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#fff"/><path d="M12 62q0-13 10-15l10-3q8-14 20-14h4q12 1 18 14l5 2q8 3 6 16Z" fill="#f5a623"/><path d="M36 43q7-9 13-9v9ZM54 34q9 0 14 9H54Z" fill="#4a1029"/><rect x="42" y="23" width="18" height="8" rx="3" fill="#cf2463"/><circle cx="30" cy="63" r="8" fill="#2b0b1a"/><circle cx="68" cy="63" r="8" fill="#2b0b1a"/><circle cx="30" cy="63" r="3.500" fill="#ffd9e6"/><circle cx="68" cy="63" r="3.500" fill="#ffd9e6"/></svg>'};
 const wants=w=>`<div class="who3">${[['m','سايق'],['f','سايقة'],['','الأقرب']].map(([k,l])=>`<button data-want="${k}" aria-pressed="${w===k}">${PIC[k||'a']}<span>${l}</span></button>`).join('')}</div>`;
+let mode='a';const adm=()=>isAdmin&&mode==='a';
 let db,auth,U=null,me=null,isAdmin=false,cfg=DEF,D=null,T=null,view='',subs=[],pick=null,dest=null,route=null,sel={from:'حي الأمير',to:'المناذرة',pay:'m',want:''},reg=null;
 let pos=null,watch=null,online=false,lastPush=0,offerTimer=0,wake=null,hist=[],A={drivers:[],active:[]};
 
@@ -65,7 +66,9 @@ function login(){const i=(id,l,x='')=>`<label>${l}<input id="${id}" required ${x
  <form id="auth">${reg?i('name','الاسم','maxlength="50" autocomplete="name"'):''}${i('phone','رقم الموبايل','type="tel" inputmode="tel" autocomplete="username" placeholder="07xxxxxxxxx"')}${i('pass','كلمة المرور',`type="password" minlength="6" autocomplete="${reg?'new-password':'current-password'}"`)}
  ${reg==='d'?i('car','نوع السيارة ولونها','maxlength="50"')+i('plate','رقم السيارة','maxlength="20"')+'<label>السايق<select id="fem"><option value="0">رجل</option><option value="1">امرأة</option></select></label>'+`<label>حساب استلام الأجرة بالماستر<input id="payto" maxlength="200"></label><p class="m">${PAYHINT} تگدر تضيفه بعدين.</p>`:''}
  <button class="main">${reg?'إنشاء الحساب':'دخول'}</button></form><button class="ghost" data-a="reg">${reg?'عندي حساب':'إنشاء حساب جديد'}</button>`}
-document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='auth')return;const b=e.target.querySelector('.main'),g=i=>$(i).value.trim(),phone=norm(g('phone'));if(!phone)return toast('اكتب رقم الموبايل بصيغة 07xxxxxxxxx.');b.disabled=true;
+document.addEventListener('submit',async e=>{e.preventDefault();
+ if(e.target.id==='mycar'){const v=i=>$(i).value.trim();if(isCard(v('payto')))return toast(CARDMSG);return setDoc(doc(db,'drivers',U.uid),{name:me.name,phone:me.phone,car:v('car'),plate:v('plate'),fem:me.g==='f',payTo:v('payto'),ok:0,sub:Timestamp.fromMillis(0),claim:false}).catch(fail)}
+ if(e.target.id!=='auth')return;const b=e.target.querySelector('.main'),g=i=>$(i).value.trim(),phone=norm(g('phone'));if(!phone)return toast('اكتب رقم الموبايل بصيغة 07xxxxxxxxx.');b.disabled=true;
  try{if(!reg)await signInWithEmailAndPassword(auth,mail(phone),$('pass').value);
   else{const f={name:g('name'),phone,role:reg==='d'?'d':'c',g:reg==='d'?($('fem').value==='1'?'f':'m'):reg},x=reg==='d'?{car:g('car'),plate:g('plate'),fem:$('fem').value==='1',payTo:$('payto').value.trim()}:null;if(x&&isCard(x.payTo)){b.disabled=false;return toast(CARDMSG)}booting=true;const{user}=await createUserWithEmailAndPassword(auth,mail(phone),$('pass').value);
    if(x)await setDoc(doc(db,'drivers',user.uid),{name:f.name,phone,...x,ok:0,sub:Timestamp.fromMillis(0),claim:false});await setDoc(doc(db,'users',user.uid),f);booting=false;await start(user)}}
@@ -75,13 +78,13 @@ const listen=(q,f)=>subs.push(onSnapshot(q,f,fail));
 const rows=s=>s.docs.map(d=>({id:d.id,...d.data()})),byNew=(a,b)=>(b.created?.toMillis()??9e15)-(a.created?.toMillis()??9e15);
 async function start(u){U=u;subs.forEach(f=>f());subs=[];T=D=null;hist=[];
  const m=await getDoc(doc(db,'users',u.uid));if(!m.exists()){me=null;view='broken';return draw()}
- me=m.data();isAdmin=(await getDoc(doc(db,'admins',u.uid))).exists();view=isAdmin?'admin':'app';
+ me=m.data();isAdmin=(await getDoc(doc(db,'admins',u.uid))).exists();if(isAdmin)me.role=mode==='d'?'d':'c';view=adm()?'admin':'app';for(const k in mk)pin(k,null);route=null;draw();
  listen(doc(db,'config','main'),s=>{cfg=s.exists()?{...DEF,...s.data(),rate:{...DEF.rate,...s.data().rate}}:DEF;draw()});
- if(isAdmin){listen(collection(db,'drivers'),s=>{A.drivers=rows(s);draw()});listen(query(collection(db,'trips'),where('status','in',['search','acc','here','ride'])),s=>{A.active=rows(s);draw()});return}
+ if(adm()){listen(collection(db,'drivers'),s=>{A.drivers=rows(s);draw()});listen(query(collection(db,'trips'),where('status','in',['search','acc','here','ride'])),s=>{A.active=rows(s);draw()});return}
  $('map').hidden=false;initMap();setTimeout(()=>map.invalidateSize(),50);
  if(me.role==='c'){listen(query(collection(db,'trips'),where('cust','==',u.uid),where('status','in',['search','rejected','none','acc','here','ride','done'])),s=>setTrip(rows(s).sort(byNew)[0]||null));
   locate().then(p=>{pick=p;draw();calcRoute();drawMap(true)},()=>toast('فعّل الموقع، أو اضغط على مكانك بالخريطة.'))}
- else{listen(doc(db,'drivers',u.uid),s=>{D=s.data();if(online&&!canWork())offline();draw()});
+ else{listen(doc(db,'drivers',u.uid),s=>{D=s.data()||false;if(online&&!canWork())offline();draw()});
   listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['search','acc','here','ride'])),s=>setTrip(rows(s).filter(t=>t.status!=='search'||!t.created||Date.now()-t.created.toMillis()<6e5).sort((a,b)=>(a.status==='search')-(b.status==='search')||byNew(a,b))[0]||null));
   listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['done','closed'])),s=>{hist=rows(s);draw()})}}
 function setTrip(t){const old=T;T=t;const fresh=t&&(!old||old.id!==t.id||old.status!==t.status);
@@ -130,7 +133,9 @@ function cust(){
  if(T.status==='done')return`<h2>الحمد لله على السلامة</h2><div class="card"><span>${T.pay==='m'?'حوّل الأجرة إلى ماستر '+esc(T.drv.name):'الدفع نقدي للسايق'}</span><div class="big">${iq(T.fare)}</div>${T.paid==='claimed'?'<span>بانتظار تأكيد السايق</span>':T.paid==='ok'?'<span>تم تأكيد الدفع</span>':''}</div>${T.paid==='no'?payBox(T.drv.payTo)+`<button class="main" data-a="paid">حوّلت المبلغ</button>`:''}
   <div class="box"><h3>تقييم ${esc(T.drv.name)}</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${T.rate>=i?'s':''}" aria-label="${ar(i)} نجوم">★</button>`).join('')}</div></div>${T.paid==='no'?'':'<button class="main" data-a="close">رحلة جديدة</button>'}`;
  return steps(T.status)+`<div class="box"><div class="who">${PIC[T.drv.fem?'f':'m']}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${ar(esc(T.drv.plate))}</div><div class="row">${tel(T.drv.phone,'اتصال')}</div><p>رمز الرحلة <b>${ar(esc(T.code))}</b>. اسأل السايق عن الرمز قبل الصعود، لازم يكون نفسه.</p></div><button data-a="share">مشاركة معلومات الرحلة ويه الأهل</button><div class="row"><b>${iq(T.fare)}</b><span>${T.pay==='m'?'ماستر':'نقدي'}</span></div>${T.status==='ride'?'':chat(['أنا يم الباب','دقيقتين وأنزل','وين وصلت؟'])+'<button data-a="cancel">إلغاء الطلب</button>'}`}
-function driver(){if(!D)return'<p>جاري الفتح…</p>';
+const tabs=()=>`<div class="seg s3">${[['a','الإدارة'],['c','الزبون'],['d','السايق']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>`;
+const myCar=()=>`<h2>سجل سيارتك كسايق</h2><p class="m">بعد التسجيل اقبل الطلب من شاشة الإدارة.</p><form id="mycar"><label>نوع السيارة ولونها<input id="car" required maxlength="50"></label><label>رقم السيارة<input id="plate" required maxlength="20"></label><label>حساب استلام الأجرة بالماستر<input id="payto" maxlength="200"></label><p class="m">${PAYHINT} تگدر تضيفه بعدين.</p><button class="main">تسجيل</button></form>`;
+function driver(){if(D===null)return'<p>جاري الفتح…</p>';if(D===false)return myCar();
  if(D.ok!==1)return`<h2>${D.ok===0?'حسابك بانتظار الموافقة':'الحساب موقوف'}</h2><p>${D.ok===0?'الإدارة تراجع معلوماتك، وتنفتح الشاشة أول ما توافق.'+(cfg.rate.free?' أول '+ar(cfg.rate.free)+' يوم مجاناً بدون دفع.':''):'راجع إدارة التطبيق.'}</p>`;
  const left=Math.max(0,Math.ceil((D.sub.toMillis()-Date.now())/864e5));let h='';
  if(T&&T.status==='search')h=`<div class="box"><h2>طلب جديد</h2><p>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})<br>من <b>${esc(T.from.n)}</b>${pos?'، يبعد عنك '+ar(hav(pos,T.from.at).toFixed(1))+' كم':''}<br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div><p class="m">${T.pay==='m'?'ماستر':'نقدي'}، ${esc(T.label)}</p><button class="main" data-a="accept">اقبل الطلب</button><button data-a="reject">رفض</button></div>`;
@@ -147,9 +152,9 @@ function admin(){const pl=d=>d.plate.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩
  <div class="box"><h3>الأسعار بالدينار</h3><div class="nums">${F.map(([k,l])=>`<label>${l}<input data-rate="${k}" type="number" min="0" value="${cfg.rate[k]}"></label>`).join('')}</div><label>حساب استلام الاشتراكات بالماستر<input data-pay value="${esc(cfg.payTo)}" maxlength="200"></label><p class="m">يظهر للسواق وقت تجديد الاشتراك. ${PAYHINT}</p></div>
  <div class="box"><h3>الأحياء</h3><p class="m">اضغط على الحي حتى يصير قريب أو بعيد. الغامق بعيد.</p><div class="q">${cfg.places.map((p,i)=>city(p)?`<button data-far="${i}" class="${p.far?'far':''}">${esc(p.n)}</button>`:'').join('')}</div><label>حي جديد<input id="np" maxlength="40"></label><button data-a="addp">إضافة الحي</button></div>
  <div class="box"><h3>السواق</h3>${A.drivers.filter(d=>d.ok).map(d=>`<div class="li">${info(d)}<span class="m">${d.ok!==1?'موقوف':d.sub.toMillis()>Date.now()?'باقي '+ar(Math.ceil((d.sub.toMillis()-Date.now())/864e5))+' يوم':'بدون اشتراك'}</span><div class="row"><button class="f" data-add="${d.id}">زيادة ٣٠ يوم</button>${d.ok===1?`<button class="f" data-stop="${d.id}">إيقاف</button>`:`<button class="f" data-ok="${d.id}">تفعيل</button>`}</div></div>`).join('')||'<p class="m">بعد ماكو سواق.</p>'}</div>`}
-function draw(){const a=document.activeElement;if(a?.matches?.('#v input')&&(view==='admin'||a.dataset&&'mypay'in a.dataset)){draw.w=true;return}
- $('hero').hidden=!!me;$('bar').hidden=!me;if(!me||isAdmin)$('map').hidden=true;
- $('v').innerHTML=!U?login():view==='broken'?'<h2>الحساب غير مكتمل</h2><p>سوي حساب جديد أو راجع الإدارة.</p><button data-a="out">خروج</button>':isAdmin?admin():(me.role==='c'?cust():driver())+`<p class="m">رمز الحساب: <bdi>${esc(U.uid)}</bdi></p>`}
+function draw(){const a=document.activeElement;if(a?.matches?.('#v input')&&(view==='admin'||a.closest('#mycar')||'mypay'in a.dataset)){draw.w=true;return}
+ $('hero').hidden=!!me;$('bar').hidden=!me;if(!me||adm())$('map').hidden=true;
+ $('v').innerHTML=!U?login():view==='broken'?'<h2>الحساب غير مكتمل</h2><p>سوي حساب جديد أو راجع الإدارة.</p><button data-a="out">خروج</button>':(isAdmin?tabs():'')+(adm()?admin():(me.role==='c'?cust():driver())+`<p class="m">رمز الحساب: <bdi>${esc(U.uid)}</bdi></p>`)}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false;draw()}},150));
 
 const drvRef=i=>doc(db,'drivers',i),tripRef=()=>doc(db,'trips',T.id),saveCfg=x=>{cfg={...cfg,...x};return setDoc(doc(db,'config','main'),cfg)};
@@ -160,7 +165,8 @@ const act={reg(){reg=reg?null:'f';draw()},async out(){if(online)await offline();
  addp(){const n=$('np').value.trim();if(!n||cfg.places.some(p=>p.n===n))return toast(n?'هذا الحي موجود.':'اكتب اسم الحي.');return saveCfg({places:[...cfg.places,P(n,'n')]})}};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.closest('form')&&!d.reg)return;
  try{b.disabled=true;
-  if(d.a)await act[d.a]();else if(d.reg){reg=d.reg;draw()}else if('want'in d){sel.want=d.want;draw()}
+  if(d.mode){if(d.mode!==mode){if(online)await offline();mode=d.mode;T=D=null;clearTimeout(offerTimer);await start(U)}}
+  else if(d.a)await act[d.a]();else if(d.reg){reg=d.reg;draw()}else if('want'in d){sel.want=d.want;draw()}
   else if('msg'in d)await updateDoc(tripRef(),{msgs:arrayUnion({w:me.role,t:b.textContent,k:Date.now()})});
   else if(d.star)await updateDoc(tripRef(),{rate:+d.star});else if(d.step)await setSt(T.status,{status:d.step});
   else if(d.ok){const x=A.drivers.find(y=>y.id===d.ok);await updateDoc(drvRef(d.ok),x.sub.toMillis()===0&&cfg.rate.free?{ok:1,sub:Timestamp.fromMillis(Date.now()+cfg.rate.free*864e5)}:{ok:1})}
@@ -177,4 +183,4 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
 
 if(!firebaseConfig.apiKey)$('v').innerHTML='<h2>بعد باقي ربط Firebase</h2><p>الصق إعدادات المشروع بملف config.js.</p>';
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
- onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(fail);else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=false;clearTimeout(offerTimer);draw()}})}
+ onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(fail);else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=false;mode='a';clearTimeout(offerTimer);draw()}})}
