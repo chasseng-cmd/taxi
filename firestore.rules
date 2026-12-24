@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function uid() { return request.auth.uid; }
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function me() { return get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data; }
+    function active() { return me().ok == 1 && me().sub > request.time; }
+    function now() { return request.resource.data; }
+    function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
+
+    // المدير يضاف يدوياً من شاشة Firebase فقط
+    match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
+
+    match /config/{id} { allow read: if signed(); allow write: if admin(); }
+
+    match /users/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list: if admin();
+      allow create: if signed() && uid() == id && now().keys().hasOnly(['name', 'phone', 'role', 'g'])
+        && now().g in ['m', 'f']
+        && now().role in ['c', 'd'] && myPhone(now().phone) && now().name is string && now().name.size() < 60;
+    }
+
+    match /drivers/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list: if admin();
+      allow create: if signed() && uid() == id
+        && now().keys().hasOnly(['name', 'phone', 'car', 'plate', 'fem', 'ok', 'sub', 'claim', 'payTo'])
+        && now().payTo is string && now().payTo.size() <= 200
+        && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
+      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo'])
+        && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200);
+    }
+
+    match /live/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && uid() == id && active()
+        && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at'])
+        && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
+        && now().card == (me().payTo != '');
+      allow delete: if signed() && (uid() == id || admin());
+    }
+
+    match /trips/{id} {
+      function old() { return resource.data; }
+      function cust() { return signed() && old().cust == uid(); }
+      function drv() { return signed() && old().offer == uid(); }
+      function to(s) { return now().status == s; }
+      function chat() { return ch().hasOnly(['msgs']) && old().status in ['acc', 'here'] && now().msgs.size() <= 40; }
+
+      allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin());
+      allow create: if signed() && now().cust == uid() && now().offer != uid() && to('search')
+        && now().fare is number && now().fare > 0 && now().created == request.time
+        && now().drv == null
+        && (now().want == '' || (now().want in ['m', 'f']
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.g == 'f'))
+        && ((now().pay == 'm' && now().paid == 'no') || (now().pay == 'c' && now().paid == 'cash'));
+
+      allow update: if
+        (admin() && ch().hasOnly(['paid', 'status']))
+        // الزبون: تحويل الطلب أو إلغاؤه
+        || (cust() && old().status in ['search', 'rejected', 'none'] && ch().hasOnly(['offer', 'tried', 'status'])
+            && now().status in ['search', 'none', 'cancel'] && now().offer != uid())
+        || (cust() && old().status in ['acc', 'here'] && ch().hasOnly(['status']) && to('cancel'))
+        || (cust() && old().status == 'done' && ch().hasOnly(['status', 'rate', 'paid'])
+            && now().status in ['done', 'closed']
+            && (now().paid == old().paid || (old().paid == 'no' && now().paid == 'claimed')))
+        || ((cust() || drv()) && chat())
+        // السايق
+        || (drv() && old().status == 'search' && to('acc') && ch().hasOnly(['status', 'drv']) && active()
+            && now().drv.phone == me().phone && now().drv.plate == me().plate && now().drv.name == me().name
+            && now().drv.payTo == me().payTo && now().drv.fem == me().fem
+            && (old().want == '' || (old().want == 'f') == me().fem))
+        // السايق يأكد وصول الأجرة إلى حسابه
+        || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed']
+            && ch().hasOnly(['paid']) && now().paid == 'ok')
+        || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
+        || (drv() && old().status == 'acc' && to('here') && ch().hasOnly(['status']))
+        || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status']))
+        || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status']))
+        || (drv() && old().status in ['acc', 'here', 'ride'] && ch().hasOnly(['dloc']));
+    }
+  }
+}

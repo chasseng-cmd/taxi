@@ -1,0 +1,180 @@
+import {firebaseConfig} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+const $=i=>document.getElementById(i),L=window.L;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const iq=n=>ar(Math.round(n||0).toLocaleString('en-US').replace(/,/g,'٬'))+' د.ع';
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)};
+const fail=e=>{console.error(e);toast(e?.code==='permission-denied'?'العملية مو مسموحة لهذا الحساب.':e?.code==='unavailable'?'ماكو اتصال بالإنترنت.':'صار خطأ، حاول مرة ثانية.')};
+
+// الأسعار والأماكن الابتدائية، تتعدل من لوحة الإدارة
+const P=(n,z,far=false,at=null)=>({n,z,far,at});
+const DEF={rate:{near:3000,far:4000,man:6000,km:250,sub:25000,free:30,off:0},payTo:'',places:[
+ ...['المدينة القديمة','حي السعد','حي الأمير','حي الغدير','حي الحنانة','حي الزهراء','حي الإمام الحسن','حي المعلمين','حي الكرامة'].map(n=>P(n,'n')),
+ ...['حي الأنصار','حي القدس','حي القادسية','حي الجامعة','حي السلام','حي المكرمة','حي النصر','حي النداء','المجمعات السكنية','مطار النجف'].map(n=>P(n,'n',true)),
+ P('الكوفة','k',true),P('المناذرة','m'),P('الحيرة','o'),P('المشخاب','o'),P('ناحية القادسية','o'),P('كربلاء','o',false,[32.616,44.025]),P('بغداد','o',false,[33.315,44.366])]};
+const PIC={
+f:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#ffd9e6"/><path d="M12 96q2-26 36-28 34 2 36 28Z" fill="#5b0f37"/><path d="M48 12c-20 0-27 16-26 33 1 15-3 24-7 31 18 10 48 10 66 0-4-7-8-16-7-31 1-17-6-33-26-33Z" fill="#cf2463"/><path d="M48 23c-12 0-17 9-17 20s7 22 17 22 17-11 17-22-5-20-17-20Z" fill="#f6c9a4"/><path d="M31 41c1-13 8-19 17-19s16 6 17 19c-6-8-28-8-34 0Z" fill="#e8507f"/><path d="M36 40q4-3 8 0M52 40q4-3 8 0" stroke="#4a1029" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="40" cy="45" r="2.600" fill="#2b0b1a"/><circle cx="56" cy="45" r="2.600" fill="#2b0b1a"/><path d="M42 55q6 5 12 0" stroke="#cf2463" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="36" cy="51" r="3" fill="#f39aa8" opacity=".7"/><circle cx="60" cy="51" r="3" fill="#f39aa8" opacity=".7"/><path d="M30 66q18 12 37-2-2 14-18 15-14 0-19-13Z" fill="#a8275b"/><path d="M24 96a24 22 0 0 1 48 0" fill="none" stroke="#2b0b1a" stroke-width="6"/></svg>',
+m:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#ffe7b3"/><path d="M12 96q2-26 36-28 34 2 36 28Z" fill="#0c6a5a"/><path d="M39 58h18v13q-9 8-18 0Z" fill="#dba679"/><path d="M48 19c-13 0-18 9-18 21s7 25 18 25 18-13 18-25-5-21-18-21Z" fill="#efbd92"/><path d="M29 41c-3-18 6-27 20-27s21 9 18 27c-3-8-6-12-10-13-8 3-17 3-22 1-3 3-5 7-6 12Z" fill="#2b1710"/><path d="M36 39q4-3 8-1M52 38q4-2 8 1" stroke="#2b1710" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="40" cy="44" r="2.500" fill="#2b1710"/><circle cx="56" cy="44" r="2.500" fill="#2b1710"/><path d="M39 54q9-6 18 0-9 1-18 0Z" fill="#2b1710"/><path d="M43 58q5 3 10 0" stroke="#a85a44" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 96a24 22 0 0 1 48 0" fill="none" stroke="#2b0b1a" stroke-width="6"/></svg>',
+a:'<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#fff"/><path d="M12 62q0-13 10-15l10-3q8-14 20-14h4q12 1 18 14l5 2q8 3 6 16Z" fill="#f5a623"/><path d="M36 43q7-9 13-9v9ZM54 34q9 0 14 9H54Z" fill="#4a1029"/><rect x="42" y="23" width="18" height="8" rx="3" fill="#cf2463"/><circle cx="30" cy="63" r="8" fill="#2b0b1a"/><circle cx="68" cy="63" r="8" fill="#2b0b1a"/><circle cx="30" cy="63" r="3.500" fill="#ffd9e6"/><circle cx="68" cy="63" r="3.500" fill="#ffd9e6"/></svg>'};
+const wants=w=>`<div class="who3">${[['m','سايق'],['f','سايقة'],['','الأقرب']].map(([k,l])=>`<button data-want="${k}" aria-pressed="${w===k}">${PIC[k||'a']}<span>${l}</span></button>`).join('')}</div>`;
+let db,auth,U=null,me=null,isAdmin=false,cfg=DEF,D=null,T=null,view='',subs=[],pick=null,dest=null,route=null,sel={from:'حي الأمير',to:'المناذرة',pay:'m',want:''},reg=null;
+let pos=null,watch=null,online=false,lastPush=0,offerTimer=0,wake=null,hist=[],A={drivers:[],active:[]};
+
+/* الحساب بالمتر بين نقطتين */
+const hav=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r,y=(b[1]-a[1])*r,h=Math.sin(x/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const place=n=>cfg.places.find(p=>p.n===n)||cfg.places[0],city=p=>p.z==='n'||p.z==='k';
+function fare(){const a=place(sel.from),b=place(sel.to),r=cfg.rate;if(a===b)return{e:'الوجهة لازم تختلف عن مكان الانطلاق.'};
+ if(city(a)&&city(b))return a.far||b.far?{f:r.far,l:'أحياء بعيدة، سعر ثابت'}:{f:r.near,l:'أحياء قريبة، سعر ثابت'};
+ if((a.z==='m'&&b.z==='n')||(a.z==='n'&&b.z==='m'))return{f:r.man,l:'النجف والمناذرة، سعر ثابت'};
+ if(!pick||!dest)return{e:'حدد نقطة الانطلاق والوجهة على الخريطة حتى ينحسب السعر.'};
+ if(!route)return{e:'نحسب المسافة…'};
+ return{f:Math.max(r.far,Math.ceil(route.km*r.km/250)*250),l:(route.est?'مسافة تقديرية ':'مسافة الطريق ')+ar(route.km.toFixed(1))+' كم'}}
+const gpsFare=()=>{const a=place(sel.from),b=place(sel.to);return a!==b&&!(city(a)&&city(b))&&!((a.z==='m'&&b.z==='n')||(a.z==='n'&&b.z==='m'))};
+let rq=0;
+async function calcRoute(){route=null;const n=++rq;drawMap();if(!pick||!dest||!gpsFare())return;let r;
+ try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pick[1]},${pick[0]};${dest[1]},${dest[0]}?overview=simplified&geometries=geojson`,{signal:c.signal})).json();
+  r={km:j.routes[0].distance/1000,line:j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]])}}catch(e){r={km:hav(pick,dest)*1.3,est:true,line:[pick,dest]}}
+ if(n===rq){route=r;draw();drawMap(true)}}
+
+const subPrice=()=>Math.round(cfg.rate.sub*(1-cfg.rate.off/100)/250)*250;
+/* الخريطة */
+let map,mk={},line;
+const icon=c=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}"></div>`,iconSize:[24,24],iconAnchor:[12,12]});
+function initMap(){if(map)return;map=L.map('map',{zoomControl:false}).setView([32.0,44.34],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ map.on('click',e=>{if(me?.role!=='c'||T)return;const p=[e.latlng.lat,e.latlng.lng];if(gpsFare()&&pick)dest=p;else pick=p;draw();calcRoute()})}
+function pin(k,p,c,drag){if(!p){mk[k]?.remove();delete mk[k];return}
+ if(!mk[k]){mk[k]=L.marker(p,{icon:icon(c),draggable:true}).addTo(map);if(drag)mk[k].on('dragend',e=>{const q=e.target.getLatLng();drag([q.lat,q.lng]);draw();calcRoute()})}
+ mk[k].setLatLng(p);T||!drag?mk[k].dragging.disable():mk[k].dragging.enable()}
+function drawMap(fit){if(!map||$('map').hidden)return;
+ if(me.role==='c'){pin('a',T?T.from.at:pick,'#cf2463',p=>pick=p);pin('b',T?T.to.at:gpsFare()?dest:null,'#ffc44d',p=>dest=p);pin('d',T&&['acc','here','ride'].includes(T.status)?T.dloc:null,'#0c6a5a')}
+ else{const on=T&&['search','acc','here','ride'].includes(T.status);pin('a',on?T.from.at:null,'#cf2463');pin('b',on?T.to.at:null,'#ffc44d');pin('d',pos,'#0c6a5a')}
+ line?.remove();line=null;if(me.role==='c'&&!T&&route&&gpsFare())line=L.polyline(route.line,{color:'#cf2463',weight:6}).addTo(map);
+ if(fit){const g=Object.values(mk).map(m=>m.getLatLng());if(g.length>1)map.fitBounds(L.latLngBounds(g).pad(.25));else if(g[0])map.setView(g[0],15)}}
+const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),no,{enableHighAccuracy:true,timeout:15000}):no());
+
+/* الدخول */
+const isCard=v=>/\d{16}/.test(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'')),CARDMSG='هذا يشبه رقم بطاقة، ما انحفظ. استخدم رقم المحفظة أو رابط الدفع أو رقم الحساب.',PAYHINT='رقم المحفظة أو رابط الدفع أو رقم الحساب المربوط بالماستر، مو رقم البطاقة نفسه.';
+const norm=p=>{p=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('964'))p=p.slice(3);p=p.replace(/^0/,'');return/^7\d{9}$/.test(p)?'0'+p:null};
+const mail=p=>p+'@phone.banat-taxi.app';
+function login(){const i=(id,l,x='')=>`<label>${l}<input id="${id}" required ${x}></label>`;
+ return`<h2>${reg?'حساب جديد':'تسجيل الدخول'}</h2>${reg?`<div class="seg s3"><button type="button" data-reg="f" aria-pressed="${reg==='f'}">زبونة</button><button type="button" data-reg="m" aria-pressed="${reg==='m'}">زبون</button><button type="button" data-reg="d" aria-pressed="${reg==='d'}">سايق</button></div>`:''}
+ <form id="auth">${reg?i('name','الاسم','maxlength="50" autocomplete="name"'):''}${i('phone','رقم الموبايل','type="tel" inputmode="tel" autocomplete="username" placeholder="07xxxxxxxxx"')}${i('pass','كلمة المرور',`type="password" minlength="6" autocomplete="${reg?'new-password':'current-password'}"`)}
+ ${reg==='d'?i('car','نوع السيارة ولونها','maxlength="50"')+i('plate','رقم السيارة','maxlength="20"')+'<label>السايق<select id="fem"><option value="0">رجل</option><option value="1">امرأة</option></select></label>'+`<label>حساب استلام الأجرة بالماستر<input id="payto" maxlength="200"></label><p class="m">${PAYHINT} تگدر تضيفه بعدين.</p>`:''}
+ <button class="main">${reg?'إنشاء الحساب':'دخول'}</button></form><button class="ghost" data-a="reg">${reg?'عندي حساب':'إنشاء حساب جديد'}</button>`}
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='auth')return;const b=e.target.querySelector('.main'),g=i=>$(i).value.trim(),phone=norm(g('phone'));if(!phone)return toast('اكتب رقم الموبايل بصيغة 07xxxxxxxxx.');b.disabled=true;
+ try{if(!reg)await signInWithEmailAndPassword(auth,mail(phone),$('pass').value);
+  else{const f={name:g('name'),phone,role:reg==='d'?'d':'c',g:reg==='d'?($('fem').value==='1'?'f':'m'):reg},x=reg==='d'?{car:g('car'),plate:g('plate'),fem:$('fem').value==='1',payTo:$('payto').value.trim()}:null;if(x&&isCard(x.payTo)){b.disabled=false;return toast(CARDMSG)}booting=true;const{user}=await createUserWithEmailAndPassword(auth,mail(phone),$('pass').value);
+   if(x)await setDoc(doc(db,'drivers',user.uid),{name:f.name,phone,...x,ok:0,sub:Timestamp.fromMillis(0),claim:false});await setDoc(doc(db,'users',user.uid),f);booting=false;await start(user)}}
+ catch(err){booting=false;b.disabled=false;const c=err.code||'';toast(c.includes('already-in-use')?'هذا الرقم عنده حساب، سجل دخول.':c.includes('credential')||c.includes('password')||c.includes('user-not')?'الرقم أو كلمة المرور غير صحيحة.':c.includes('network')?'ماكو اتصال بالإنترنت.':'ما اكتملت العملية، حاول مرة ثانية.');console.error(err)}});
+let booting=false;
+const listen=(q,f)=>subs.push(onSnapshot(q,f,fail));
+const rows=s=>s.docs.map(d=>({id:d.id,...d.data()})),byNew=(a,b)=>(b.created?.toMillis()??9e15)-(a.created?.toMillis()??9e15);
+async function start(u){U=u;subs.forEach(f=>f());subs=[];T=D=null;hist=[];
+ const m=await getDoc(doc(db,'users',u.uid));if(!m.exists()){me=null;view='broken';return draw()}
+ me=m.data();isAdmin=(await getDoc(doc(db,'admins',u.uid))).exists();view=isAdmin?'admin':'app';
+ listen(doc(db,'config','main'),s=>{cfg=s.exists()?{...DEF,...s.data(),rate:{...DEF.rate,...s.data().rate}}:DEF;draw()});
+ if(isAdmin){listen(collection(db,'drivers'),s=>{A.drivers=rows(s);draw()});listen(query(collection(db,'trips'),where('status','in',['search','acc','here','ride'])),s=>{A.active=rows(s);draw()});return}
+ $('map').hidden=false;initMap();setTimeout(()=>map.invalidateSize(),50);
+ if(me.role==='c'){listen(query(collection(db,'trips'),where('cust','==',u.uid),where('status','in',['search','rejected','none','acc','here','ride','done'])),s=>setTrip(rows(s).sort(byNew)[0]||null));
+  locate().then(p=>{pick=p;draw();calcRoute();drawMap(true)},()=>toast('فعّل الموقع، أو اضغط على مكانك بالخريطة.'))}
+ else{listen(doc(db,'drivers',u.uid),s=>{D=s.data();if(online&&!canWork())offline();draw()});
+  listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['search','acc','here','ride'])),s=>setTrip(rows(s).filter(t=>t.status!=='search'||!t.created||Date.now()-t.created.toMillis()<6e5).sort((a,b)=>(a.status==='search')-(b.status==='search')||byNew(a,b))[0]||null));
+  listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['done','closed'])),s=>{hist=rows(s);draw()})}}
+function setTrip(t){const old=T;T=t;const fresh=t&&(!old||old.id!==t.id||old.status!==t.status);
+ if(me.role==='d'){if(fresh&&t.status==='search')alarm();if(online&&!t!==!old){lastPush=0;push()}if(old&&!t&&['acc','here'].includes(old.status))toast('الطلب انلغى.')}
+ else{if(fresh&&t.status==='here')alarm();dispatch()}
+ draw();drawMap(fresh)}
+
+/* توزيع الطلب على أقرب سايق، من موبايل الزبونة */
+async function nearest(from,want,card,tried){const s=await getDocs(query(collection(db,'live'),where('at','>',Timestamp.fromMillis(Date.now()-150000))));
+ return rows(s).filter(d=>!tried.includes(d.id)&&(!want||(want==='f')===d.fem)&&(!card||d.card)&&d.id!==U.uid).map(d=>({id:d.id,km:hav([d.lat,d.lng],from)})).filter(d=>d.km<40).sort((a,b)=>a.km-b.km)[0]}
+function dispatch(){clearTimeout(offerTimer);if(!T)return;if(T.status==='rejected')move();else if(T.status==='search')offerTimer=setTimeout(move,30000)}
+let moving=false;
+async function move(again){if(moving||!T)return;moving=true;const id=T.id,prev=T.offer,tried=again?[]:[...new Set([...T.tried,prev])];
+ try{const n=await nearest(T.from.at,T.want,T.pay==='m',tried);await runTransaction(db,async x=>{const r=doc(db,'trips',id),s=(await x.get(r)).data();if(!['search','rejected','none'].includes(s.status)||s.offer!==prev)return;x.update(r,n?{offer:n.id,tried,status:'search'}:{tried,status:'none'})})}catch(e){fail(e)}moving=false}
+const want=()=>me.g==='f'?sel.want:'';
+async function order(){const f=fare();if(f.e||!pick)return;const n=await nearest(pick,want(),sel.pay==='m',[]);if(!n)return toast('ماكو تكسي متاح بهاي المواصفات هسه. غيّر الخيارات أو حاول بعد شوية.');
+ await addDoc(collection(db,'trips'),{cust:U.uid,custName:me.name,custG:me.g,from:{n:sel.from,at:pick},to:{n:sel.to,at:gpsFare()?dest:null},fare:f.f,label:f.l,pay:sel.pay,paid:sel.pay==='m'?'no':'cash',want:want(),status:'search',offer:n.id,tried:[],code:String(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000),msgs:[],drv:null,dloc:null,rate:0,created:serverTimestamp()})}
+
+/* السايق */
+const canWork=()=>D&&D.ok===1&&D.sub.toMillis()>Date.now(),busy=()=>T&&['acc','here','ride'].includes(T.status);
+let ac,liveUp=false;function alarm(){navigator.vibrate?.([400,200,400,200,400]);if(!ac)return;for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.frequency.value=i%2?660:880;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}}
+document.addEventListener('pointerdown',()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()});
+const lock=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
+async function push(){if(!pos||!online||!canWork())return;const n=Date.now();if(n-lastPush<(busy()?12000:55000))return;lastPush=n;
+ try{if(busy()){if(liveUp){liveUp=false;await deleteDoc(doc(db,"live",U.uid))}await updateDoc(doc(db,'trips',T.id),{dloc:pos})}else if(!T){liveUp=true;await setDoc(doc(db,"live",U.uid),{name:D.name,fem:D.fem,card:!!D.payTo,lat:pos[0],lng:pos[1],at:serverTimestamp()})}}catch(e){fail(e)}}
+async function goOnline(){try{pos=await locate()}catch(e){return toast('لازم تسمح بالموقع حتى توصلك الطلبات.')}online=true;lock();watch=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];drawMap();push()},()=>{},{enableHighAccuracy:true});lastPush=0;push();draw();drawMap(true)}
+async function offline(){online=false;navigator.geolocation.clearWatch(watch);wake?.release?.();draw();try{await deleteDoc(doc(db,'live',U.uid))}catch(e){fail(e)}}
+setInterval(push,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online){lock();push()}});
+const setSt=(from,data)=>runTransaction(db,async x=>{const r=doc(db,'trips',T.id),s=(await x.get(r)).data();if(s.status!==from||(me.role==='d'&&s.offer!==U.uid))throw{code:'gone'};x.update(r,data)}).catch(e=>e.code==='gone'?toast('تغيرت حالة الطلب.'):fail(e));
+
+/* الشاشات */
+const names={acc:'بالطريق',here:'وصل',ride:'الرحلة',done:'النهاية'},ord=Object.keys(names);
+const steps=s=>`<div class="steps">${ord.map((k,i)=>`<span class="${i<=ord.indexOf(s)?'d':''}">${names[k]}</span>`).join('')}</div>`;
+const chat=q=>`<div class="box"><h3>رسائل سريعة</h3>${T.msgs.map(m=>`<div class="msg ${m.w===me.role?'me':''}">${esc(m.t)}</div>`).join('')}<div class="q">${q.map(t=>`<button data-msg>${t}</button>`).join('')}</div></div>`;
+const payBox=to=>to?`<p>الدفع إلى: <b><bdi>${/^https:\/\//.test(to)?`<a href="${esc(to)}" target="_blank" rel="noopener">رابط الدفع</a>`:esc(to)}</bdi></b></p>`:'<p>طريقة الدفع بعدها ما مضافة، راجع إدارة التطبيق.</p>';
+const tel=(p,x)=>`<a class="btn teal f" href="tel:${esc(p)}">${x} <bdi>${ar(esc(p))}</bdi></a>`;
+function cust(){
+ if(!T){const f=fare(),o=k=>[['أحياء النجف والكوفة',city],['خارج مدينة النجف',p=>!city(p)]].map(([l,t])=>`<optgroup label="${l}">${cfg.places.filter(t).map(p=>`<option ${p.n===sel[k]?'selected':''}>${esc(p.n)}</option>`).join('')}</optgroup>`).join('');
+  return`<h2>وين الوجهة؟</h2><button data-a="gps">${pick?'مكانك محدد، تحديث الموقع':'حدد مكاني بالـ GPS'}</button><div class="row"><label class="f">من<select data-s="from">${o('from')}</select></label><label class="f">إلى<select data-s="to">${o('to')}</select></label></div>
+  ${gpsFare()?`<p class="m">${dest?'النقطة الذهبية هي الوجهة، اسحبها للمكان المضبوط.':'اضغط على الخريطة بمكان الوجهة.'}</p>`:''}
+  ${me.g==='f'?`<h3>منو يوصلج؟</h3>${wants(sel.want)}`:''}
+  <label>الدفع<select data-s="pay"><option value="m" ${sel.pay==='m'?'selected':''}>ماستر لصاحب السيارة</option><option value="c" ${sel.pay==='c'?'selected':''}>نقدي للسايق</option></select></label>
+  <div><div class="big">${f.e?'—':iq(f.f)}</div><p class="m">${f.e||f.l}</p></div><button class="main" data-a="order" ${f.e||!pick?'disabled':''}>${pick?'اطلب أقرب تكسي':'حدد مكانك أولاً'}</button>`}
+ if(T.status==='search'||T.status==='rejected')return`<h2>ندور أقرب تكسي…</h2><p>من ${esc(T.from.n)} إلى ${esc(T.to.n)}، ${iq(T.fare)}</p><p class="m">خلي الشاشة مفتوحة. إذا ما جاوب السايق خلال ٣٠ ثانية ينتقل الطلب للي بعده.</p><button data-a="cancel">إلغاء الطلب</button>`;
+ if(T.status==='none')return`<h2>ماكو تكسي متاح هسه</h2><button class="main" data-a="again">حاول مرة ثانية</button><button data-a="cancel">إلغاء الطلب</button>`;
+ if(T.status==='done')return`<h2>الحمد لله على السلامة</h2><div class="card"><span>${T.pay==='m'?'حوّل الأجرة إلى ماستر '+esc(T.drv.name):'الدفع نقدي للسايق'}</span><div class="big">${iq(T.fare)}</div>${T.paid==='claimed'?'<span>بانتظار تأكيد السايق</span>':T.paid==='ok'?'<span>تم تأكيد الدفع</span>':''}</div>${T.paid==='no'?payBox(T.drv.payTo)+`<button class="main" data-a="paid">حوّلت المبلغ</button>`:''}
+  <div class="box"><h3>تقييم ${esc(T.drv.name)}</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${T.rate>=i?'s':''}" aria-label="${ar(i)} نجوم">★</button>`).join('')}</div></div>${T.paid==='no'?'':'<button class="main" data-a="close">رحلة جديدة</button>'}`;
+ return steps(T.status)+`<div class="box"><div class="who">${PIC[T.drv.fem?'f':'m']}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${ar(esc(T.drv.plate))}</div><div class="row">${tel(T.drv.phone,'اتصال')}</div><p>رمز الرحلة <b>${ar(esc(T.code))}</b>. اسأل السايق عن الرمز قبل الصعود، لازم يكون نفسه.</p></div><button data-a="share">مشاركة معلومات الرحلة ويه الأهل</button><div class="row"><b>${iq(T.fare)}</b><span>${T.pay==='m'?'ماستر':'نقدي'}</span></div>${T.status==='ride'?'':chat(['أنا يم الباب','دقيقتين وأنزل','وين وصلت؟'])+'<button data-a="cancel">إلغاء الطلب</button>'}`}
+function driver(){if(!D)return'<p>جاري الفتح…</p>';
+ if(D.ok!==1)return`<h2>${D.ok===0?'حسابك بانتظار الموافقة':'الحساب موقوف'}</h2><p>${D.ok===0?'الإدارة تراجع معلوماتك، وتنفتح الشاشة أول ما توافق.'+(cfg.rate.free?' أول '+ar(cfg.rate.free)+' يوم مجاناً بدون دفع.':''):'راجع إدارة التطبيق.'}</p>`;
+ const left=Math.max(0,Math.ceil((D.sub.toMillis()-Date.now())/864e5));let h='';
+ if(T&&T.status==='search')h=`<div class="box"><h2>طلب جديد</h2><p>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})<br>من <b>${esc(T.from.n)}</b>${pos?'، يبعد عنك '+ar(hav(pos,T.from.at).toFixed(1))+' كم':''}<br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div><p class="m">${T.pay==='m'?'ماستر':'نقدي'}، ${esc(T.label)}</p><button class="main" data-a="accept">اقبل الطلب</button><button data-a="reject">رفض</button></div>`;
+ else if(T){const n={acc:['here','وصلت للزبون'],here:['ride','ابدأ الرحلة'],ride:['done','أنهِ الرحلة']}[T.status],g=T.status==='ride'?T.to.at:T.from.at;
+  h=steps(T.status)+`<div class="box"><h3>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})</h3><p>من <b>${esc(T.from.n)}</b><br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div><p>رمز الرحلة <b>${ar(esc(T.code))}</b>، ${T.pay==='m'?'الأجرة تتحول إلى حسابك بالماستر':'استلم المبلغ نقداً'}</p>${g?`<a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}">افتح الطريق بخرائط گوگل</a>`:''}<button class="main" data-step="${n[0]}">${n[1]}</button></div>${T.status==='ride'?'':chat(['أنا بالطريق','وصلت للباب','زحمة، أتأخر شوية'])}`}
+ else h=`<button class="main ${online?'gold':''}" data-a="${online?'off':'on'}" ${canWork()?'':'disabled'}>${online?'متاح، اضغط للإيقاف':'ابدأ استقبال الطلبات'}</button><p class="m">${online?'خلي التطبيق مفتوح والشاشة شغالة حتى توصلك الطلبات.':canWork()?'ما توصلك طلبات هسه.':'جدد الاشتراك حتى تستقبل طلبات.'}</p>`;
+ const wait=hist.filter(t=>t.paid==='claimed');if(wait.length)h=`<div class="box"><h3>تحويلات بانتظار تأكيدك</h3>${wait.map(t=>`<div class="li"><span><b>${esc(t.custName)}</b> حوّل ${iq(t.fare)}، رمز الرحلة ${ar(esc(t.code))}</span><button class="gold" data-paid="${t.id}">وصل المبلغ</button></div>`).join('')}</div>`+h;
+ h+=`<div class="card"><span>الاشتراك الشهري لصاحب التطبيق${cfg.rate.off?'، خصم '+ar(cfg.rate.off)+'٪':''}</span><div class="big">${iq(subPrice())}</div><span>${D.claim?'بانتظار تأكيد الإدارة':left?'باقي '+ar(left)+' يوم':'الاشتراك منتهي'}</span></div>${!D.claim&&left<=7?payBox(cfg.payTo)+`<button data-a="claim" ${cfg.payTo?'':'disabled'}>دفعت الاشتراك</button>`:''}`;
+ return h+`<div class="nums"><div><b>${ar(hist.length)}</b>رحلات مكتملة</div><div><b>${iq(hist.reduce((s,t)=>s+t.fare,0))}</b>مجموع الأجور</div></div><div class="box"><label>حساب استلام الأجرة بالماستر<input data-mypay value="${esc(D.payTo)}" maxlength="200"></label><p class="m">${D.payTo?'يظهر للزبون بعد ما تقبل طلبه.':'بدونه توصلك الطلبات النقدية فقط.'} ${PAYHINT}</p></div>`}
+function admin(){const pl=d=>d.plate.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\s/g,''),w=A.drivers.filter(d=>d.ok===0),c=A.drivers.filter(d=>d.claim);
+ const info=d=>`<span><b>${esc(d.name)}</b> (${d.fem?'امرأة':'رجل'})، ${esc(d.car)}، ${ar(esc(d.plate))}، <bdi>${ar(esc(d.phone))}</bdi></span>`,F=[['near','أحياء قريبة'],['far','أحياء بعيدة'],['man','النجف والمناذرة'],['km','خارج النجف، للكيلومتر'],['sub','اشتراك السايق الشهري'],['off','خصم الاشتراك ٪'],['free','أيام مجانية للسايق الجديد']];
+ return`<h2>لوحة الإدارة</h2><div class="nums"><div><b>${ar(A.active.length)}</b>طلبات ورحلات جارية</div><div><b>${ar(A.drivers.filter(d=>d.ok===1&&d.sub.toMillis()>Date.now()).length)}</b>سواق مشتركين</div></div>
+ <div class="box"><h3>بانتظارك</h3>${w.map(d=>`<div class="li">${info(d)}${A.drivers.some(o=>o.id!==d.id&&pl(o)===pl(d))?'<b style="color:var(--p)">انتبه: رقم السيارة مسجل بحساب ثاني.</b>':''}<div class="row"><button class="gold f" data-ok="${d.id}">قبول</button><button class="f" data-stop="${d.id}">رفض</button></div></div>`).join('')}${c.map(d=>`<div class="li"><span><b>${esc(d.name)}</b> يگول دفع الاشتراك ${iq(subPrice())}</span><div class="row"><button class="gold f" data-add="${d.id}">وصل المبلغ</button><button class="f" data-deny="${d.id}">ما وصل</button></div></div>`).join('')}${w.length+c.length?'':'<p class="m">ماكو شي ينتظر.</p>'}</div>
+ <div class="box"><h3>الأسعار بالدينار</h3><div class="nums">${F.map(([k,l])=>`<label>${l}<input data-rate="${k}" type="number" min="0" value="${cfg.rate[k]}"></label>`).join('')}</div><label>حساب استلام الاشتراكات بالماستر<input data-pay value="${esc(cfg.payTo)}" maxlength="200"></label><p class="m">يظهر للسواق وقت تجديد الاشتراك. ${PAYHINT}</p></div>
+ <div class="box"><h3>الأحياء</h3><p class="m">اضغط على الحي حتى يصير قريب أو بعيد. الغامق بعيد.</p><div class="q">${cfg.places.map((p,i)=>city(p)?`<button data-far="${i}" class="${p.far?'far':''}">${esc(p.n)}</button>`:'').join('')}</div><label>حي جديد<input id="np" maxlength="40"></label><button data-a="addp">إضافة الحي</button></div>
+ <div class="box"><h3>السواق</h3>${A.drivers.filter(d=>d.ok).map(d=>`<div class="li">${info(d)}<span class="m">${d.ok!==1?'موقوف':d.sub.toMillis()>Date.now()?'باقي '+ar(Math.ceil((d.sub.toMillis()-Date.now())/864e5))+' يوم':'بدون اشتراك'}</span><div class="row"><button class="f" data-add="${d.id}">زيادة ٣٠ يوم</button>${d.ok===1?`<button class="f" data-stop="${d.id}">إيقاف</button>`:`<button class="f" data-ok="${d.id}">تفعيل</button>`}</div></div>`).join('')||'<p class="m">بعد ماكو سواق.</p>'}</div>`}
+function draw(){const a=document.activeElement;if(a?.matches?.('#v input')&&(view==='admin'||a.dataset&&'mypay'in a.dataset)){draw.w=true;return}
+ $('hero').hidden=!!me;$('bar').hidden=!me;if(!me||isAdmin)$('map').hidden=true;
+ $('v').innerHTML=!U?login():view==='broken'?'<h2>الحساب غير مكتمل</h2><p>سوي حساب جديد أو راجع الإدارة.</p><button data-a="out">خروج</button>':isAdmin?admin():(me.role==='c'?cust():driver())+`<p class="m">رمز الحساب: <bdi>${esc(U.uid)}</bdi></p>`}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false;draw()}},150));
+
+const drvRef=i=>doc(db,'drivers',i),tripRef=()=>doc(db,'trips',T.id),saveCfg=x=>{cfg={...cfg,...x};return setDoc(doc(db,'config','main'),cfg)};
+const act={reg(){reg=reg?null:'f';draw()},async out(){if(online)await offline();await signOut(auth)},async gps(){try{pick=await locate();draw();calcRoute();drawMap(true)}catch(e){toast('فعلي الموقع من إعدادات الموبايل.')}},order,again:()=>move(true),
+ cancel:()=>setSt(T.status,{status:'cancel'}),paid:()=>updateDoc(tripRef(),{paid:'claimed'}),close:()=>updateDoc(tripRef(),{status:'closed'}),
+ async share(){const t=`أنا بتكسي ${T.drv.name}، ${T.drv.car}، رقم السيارة ${T.drv.plate}، الهاتف ${T.drv.phone}. من ${T.from.n} إلى ${T.to.n}.`;if(navigator.share)await navigator.share({text:t}).catch(()=>{});else{await navigator.clipboard.writeText(t);toast('انتسخت المعلومات.')}},
+ on:goOnline,off:offline,accept:()=>setSt('search',{status:'acc',drv:{name:D.name,car:D.car,plate:D.plate,phone:D.phone,fem:D.fem,payTo:D.payTo}}),reject:()=>setSt('search',{status:'rejected'}),claim:()=>updateDoc(drvRef(U.uid),{claim:true}),
+ addp(){const n=$('np').value.trim();if(!n||cfg.places.some(p=>p.n===n))return toast(n?'هذا الحي موجود.':'اكتب اسم الحي.');return saveCfg({places:[...cfg.places,P(n,'n')]})}};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.closest('form')&&!d.reg)return;
+ try{b.disabled=true;
+  if(d.a)await act[d.a]();else if(d.reg){reg=d.reg;draw()}else if('want'in d){sel.want=d.want;draw()}
+  else if('msg'in d)await updateDoc(tripRef(),{msgs:arrayUnion({w:me.role,t:b.textContent,k:Date.now()})});
+  else if(d.star)await updateDoc(tripRef(),{rate:+d.star});else if(d.step)await setSt(T.status,{status:d.step});
+  else if(d.ok){const x=A.drivers.find(y=>y.id===d.ok);await updateDoc(drvRef(d.ok),x.sub.toMillis()===0&&cfg.rate.free?{ok:1,sub:Timestamp.fromMillis(Date.now()+cfg.rate.free*864e5)}:{ok:1})}
+  else if(d.stop){await updateDoc(drvRef(d.stop),{ok:-1});await deleteDoc(doc(db,'live',d.stop))}
+  else if(d.add){const x=A.drivers.find(y=>y.id===d.add);await updateDoc(drvRef(d.add),{claim:false,sub:Timestamp.fromMillis(Math.max(Date.now(),x.sub.toMillis())+30*864e5)})}
+  else if(d.deny)await updateDoc(drvRef(d.deny),{claim:false});else if(d.paid)await updateDoc(doc(db,'trips',d.paid),{paid:'ok'});
+  else if(d.far)await saveCfg({places:cfg.places.map((p,i)=>i==d.far?{...p,far:!p.far}:p)})}
+ catch(err){fail(err)}if(b.isConnected)b.disabled=false});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
+ if(d.s){sel[d.s]=t.value;if(d.s==='to')dest=place(sel.to).at;draw();calcRoute()}
+ else if(d.rate){const v=Math.round(+t.value);if(d.rate==='off'?!(v>=0&&v<=90):d.rate==='free'?!(v>=0&&v<=365):!(v>0))return toast(d.rate==='off'?'الخصم من ٠ إلى ٩٠.':d.rate==='free'?'الأيام من ٠ إلى ٣٦٥.':'اكتب رقم أكبر من صفر.');await saveCfg({rate:{...cfg.rate,[d.rate]:v}});toast('انحفظ.')}
+ else if('mypay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await updateDoc(drvRef(U.uid),{payTo:v});lastPush=0;push();toast('انحفظ.')}
+ else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
+
+if(!firebaseConfig.apiKey)$('v').innerHTML='<h2>بعد باقي ربط Firebase</h2><p>الصق إعدادات المشروع بملف config.js.</p>';
+else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(fail);else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=false;clearTimeout(offerTimer);draw()}})}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تكسي بنات النجف</title><meta name="theme-color" content="#5b0f37"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تكسي بنات النجف">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Marhey:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f6,#1c0b14);--soft:light-dark(#fff,#341627);--ink:light-dark(#3a0d24,#ffeef4);--mute:light-dark(#7d5366,#d8afbf);--line:light-dark(#f0cdd9,#5e3047);--p:light-dark(#cf2463,#ff86ae);--pi:light-dark(#fff,#3a0d24);--g:#ffc44d;--d:#5b0f37;--ok:light-dark(#0b7a78,#6fdcd6);--oki:light-dark(#fff,#062c2b);--sh:0 6px 20px light-dark(#5b0f3717,#0005)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Marhey,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:700;line-height:1.5}h2{font-size:26px}h3{font-size:18px}.big{font-size:34px;font-weight:700;line-height:1.4}
+button,select,input,.btn{font:inherit;color:inherit;min-height:48px;border-radius:14px}
+button,.btn{border:0;cursor:pointer;padding:8px 14px;font-weight:700;background:var(--soft);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+select,input{width:100%;border:1.5px solid var(--line);background:var(--soft);padding:8px 12px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}button:disabled{opacity:.5}
+.main{box-shadow:0 8px 18px light-dark(#cf246340,#0004);background:var(--p);color:var(--pi);width:100%;min-height:58px;font-size:18px;border-radius:18px}.teal{background:var(--ok);color:var(--oki)}.gold{background:var(--g);color:#2b0b1a}.ghost{background:none;color:var(--p)}
+.m{color:var(--mute);font-size:14px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row>.f{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+#wrap{max-width:560px;margin:auto;padding-bottom:30px}
+.hero{position:relative;background:var(--d);color:#fff}.hero>svg{display:block;width:100%;height:235px}.hb{position:absolute;inset:14px 14px auto}.hero h1{font-size:30px}
+.bar{background:var(--d);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.bar h1{font-size:19px}.bar .logo{width:42px;height:42px;border-radius:11px}.bar button{background:#ffffff26;min-height:44px}
+#map{height:42vh;min-height:260px;z-index:0;background:var(--soft)}
+#v{padding:18px 16px;display:grid;gap:14px;background:var(--bg);border-radius:26px 26px 0 0;margin-top:-22px;position:relative;z-index:1}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}form{display:grid;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{box-shadow:var(--sh);background:var(--soft);border-radius:22px;padding:16px;display:grid;gap:12px}
+.plate{border:3px solid #2b0b1a;background:#fff;color:#2b0b1a;border-radius:10px;font-size:26px;font-weight:700;text-align:center;line-height:1.7}
+.card{background:linear-gradient(135deg,#cf2463,#5b0f37);color:#fff;border-radius:20px;padding:18px;display:grid;gap:6px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.steps span{border-top:7px solid var(--line);padding-top:5px;font-size:13px;text-align:center;color:var(--mute)}.steps .d{border-color:var(--p);color:var(--ink);font-weight:700}
+.stars{display:flex;justify-content:center}.stars button{font-size:34px;padding:0;width:52px;color:var(--line);background:none}.stars .s{color:#e59a00}
+.msg{background:var(--bg);border-radius:14px;padding:6px 12px;width:fit-content}.msg.me{background:var(--p);color:var(--pi);margin-inline-start:auto}
+.q{display:flex;flex-wrap:wrap;gap:8px}.q button{background:var(--bg);font-weight:500;font-size:14px;min-height:44px}.q .far{background:var(--p);color:var(--pi)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nums b{display:block;font-size:22px}
+.li{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.li:last-child{border:0}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;max-width:520px;background:#2b0b1a;color:#fff;border-radius:16px;padding:14px 18px;z-index:99}
+.pin{width:24px;height:24px;border-radius:50%;border:4px solid #fff;box-shadow:0 1px 6px #0007}
+#map[hidden]+#v{margin-top:0;border-radius:0}#hero:not([hidden])~#v{margin-top:-22px;border-radius:26px 26px 0 0}.box button:not(.main,.gold,.teal,.far,[data-star]){background:var(--bg)}
+.who3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.who3 button{box-shadow:var(--sh);flex-direction:column;gap:6px;padding:12px 6px;border-radius:20px;border:3px solid transparent;font-size:17px;background:var(--soft)}.who3 svg{width:78px;height:78px}.who3 button[aria-pressed=true]{border-color:var(--p);background:var(--bg)}
+.s3{grid-template-columns:repeat(3,1fr)}.who{display:flex;gap:12px;align-items:center}.who svg{width:72px;height:72px;flex:none}
+.logo{width:58px;height:58px;display:block;flex:none;border-radius:15px;box-shadow:0 4px 14px #3a0d2455}.brand{display:flex;align-items:center;justify-content:center;gap:12px}
+</style></head><body><div id="wrap">
+<div class="hero" id="hero"><svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b0f37"/><stop offset=".55" stop-color="#e8507f"/><stop offset="1" stop-color="#ffc793"/></linearGradient>
+<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd87a"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+<symbol id="palm" viewBox="0 0 100 150" overflow="visible"><path d="M47 150Q56 95 48 48L55 48Q65 95 58 150Z"/><path d="M51 50Q25 22 2 46Q28 36 51 54ZM51 50Q18 42 8 78Q26 54 51 55ZM51 50Q42 14 18 12Q40 24 49 54ZM51 50Q77 22 100 46Q74 36 51 54ZM51 50Q84 42 94 78Q76 54 51 55ZM51 50Q60 14 84 12Q62 24 53 54Z"/><circle cx="46" cy="58" r="5"/><circle cx="58" cy="59" r="5"/></symbol></defs>
+<rect width="400" height="270" fill="url(#sky)"/><circle cx="292" cy="150" r="46" fill="#ffd87a"/><circle cx="292" cy="150" r="66" fill="#ffd87a" opacity=".18"/>
+<path d="M0 270V176h34v-16h30v22h22v-34q14-20 28 0v34h26v-14h40v20h30v-34h26v34h34v-18h30v-24q13-18 26 0v30h30v-12h44v96Z" fill="#d8487a"/>
+<path d="M0 270V206h50v-14h36v18h54v-22h30v24h64v-16h42v18h50v-24h34v18h40v62Z" fill="#a8275b"/>
+<g fill="#6a1440"><use href="#palm" x="8" y="96" width="82" height="126"/><use href="#palm" x="322" y="112" width="72" height="110"/><use href="#palm" x="70" y="140" width="50" height="80"/></g>
+<rect y="214" width="400" height="56" fill="#3d0d28"/><path d="M0 232H400" stroke="#ffc44d" stroke-width="3" stroke-dasharray="26 18"/>
+<ellipse cx="203" cy="230" rx="98" ry="6" fill="#1c040e"/>
+<path d="M108 218q-4-26 14-31l28-6q18-27 38-29h34q24 1 42 28l26 5q18 5 16 33Z" fill="url(#cb)"/>
+<path d="M108 218q-1-10 1-15H306q1 7 0 15Z" fill="#d98612"/>
+<path d="M160 181q14-19 29-20h13v20ZM209 161h13q16 1 28 20H209Z" fill="#4a1029"/><path d="M168 181l14-16h7l-13 16Z" fill="#fff" opacity=".28"/>
+<g fill="#2b0b1a"><path d="M122 193h10v5h-10zM142 193h10v5h-10zM162 193h10v5h-10zM182 193h10v5h-10zM202 193h10v5h-10zM222 193h10v5h-10zM242 193h10v5h-10zM262 193h10v5h-10zM132 198h10v5h-10zM152 198h10v5h-10zM172 198h10v5h-10zM192 198h10v5h-10zM212 198h10v5h-10zM232 198h10v5h-10zM252 198h10v5h-10z"/></g>
+<rect x="186" y="139" width="40" height="14" rx="4" fill="#fff"/><text x="206" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#cf2463">تكسي</text>
+<path d="M108 196h9v10h-9q-2-6 0-10Z" fill="#fff3cf"/><path d="M298 194h8q2 6 1 11h-9Z" fill="#c21d3a"/>
+<g fill="#1c040e"><circle cx="148" cy="218" r="17"/><circle cx="264" cy="218" r="17"/></g><g fill="#f3d9e2"><circle cx="148" cy="218" r="8"/><circle cx="264" cy="218" r="8"/></g></svg><div class="brand hb"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#ffc44d"/><path d="M0 512V330Q256 250 512 330V512Z" fill="#ffb52b"/><ellipse cx="256" cy="474" rx="74" ry="12" fill="#4a0d2b" opacity=".25"/><defs><clipPath id="lp"><path d="M256 474C232 420 98 338 98 208A158 158 0 0 1 414 208C414 338 280 420 256 474Z"/></clipPath></defs>
+<g clip-path="url(#lp)"><path d="M90 40h332v440H90Z" fill="#cf2463"/><path d="M256 40h170v440H256Z" fill="#b51852"/>
+<path d="M130 300q126 78 252 0v52H130Z" fill="#fff"/><path d="M130 300q30 19 63 29v23h-63ZM256 339v13h63v-23q-32 10-63 10ZM193 352h63v40h-63ZM319 352h63v40h-63Z" fill="#4a0d2b"/><path d="M130 352h63v40h-63ZM256 352h63v40h-63Z" fill="#fff"/>
+<path d="M120 392h272v90H120Z" fill="#cf2463"/><path d="M256 392h136v90H256Z" fill="#b51852"/></g>
+<path d="M256 98c-62 0-92 48-90 108 2 62 38 108 90 108s88-46 90-108c2-60-28-108-90-108Z" fill="#8e1244"/>
+<path d="M256 118c-52 0-74 40-73 90 1 52 31 90 73 90s72-38 73-90c1-50-21-90-73-90Z" fill="#f8cfac"/>
+<path d="M184 194c4-50 30-76 72-76s68 26 72 76c-26-34-118-34-144 0Z" fill="#8e1244"/>
+<path d="M207 212q14 13 29 0M276 212q14 13 29 0" stroke="#4a0d2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+<circle cx="205" cy="238" r="12" fill="#f4959f" opacity=".75"/><circle cx="307" cy="238" r="12" fill="#f4959f" opacity=".75"/>
+<path d="M234 255q22 20 44 0" stroke="#cf2463" stroke-width="9" fill="none" stroke-linecap="round"/></svg><h1>تكسي بنات النجف</h1></div></div>
+<div class="bar" id="bar" hidden><div class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#ffc44d"/><path d="M0 512V330Q256 250 512 330V512Z" fill="#ffb52b"/><ellipse cx="256" cy="474" rx="74" ry="12" fill="#4a0d2b" opacity=".25"/><defs><clipPath id="lq"><path d="M256 474C232 420 98 338 98 208A158 158 0 0 1 414 208C414 338 280 420 256 474Z"/></clipPath></defs>
+<g clip-path="url(#lq)"><path d="M90 40h332v440H90Z" fill="#cf2463"/><path d="M256 40h170v440H256Z" fill="#b51852"/>
+<path d="M130 300q126 78 252 0v52H130Z" fill="#fff"/><path d="M130 300q30 19 63 29v23h-63ZM256 339v13h63v-23q-32 10-63 10ZM193 352h63v40h-63ZM319 352h63v40h-63Z" fill="#4a0d2b"/><path d="M130 352h63v40h-63ZM256 352h63v40h-63Z" fill="#fff"/>
+<path d="M120 392h272v90H120Z" fill="#cf2463"/><path d="M256 392h136v90H256Z" fill="#b51852"/></g>
+<path d="M256 98c-62 0-92 48-90 108 2 62 38 108 90 108s88-46 90-108c2-60-28-108-90-108Z" fill="#8e1244"/>
+<path d="M256 118c-52 0-74 40-73 90 1 52 31 90 73 90s72-38 73-90c1-50-21-90-73-90Z" fill="#f8cfac"/>
+<path d="M184 194c4-50 30-76 72-76s68 26 72 76c-26-34-118-34-144 0Z" fill="#8e1244"/>
+<path d="M207 212q14 13 29 0M276 212q14 13 29 0" stroke="#4a0d2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+<circle cx="205" cy="238" r="12" fill="#f4959f" opacity=".75"/><circle cx="307" cy="238" r="12" fill="#f4959f" opacity=".75"/>
+<path d="M234 255q22 20 44 0" stroke="#cf2463" stroke-width="9" fill="none" stroke-linecap="round"/></svg><h1>تكسي بنات النجف</h1></div><button data-a="out">خروج</button></div>
+<div id="map" hidden></div><div id="v"><p>جاري الفتح…</p></div></div><div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="app.js"></script></body></html>
