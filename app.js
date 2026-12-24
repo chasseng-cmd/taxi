@@ -119,7 +119,12 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==
  catch(err){booting=false;b.disabled=false;const c=err.code||'';toast(c==='old-pass'?'هذا الرقم مسجل قبل. اكتب نفس كلمة المرور القديمة.':c.includes('credential')||c.includes('password')||c.includes('user-not')?'الرقم أو كلمة المرور غير صحيحة.':c.includes('network')?'ماكو اتصال بالإنترنت.':'ما اكتملت العملية، حاول مرة ثانية.');console.error(err)}});
 let booting=false;
 const listen=(q,f)=>subs.push(onSnapshot(q,f,fail));
-const rows=s=>s.docs.map(d=>({id:d.id,...d.data()})),byNew=(a,b)=>(b.created?.toMillis()??9e15)-(a.created?.toMillis()??9e15);
+/* سجل مخرب أو ناقص من حساب معدل ما يوقف شاشات الباقين */
+const S=v=>typeof v==='string'?v.slice(0,300):'',N=v=>Number.isFinite(v)?v:0,pt=a=>Array.isArray(a)&&Number.isFinite(a[0])&&Number.isFinite(a[1])?a:null;
+const clean=x=>{if('from'in x||'offer'in x){for(const k of['from','to'])x[k]={n:S(x[k]?.n),at:pt(x[k]?.at)};if(!x.from.at)return null;x.fare=N(x.fare);x.disc=Math.max(0,Math.min(N(x.disc),x.fare));for(const k of['custName','label','code'])x[k]=S(x[k]);x.msgs=(Array.isArray(x.msgs)?x.msgs:[]).filter(m=>m&&typeof m==='object');x.tried=Array.isArray(x.tried)?x.tried:[];x.dloc=pt(x.dloc);if(typeof x.created?.toMillis!=='function')x.created=null}
+ else if(Array.isArray(x.msgs))x.msgs=x.msgs.filter(m=>m&&typeof m==='object');
+ for(const k of['name','phone','car','plate'])if(k in x)x[k]=S(x[k]);return x};
+const rows=s=>s.docs.map(d=>clean({id:d.id,...d.data()})).filter(Boolean),byNew=(a,b)=>(b.created?.toMillis()??9e15)-(a.created?.toMillis()??9e15);
 async function start(u){ring(false);U=u;subs.forEach(f=>f());subs=[];T=D=SD=sup=null;hist=[];
  const m=await getDoc(doc(db,'users',u.uid));if(!m.exists()){me=null;hi=false;pg=null;view='broken';return draw()}
  listen(doc(db,'users',u.uid),s=>{if(booting)return;if(!s.exists())return start(u).catch(fail);const o=me?.bal||0,n=s.data().bal||0;if(!me)return;me.bal=n;if(n>o&&s.data().refT!==me.refT){me.refT=s.data().refT;toast('مبروك! انضاف لرصيدك '+iq(n-o)+'.')}draw()});
@@ -267,7 +272,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=11;
+const VER=12;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
