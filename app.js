@@ -68,7 +68,13 @@ async function drvRoute(){const g=goal();if(me?.role!=='d'||!g||!pos){if(dr){dr=
  try{const c=new AbortController();setTimeout(()=>c.abort(),8000);const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${p[1]},${p[0]};${g[1]},${g[0]}?overview=full&geometries=geojson`,{signal:c.signal})).json(),q=j.routes[0];dr={key,t:Date.now(),km:q.distance/1000,min:Math.max(1,Math.round(q.duration/60)),line:q.geometry.coordinates.map(x=>[x[1],x[0]])}}
  catch(e){dr={key,t:Date.now(),km:hav(p,g)*1.3,est:true,line:[p,g]}}drBusy=false;draw();drawMap(!nav);if(nav)follow()}
 const big=()=>{$('map').classList.toggle('navmap',nav);setTimeout(()=>{map?.invalidateSize();nav?follow():drawMap(true)},60)},follow=()=>{if(nav&&pos&&map)map.setView(pos,Math.max(map.getZoom(),16))};
-const navBox=()=>{const g=goal();return g?`<button class="gold" data-a="nav">${nav?'صغّر الخريطة':'افتح الطريق'}</button>${dr?`<p class="m">${dr.est?'المسافة التقريبية':'الباقي'} ${ar(dr.km.toFixed(1)).replace('.','٫')} كم${dr.min?`، حوالي ${ar(dr.min)} دقيقة`:''}</p>`:''}<a class="btn waze" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${g[0]},${g[1]}&navigate=yes">افتح الطريق بتطبيق Waze</a>`:''};
+/* تطبيق الملاحة: Waze أول، وإذا مو منزل Google Maps. أندرويد يحولها وحده، والآيفون نعرف من بقاء الصفحة ظاهرة */
+let noWaze=false;try{noWaze=localStorage.noWaze==='1'}catch(e){}const setNoWaze=v=>{noWaze=v;try{localStorage.noWaze=v?'1':'0'}catch(e){}draw()};
+const gdir=g=>`https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}&travelmode=driving`,droid=/Android/i.test(navigator.userAgent);
+const navApp=g=>noWaze?`<a class="btn gmap" target="_blank" rel="noopener" href="${gdir(g)}">افتح الطريق بـ Google Maps</a><button class="ghost" data-a="tryw">عندي Waze</button>`:droid?`<a class="btn waze" target="_blank" rel="noopener" href="intent://?ll=${g[0]},${g[1]}&navigate=yes#Intent;scheme=waze;package=com.waze;S.browser_fallback_url=${encodeURIComponent(gdir(g))};end">افتح الطريق بـ Waze</a><button class="ghost" data-a="now">ما عندي Waze</button>`:`<button class="waze" data-a="waze">افتح الطريق بـ Waze</button><button class="ghost" data-a="now">ما عندي Waze</button>`;
+function openWaze(){const g=goal();if(!g)return;let left=false;const mark=()=>{left=true},ev=['pagehide','blur'];ev.forEach(e=>addEventListener(e,mark,{once:true}));const vis=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',vis);
+ location.href=`waze://?ll=${g[0]},${g[1]}&navigate=yes`;setTimeout(()=>{ev.forEach(e=>removeEventListener(e,mark));document.removeEventListener('visibilitychange',vis);if(left||document.hidden)return;setNoWaze(true);toast('ما انفتح Waze. اضغط على زر Google Maps.')},2500)}
+const navBox=()=>{const g=goal();return g?`<button class="gold" data-a="nav">${nav?'صغّر الخريطة':'افتح الطريق'}</button>${dr?`<p class="m">${dr.est?'المسافة التقريبية':'الباقي'} ${ar(dr.km.toFixed(1)).replace('.','٫')} كم${dr.min?`، حوالي ${ar(dr.min)} دقيقة`:''}</p>`:''}${navApp(g)}`:''};
 async function calcRoute(){route=null;const n=++rq;drawMap();if(!pick||!dest){drawUi();return}let r;
  try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pick[1]},${pick[0]};${dest[1]},${dest[0]}?overview=simplified&geometries=geojson`,{signal:c.signal})).json();
   r={km:j.routes[0].distance/1000,min:Math.max(1,Math.round(j.routes[0].duration/60)),line:j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]])}}catch(e){r={km:hav(pick,dest)*1.3,est:true,line:[pick,dest]}}
@@ -302,7 +308,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false
 
 const drvRef=i=>doc(db,'drivers',i),tripRef=()=>doc(db,'trips',T.id),saveCfg=x=>{cfg={...cfg,...x};return setDoc(doc(db,'config','main'),cfg)};
 const remap=()=>{draw();scrollTo(0,0);setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)};
-const act={nav(){nav=!nav;draw();big();scrollTo(0,0)},
+const act={waze:openWaze,now(){setNoWaze(true)},tryw(){setNoWaze(false)},nav(){nav=!nav;draw();big();scrollTo(0,0)},
  setfrom(){step='from';found=null;draw();if(pick)map.setView(pick,17);scrollTo(0,0)},setto(){step='to';found=null;draw();map.setView(dest||pick||[32,44.34],dest?17:14);scrollTo(0,0)},
  confirm(){const c=map.getCenter(),p=[c.lat,c.lng];if(step==='from'){pick=p;step=dest?'go':'to';nameOf('from',p)}else{dest=p;step='go';nameOf('to',p)}found=null;draw();calcRoute();if(step==='to')map.setZoom(15);else drawMap(true)},
  pts(){sel.pts=!sel.pts;draw()},cash(){cashOpen=!cashOpen;draw()},
@@ -350,7 +356,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=17;
+const VER=18;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
