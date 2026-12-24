@@ -181,6 +181,12 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('mypay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await updateDoc(drvRef(U.uid),{payTo:v});lastPush=0;push();toast('انحفظ.')}
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
+/* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
+const VER=3;
+async function checkUpdate(){try{if(T||online||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
+ const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
+
 if(!firebaseConfig.apiKey)$('v').innerHTML='<h2>بعد باقي ربط Firebase</h2><p>الصق إعدادات المشروع بملف config.js.</p>';
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
  onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(fail);else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=false;mode='a';clearTimeout(offerTimer);draw()}})}
