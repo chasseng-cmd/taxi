@@ -103,7 +103,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();
 let booting=false;
 const listen=(q,f)=>subs.push(onSnapshot(q,f,fail));
 const rows=s=>s.docs.map(d=>({id:d.id,...d.data()})),byNew=(a,b)=>(b.created?.toMillis()??9e15)-(a.created?.toMillis()??9e15);
-async function start(u){U=u;subs.forEach(f=>f());subs=[];T=D=SD=sup=null;hist=[];
+async function start(u){ring(false);U=u;subs.forEach(f=>f());subs=[];T=D=SD=sup=null;hist=[];
  const m=await getDoc(doc(db,'users',u.uid));if(!m.exists()){me=null;hi=false;view='broken';return draw()}
  me=m.data();isAdmin=(await getDoc(doc(db,'admins',u.uid))).exists();if(isAdmin)me.role=mode==='d'?'d':'c';view=adm()?'admin':'app';for(const k in mk)pin(k,null);route=null;draw();
  listen(doc(db,'config','main'),s=>{cfg=s.exists()?{...DEF,...s.data(),rate:{...DEF.rate,...s.data().rate}}:DEF;draw()});
@@ -117,7 +117,7 @@ async function start(u){U=u;subs.forEach(f=>f());subs=[];T=D=SD=sup=null;hist=[]
   listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['search','acc','here','ride'])),s=>setTrip(rows(s).filter(t=>t.status!=='search'||!t.created||Date.now()-t.created.toMillis()<6e5).sort((a,b)=>(a.status==='search')-(b.status==='search')||byNew(a,b))[0]||null));
   listen(query(collection(db,'trips'),where('offer','==',u.uid),where('status','in',['done','closed'])),s=>{hist=rows(s);draw()})}}
 function setTrip(t){const old=T;T=t;const fresh=t&&(!old||old.id!==t.id||old.status!==t.status);if(fresh){if(old||t.status==='search'&&me.role==='d')sup=null;if(['ttext','stext'].includes(document.activeElement?.id))document.activeElement.blur()}
- if(me.role==='d'){if(fresh&&t.status==='search')alarm();if(online&&!t!==!old){lastPush=0;push()}if(old&&!t&&['acc','here'].includes(old.status))toast('الطلب انلغى.')}
+ if(me.role==='d'){ring(t?.status==='search');if(online&&!t!==!old){lastPush=0;push()}if(old&&!t&&['acc','here'].includes(old.status))toast('الطلب انلغى.')}
  else{if(fresh&&t.status==='here')alarm();dispatch()}
  draw();drawMap(fresh)}
 
@@ -134,8 +134,12 @@ async function order(){const f=fare();if(f.e||!pick)return;const n=await nearest
 
 /* السايق */
 const canWork=()=>D&&D.ok===1&&D.sub.toMillis()>Date.now(),busy=()=>T&&['acc','here','ride'].includes(T.status);
-let ac,liveUp=false;function alarm(){navigator.vibrate?.([400,200,400,200,400]);if(!ac)return;for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.frequency.value=i%2?660:880;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}}
-document.addEventListener('pointerdown',()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()});
+let ac,liveUp=false,ringer=null;
+function alarm(){navigator.vibrate?.([400,200,400,200,400]);if(!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type='square';o.frequency.value=i%2?740:988;g.gain.setValueAtTime(.55,t);g.gain.setValueAtTime(.55,t+.22);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.33)}}
+const NAME=document.title;
+function ring(on){if(on===!!ringer)return;if(on){let n=0;alarm();ringer=setInterval(()=>{if(++n>45){clearInterval(ringer);document.title=NAME;return}alarm();document.title=document.title===NAME?'طلب جديد!':NAME},2000)}else{clearInterval(ringer);ringer=null;navigator.vibrate?.(0);document.title=NAME}}
+const unlock=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
+for(const e of['pointerdown','touchend','click'])document.addEventListener(e,unlock,true);
 const lock=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 async function push(){if(!pos||!online||!canWork())return;const n=Date.now();if(n-lastPush<(busy()?12000:55000))return;lastPush=n;
  try{if(busy()){if(liveUp){liveUp=false;await deleteDoc(doc(db,"live",U.uid))}await updateDoc(doc(db,'trips',T.id),{dloc:pos})}else if(!T){liveUp=true;await setDoc(doc(db,"live",U.uid),{name:D.name,fem:D.fem,card:!!D.payTo,lat:pos[0],lng:pos[1],at:serverTimestamp()})}}catch(e){fail(e)}}
@@ -170,7 +174,7 @@ function driver(){if(D===null)return'<p>جاري الفتح…</p>';if(D===false
  if(T&&T.status==='search')h=`<div class="box"><h2>طلب جديد</h2><p>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})<br>من <b>${esc(T.from.n)}</b>${pos?'، يبعد عنك '+ar(hav(pos,T.from.at).toFixed(1))+' كم':''}<br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div><p class="m">${T.pay==='m'?'ماستر':'نقدي'}، ${esc(T.label)}</p><button class="main" data-a="accept">اقبل الطلب</button><button data-a="reject">رفض</button></div>`;
  else if(T){const n={acc:['here','وصلت للزبون'],here:['ride','ابدأ الرحلة'],ride:['done','أنهِ الرحلة']}[T.status],g=T.status==='ride'?T.to.at:T.from.at;
   h=steps(T.status)+`<div class="box"><h3>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})</h3><p>من <b>${esc(T.from.n)}</b><br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div><p>رمز الرحلة <b>${ar(esc(T.code))}</b>، ${T.pay==='m'?'الأجرة تتحول إلى حسابك بالماستر':'استلم المبلغ نقداً'}</p>${g?`<a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}">افتح الطريق بخرائط گوگل</a>`:''}<button class="main" data-step="${n[0]}">${n[1]}</button></div>${T.status==='ride'?'':chat(['أنا بالطريق','وصلت للباب','زحمة، أتأخر شوية'])}`}
- else h=`<button class="main ${online?'gold':''}" data-a="${online?'off':'on'}" ${canWork()?'':'disabled'}>${online?'متاح، اضغط للإيقاف':'ابدأ استقبال الطلبات'}</button><p class="m">${online?'خلي التطبيق مفتوح والشاشة شغالة حتى توصلك الطلبات.':canWork()?'ما توصلك طلبات هسه.':'جدد الاشتراك حتى تستقبل طلبات.'}</p>`;
+ else h=`<button class="main ${online?'gold':''}" data-a="${online?'off':'on'}" ${canWork()?'':'disabled'}>${online?'متاح، اضغط للإيقاف':'ابدأ استقبال الطلبات'}</button><p class="m">${online?'خلي التطبيق مفتوح والشاشة شغالة. من يجيك طلب يظل يرن لحد ما ترد.':canWork()?'ما توصلك طلبات هسه.':'جدد الاشتراك حتى تستقبل طلبات.'}</p><button data-a="bell">جرب صوت الطلب</button>`;
  const wait=hist.filter(t=>t.paid==='claimed');if(wait.length)h=`<div class="box"><h3>تحويلات بانتظار تأكيدك</h3>${wait.map(t=>`<div class="li"><span><b>${esc(t.custName)}</b> حوّل ${iq(t.fare)}، رمز الرحلة ${ar(esc(t.code))}</span><button class="gold" data-paid="${t.id}">وصل المبلغ</button></div>`).join('')}</div>`+h;
  h+=`<div class="card"><span>الاشتراك الشهري لصاحب التطبيق${cfg.rate.off?'، خصم '+ar(cfg.rate.off)+'٪':''}</span><div class="big">${iq(subPrice())}</div><span>${D.claim?'بانتظار تأكيد الإدارة':left?'باقي '+ar(left)+' يوم':'الاشتراك منتهي'}</span></div>${!D.claim&&left<=7?payBox(cfg.payTo)+`<button data-a="claim" ${cfg.payTo?'':'disabled'}>دفعت الاشتراك</button>`:''}`;
  return h+`<div class="nums"><div><b>${ar(hist.length)}</b>رحلات مكتملة</div><div><b>${iq(hist.reduce((s,t)=>s+t.fare,0))}</b>مجموع الأجور</div></div><div class="box"><h3>صورتي ومعلوماتي</h3><div class="who">${face(D.newPhoto||D.photo,D.fem)}<div><b>${esc(D.name)}</b><br>${esc(D.car)}<br>رقم السيارة: ${pl8(D.plate)}<br>الهاتف: ${ph(D.phone)}</div></div><label class="pick"><span class="btn">${D.photo||D.newPhoto?'تغيير الصورة':'إضافة صورة'}</span><input type="file" id="mypic" accept="image/*"></label><p class="m">${D.newPhoto?'الصورة الجديدة بانتظار موافقة الإدارة.':'هاي المعلومات ورقم هاتفك تطلع للزبون بعد ما تقبل طلبه.'}</p></div><div class="box"><label>حساب استلام الأجرة بالماستر<input data-mypay value="${esc(D.payTo)}" maxlength="200"></label><p class="m">${D.payTo?'يظهر للزبون بعد ما تقبل طلبه.':'بدونه توصلك الطلبات النقدية فقط.'} ${PAYHINT}</p></div>`}
@@ -189,7 +193,7 @@ function draw(){const a=document.activeElement;if(a&&['stext','ttext'].includes(
 document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false;draw()}},400));
 
 const drvRef=i=>doc(db,'drivers',i),tripRef=()=>doc(db,'trips',T.id),saveCfg=x=>{cfg={...cfg,...x};return setDoc(doc(db,'config','main'),cfg)};
-const act={hi(){hi=false;draw();scrollTo(0,0);setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)},support(){hi=false;sup=U.uid;markSeen();draw();scrollTo(0,0)},supback(){sup=null;draw();setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)},solved:()=>updateDoc(doc(db,'support',sup),{open:false}),reg(){reg=reg?null:'f';draw()},async out(){hi=false;if(online)await offline();await signOut(auth)},async gps(){try{pick=await locate();draw();calcRoute();drawMap(true)}catch(e){toast('فعلي الموقع من إعدادات الموبايل.')}},order,again:()=>move(true),
+const act={bell:()=>{unlock();alarm();toast('هذا صوت الطلب. إذا ما سمعته، علّي صوت الموبايل.')},hi(){hi=false;draw();scrollTo(0,0);setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)},support(){hi=false;sup=U.uid;markSeen();draw();scrollTo(0,0)},supback(){sup=null;draw();setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)},solved:()=>updateDoc(doc(db,'support',sup),{open:false}),reg(){reg=reg?null:'f';draw()},async out(){hi=false;ring(false);if(online)await offline();await signOut(auth)},async gps(){try{pick=await locate();draw();calcRoute();drawMap(true)}catch(e){toast('فعلي الموقع من إعدادات الموبايل.')}},order,again:()=>move(true),
  cancel:()=>setSt(T.status,{status:'cancel'}),paid:()=>updateDoc(tripRef(),{paid:'claimed'}),close:()=>updateDoc(tripRef(),{status:'closed'}),
  async share(){const t=`أنا بتكسي ${T.drv.name}، ${T.drv.car}، رقم السيارة ${T.drv.plate}، الهاتف ${T.drv.phone}. من ${T.from.n} إلى ${T.to.n}.`;if(navigator.share)await navigator.share({text:t}).catch(()=>{});else{await navigator.clipboard.writeText(t);toast('انتسخت المعلومات.')}},
  on:goOnline,off:offline,accept:()=>setSt('search',{status:'acc',drv:{name:D.name,car:D.car,plate:D.plate,phone:D.phone,fem:D.fem,payTo:D.payTo,photo:D.photo||''}}),reject:()=>setSt('search',{status:'rejected'}),claim:()=>updateDoc(drvRef(U.uid),{claim:true}),
@@ -218,7 +222,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=8;
+const VER=9;
 async function checkUpdate(){try{if(T||online||sup||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
