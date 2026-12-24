@@ -60,6 +60,14 @@ function fare(){const a=place(sel.from),b=place(sel.to),r=cfg.rate;if(a===b)retu
  return{f:Math.max(r.far,Math.ceil(route.km*r.km/250)*250),l:(route.est?'مسافة تقديرية ':'مسافة الطريق ')+ar(route.km.toFixed(1))+' كم'}}
 const gpsFare=()=>{const a=place(sel.from),b=place(sel.to);return a!==b&&!(city(a)&&city(b))&&!((a.z==='m'&&b.z==='n')||(a.z==='n'&&b.z==='m'))};
 let rq=0;
+/* طريق السايق داخل التطبيق: للزبون، وبعدها للوجهة. ينحسب من جديد إذا طلع عن الطريق */
+let dr=null,nav=false,drBusy=false;const goal=()=>T&&['acc','here','ride'].includes(T.status)?(T.status==='ride'?T.to.at:T.from.at):null;
+async function drvRoute(){const g=goal();if(me?.role!=='d'||!g||!pos){if(dr){dr=null;drawMap()}if(!g&&nav){nav=false;big()}return}
+ const key=T.id+T.status+g,far=()=>Math.min(...dr.line.map(p=>hav(p,pos)))>.25;if(drBusy||dr&&dr.key===key&&(Date.now()-dr.t<15000||!far()&&!dr.est))return;drBusy=true;const p=pos;
+ try{const c=new AbortController();setTimeout(()=>c.abort(),8000);const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${p[1]},${p[0]};${g[1]},${g[0]}?overview=full&geometries=geojson`,{signal:c.signal})).json(),q=j.routes[0];dr={key,t:Date.now(),km:q.distance/1000,min:Math.max(1,Math.round(q.duration/60)),line:q.geometry.coordinates.map(x=>[x[1],x[0]])}}
+ catch(e){dr={key,t:Date.now(),km:hav(p,g)*1.3,est:true,line:[p,g]}}drBusy=false;draw();drawMap(!nav);if(nav)follow()}
+const big=()=>{$('map').classList.toggle('navmap',nav);setTimeout(()=>{map?.invalidateSize();nav?follow():drawMap(true)},60)},follow=()=>{if(nav&&pos&&map)map.setView(pos,Math.max(map.getZoom(),16))};
+const navBox=()=>{const g=goal();return g?`<button class="gold" data-a="nav">${nav?'صغّر الخريطة':'افتح الطريق'}</button>${dr?`<p class="m">${dr.est?'المسافة التقريبية':'الباقي'} ${ar(dr.km.toFixed(1)).replace('.','٫')} كم${dr.min?`، حوالي ${ar(dr.min)} دقيقة`:''}</p>`:''}<button data-a="qimap">افتح QiMAP (وينسخ المكان)</button>`:''};
 async function calcRoute(){route=null;const n=++rq;drawMap();if(!pick||!dest||!gpsFare())return;let r;
  try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const j=await(await fetch(`https://router.project-osrm.org/route/v1/driving/${pick[1]},${pick[0]};${dest[1]},${dest[0]}?overview=simplified&geometries=geojson`,{signal:c.signal})).json();
   r={km:j.routes[0].distance/1000,line:j.routes[0].geometry.coordinates.map(x=>[x[1],x[0]])}}catch(e){r={km:hav(pick,dest)*1.3,est:true,line:[pick,dest]}}
@@ -77,7 +85,7 @@ function pin(k,p,c,drag){if(!p){mk[k]?.remove();delete mk[k];return}
 function drawMap(fit){if(!map||$('map').hidden)return;
  if(me.role==='c'){pin('a',T?T.from.at:pick,'#cf2463',p=>pick=p);pin('b',T?T.to.at:dest,'#ffc44d',p=>dest=p);pin('d',T&&['acc','here','ride'].includes(T.status)?T.dloc:null,'#0c6a5a')}
  else{const on=T&&['search','acc','here','ride'].includes(T.status);pin('a',on?T.from.at:null,'#cf2463');pin('b',on?T.to.at:null,'#ffc44d');pin('d',pos,'#0c6a5a')}
- line?.remove();line=null;if(me.role==='c'&&!T&&route&&gpsFare())line=L.polyline(route.line,{color:'#cf2463',weight:6}).addTo(map);
+ line?.remove();line=null;if(me.role==='d'&&dr&&goal())line=L.polyline(dr.line,{color:'#2563c9',weight:7,opacity:.85}).addTo(map);if(me.role==='c'&&!T&&route&&gpsFare())line=L.polyline(route.line,{color:'#cf2463',weight:6}).addTo(map);
  if(fit){const g=Object.values(mk).map(m=>m.getLatLng());if(g.length>1)map.fitBounds(L.latLngBounds(g).pad(.25));else if(g[0])map.setView(g[0],15)}}
 const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),no,{enableHighAccuracy:true,timeout:15000}):no());
 
@@ -154,7 +162,7 @@ async function start(u){ring(false);U=u;subs.forEach(f=>f());subs=[];T=D=SD=sup=
 function setTrip(t){const old=T;T=t;const fresh=t&&(!old||old.id!==t.id||old.status!==t.status);if(fresh){if(old||t.status==='search'&&me.role==='d')sup=pg=null;if(['ttext','stext'].includes(document.activeElement?.id))document.activeElement.blur()}
  if(me.role==='d'){ring(t?.status==='search');if(online&&!t!==!old){lastPush=0;push()}if(old&&!t&&['acc','here'].includes(old.status))toast('الطلب انلغى.')}
  else{if(fresh&&t.status==='here')alarm();dispatch()}
- draw();drawMap(fresh)}
+ draw();drawMap(fresh);if(me.role==='d'){if(fresh&&nav&&T.status!=='ride'&&T.status!=='acc'){nav=false;big()}drvRoute()}}
 
 /* توزيع الطلب على أقرب سايق، من موبايل الزبونة */
 async function nearest(from,want,card,tried){const s=await getDocs(query(collection(db,'live'),where('at','>',Timestamp.fromMillis(Date.now()-150000))));
@@ -191,7 +199,7 @@ const awake=on=>{if(on)bg.play().catch(()=>{});else bg.pause();if('mediaSession'
 const lock=async()=>{try{wake=await navigator.wakeLock?.request('screen')}catch(e){}};
 async function push(){if(!pos||!online||!canWork())return;const n=Date.now();if(n-lastPush<(busy()?12000:55000))return;lastPush=n;
  try{if(busy()){if(liveUp){liveUp=false;await deleteDoc(doc(db,"live",U.uid))}await updateDoc(doc(db,'trips',T.id),{dloc:pos})}else if(!T){liveUp=true;await setDoc(doc(db,"live",U.uid),{name:D.name,fem:D.fem,card:!!D.payTo,lat:pos[0],lng:pos[1],at:serverTimestamp()})}}catch(e){fail(e)}}
-async function goOnline(){awake(true);try{pos=await locate()}catch(e){awake(false);return toast('لازم تسمح بالموقع حتى توصلك الطلبات.')}online=true;lock();watch=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];drawMap();push()},()=>{},{enableHighAccuracy:true});lastPush=0;push();draw();drawMap(true)}
+async function goOnline(){awake(true);try{pos=await locate()}catch(e){awake(false);return toast('لازم تسمح بالموقع حتى توصلك الطلبات.')}online=true;lock();watch=navigator.geolocation.watchPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];drawMap();follow();drvRoute();push()},()=>{},{enableHighAccuracy:true});lastPush=0;push();draw();drawMap(true)}
 async function offline(){online=false;awake(false);navigator.geolocation.clearWatch(watch);wake?.release?.();draw();try{await deleteDoc(doc(db,'live',U.uid))}catch(e){fail(e)}}
 setInterval(push,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online){lock();push();awake(true)}});
 const setSt=(from,data)=>runTransaction(db,async x=>{const r=doc(db,'trips',T.id),s=(await x.get(r)).data();if(s.status!==from||(me.role==='d'&&s.offer!==U.uid))throw{code:'gone'};x.update(r,data)}).catch(e=>e.code==='gone'?toast('تغيرت حالة الطلب.'):fail(e));
@@ -223,8 +231,8 @@ function driver(){if(D===null)return'<p>جاري الفتح…</p>';if(D===false
  if(D.ok!==1)return`<h2>${D.ok===0?'حسابك بانتظار الموافقة':'الحساب موقوف'}</h2><p>${D.ok===0?'الإدارة تراجع معلوماتك، وتنفتح الشاشة أول ما توافق.'+(cfg.rate.free?' أول '+ar(cfg.rate.free)+' يوم مجاناً بدون دفع.':''):'راجع إدارة التطبيق.'}</p>${waBtn(`السلام عليكم، سجلت سايق بتكسي بنات النجف.\nالاسم: ${D.name}\nالهاتف: ${D.phone}\nالسيارة: ${D.car}، ${D.plate}`)}${D.ok===0?`<div class="box">${tips()}</div>`:''}`;
  const left=Math.max(0,Math.ceil((D.sub.toMillis()-Date.now())/864e5));let h='';
  if(T&&T.status==='search')h=`<div class="box"><h2>طلب جديد</h2><p>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})<br>من <b>${esc(T.from.n)}</b>${pos?'، يبعد عنك '+ar(hav(pos,T.from.at).toFixed(1))+' كم':''}<br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div>${discNote(T)}${comNote(T)}${noteLine(T)}<p class="m">${T.pay==='m'?'ماستر':'نقدي'}، ${esc(T.label)}</p><button class="main" data-a="accept">اقبل الطلب</button><button data-a="reject">رفض</button></div>`;
- else if(T){const n={acc:['here','وصلت للزبون'],here:['ride','ابدأ الرحلة'],ride:['done','أنهِ الرحلة']}[T.status],g=T.status==='ride'?T.to.at:T.from.at;
-  h=steps(T.status)+`<div class="box"><h3>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})</h3><p>من <b>${esc(T.from.n)}</b><br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div>${discNote(T)}${comNote(T)}${noteLine(T)}<p>رمز الرحلة <b>${ar(esc(T.code))}</b>، ${T.pay==='m'?'الأجرة تتحول إلى حسابك بالماستر':'استلم المبلغ نقداً'}</p>${g?`<a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g[0]},${g[1]}">افتح الطريق بخرائط گوگل</a>`:''}<button class="main" data-step="${n[0]}">${n[1]}</button></div>${T.status==='ride'?'':chat(['أنا بالطريق','وصلت للباب','زحمة، أتأخر شوية'])}`}
+ else if(T){const n={acc:['here','وصلت للزبون'],here:['ride','ابدأ الرحلة'],ride:['done','أنهِ الرحلة']}[T.status];
+  h=steps(T.status)+`<div class="box"><h3>${esc(T.custName)} (${T.custG==='f'?'زبونة':'زبون'})</h3><p>من <b>${esc(T.from.n)}</b><br>إلى <b>${esc(T.to.n)}</b></p><div class="big">${iq(T.fare)}</div>${discNote(T)}${comNote(T)}${noteLine(T)}<p>رمز الرحلة <b>${ar(esc(T.code))}</b>، ${T.pay==='m'?'الأجرة تتحول إلى حسابك بالماستر':'استلم المبلغ نقداً'}</p>${navBox()}<button class="main" data-step="${n[0]}">${n[1]}</button></div>${T.status==='ride'?'':chat(['أنا بالطريق','وصلت للباب','زحمة، أتأخر شوية'])}`}
  else h=`<button class="main ${online?'gold':''}" data-a="${online?'off':'on'}" ${canWork()?'':'disabled'}>${online?'متاح، اضغط للإيقاف':'ابدأ استقبال الطلبات'}</button><p class="m">${online?'خلي التطبيق مفتوح والشاشة شغالة. من يجيك طلب يظل يرن لحد ما ترد.':canWork()?'ما توصلك طلبات هسه.':'جدد الاشتراك حتى تستقبل طلبات.'}</p><div class="row"><button class="f" data-a="bell">جرب صوت الطلب</button><button class="f" data-a="tips" aria-expanded="${tip}">تعليمات السايق</button></div>${tip?`<div class="box">${tips()}</div>`:''}`;
  const wait=hist.filter(t=>t.paid==='claimed');if(wait.length)h=`<div class="box"><h3>تحويلات بانتظار تأكيدك</h3>${wait.map(t=>`<div class="li"><span><b>${esc(t.custName)}</b> حوّل ${iq(owed(t))}، رمز الرحلة ${ar(esc(t.code))}</span><button class="gold" data-paid="${t.id}">وصل المبلغ</button></div>`).join('')}</div>`+h;
  h+=`<div class="card"><span>الاشتراك الشهري لصاحب التطبيق${cfg.rate.off?'، خصم '+ar(cfg.rate.off)+'٪':''}</span><div class="big">${iq(subPrice())}</div><span>${D.claim?'بانتظار تأكيد الإدارة':left?'باقي '+ar(left)+' يوم':'الاشتراك منتهي'}</span></div>${!D.claim&&left<=7&&me.bal?`<p>من رصيدك ينخصم ${iq(Math.min(me.bal,subPrice()))}، حول <b>${iq(Math.max(0,subPrice()-me.bal))}</b> بس.</p>`:''}${!D.claim&&left<=7?payBox(cfg.payTo)+`<button data-a="claim" ${cfg.payTo?'':'disabled'}>دفعت الاشتراك</button>`:''}`;
@@ -245,7 +253,7 @@ function moneyBox(){const w=A.wait.filter(w=>w.did),g={};for(const t of A.due){c
  return`${w.length?`<div class="box"><h3>مكافآت الدعوات</h3>${w.map(x=>`<div class="li"><span><b>${esc(x.name)}</b> ${ph(x.phone)}<br>كمل ${ar(x.did)} رحلة. الداعي: ${x.by?`<b>${esc(x.by.name)}</b> ${ph(x.by.phone)}`:'ما لقينا حسابه'}</span><div class="row">${x.by&&cfg.rate.ref>0?`<button class="gold f" data-refok="${x.id}">أضف ${iq(cfg.rate.ref)} للداعي</button>`:''}<button class="f" data-refno="${x.id}">رفض</button></div></div>`).join('')}</div>`:''}${l.length?`<div class="box"><h3>حساب السواق</h3><p class="m">نسبة التطبيق من الرحلات ناقص خصومات الزبائن من رصيدهم. من توصلك أو تدفعها، اضغط الزر حتى يتصفى الحساب.</p>${l.map(([i,x])=>`<div class="li"><div class="row"><span><b>${esc(x.n)}</b><br><span class="m">${ar(x.c)} رحلة</span></span><b>${x.s>=0?'إلك عنده':'إله عندك'} ${iq(Math.abs(x.s))}</b></div><button data-comp="${i}">${x.s>=0?'استلمت المبلغ':'عوضته'}</button></div>`).join('')}</div>`:''}`}
 const custBox=()=>`<div class="box"><h3>الزبائن</h3>${A.users?`<label>بحث بالاسم أو الرقم<input id="uq" value="${esc(A.q)}" placeholder="07"></label><div id="ulist">${A.users.map(u=>`<div class="li" data-u="${u.id}" ${hit(u,A.q)?'':'hidden'}><span><b>${esc(u.name)}</b> (${u.g==='f'?'زبونة':'زبون'})<br>${ph(u.phone)}${u.bal?`<br>الرصيد: ${iq(u.bal)}`:''}</span><div class="row"><button class="f" data-sup="${u.id}">مراسلة</button><button class="f" style="color:var(--p)" data-udel="${u.id}">حذف الزبون</button></div></div>`).join('')||'<p class="m">بعد ماكو زبائن.</p>'}</div>`:'<button data-a="users">عرض الزبائن</button>'}</div>`;
 document.addEventListener('input',e=>{if(e.target.id==='note')sel.note=e.target.value;if(e.target.id!=='uq')return;A.q=lat(e.target.value.trim()).replace(/&#\d+;/g,'');for(const n of document.querySelectorAll('#ulist [data-u]'))n.hidden=!hit(A.users.find(u=>u.id===n.dataset.u),A.q)});
-const gmap=a=>a?`<a class="btn" style="background:var(--bg)" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${+a[0]},${+a[1]}">مكانه بالخريطة</a>`:'';
+const gmap=a=>a?`<a class="btn" style="background:var(--bg)" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+a[0]}&mlon=${+a[1]}#map=17/${+a[0]}/${+a[1]}">مكانه بالخريطة</a>`:'';
 /* حالة كل سيارة: برحلة، جاهزة (آخر إشارة خلال ١٥٠ ثانية)، أو مو شغالة */
 function cars(){const ok=A.drivers.filter(d=>d.ok===1&&d.sub.toMillis()>Date.now()).map(d=>{const t=A.active.find(t=>t.offer===d.id&&t.status!=='search'),l=A.live.find(l=>l.id===d.id&&(l.at?.toMillis()??9e15)>Date.now()-150000);return{d,t,l,k:t?1:l?0:2}}).sort((a,b)=>a.k-b.k),n=k=>ar(ok.filter(x=>x.k===k).length);
  return`<div class="box"><h3>السيارات هسه</h3><div class="nums n3"><div><b>${n(0)}</b>جاهزة</div><div><b>${n(1)}</b>برحلة</div><div><b>${n(2)}</b>مو شغالة</div></div>${ok.map(({d,t,l,k})=>`<div class="li"><div class="row"><span><b>${esc(d.name)}</b>، ${esc(d.car)}<br>رقم السيارة: ${pl8(d.plate)}</span><b class="st st${k}">${['جاهزة','برحلة','مو شغالة'][k]}</b></div>${t?`<span class="m">${{acc:'بالطريق للزبون',here:'وصل للزبون',ride:'الزبون وياه'}[t.status]}، من ${esc(t.from.n)} إلى ${esc(t.to.n)}</span>`:''}${tel(d.phone,'اتصال')}${gmap(t?t.dloc:l?[l.lat,l.lng]:null)}</div>`).join('')||'<p class="m">بعد ماكو سيارات مقبولة ومشتركة.</p>'}<p class="m">«مو شغالة» يعني السايق ساد التطبيق أو ما ضاغط على استقبال الطلبات.</p></div>`}
@@ -270,7 +278,9 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false
 
 const drvRef=i=>doc(db,'drivers',i),tripRef=()=>doc(db,'trips',T.id),saveCfg=x=>{cfg={...cfg,...x};return setDoc(doc(db,'config','main'),cfg)};
 const remap=()=>{draw();scrollTo(0,0);setTimeout(()=>{map?.invalidateSize();drawMap(true)},50)};
-const act={pind(){picking=!picking;draw();if(picking){toast('اضغط على الخريطة بمكان الوصول.');scrollTo(0,0)}},
+const act={nav(){nav=!nav;draw();big();scrollTo(0,0)},
+ async qimap(){const g=goal(),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);let c;try{c=navigator.clipboard.writeText(g[0].toFixed(6)+','+g[1].toFixed(6))}catch(e){c=Promise.reject(e)}window.open(ios?'https://apps.apple.com/app/id6827515025':'https://play.google.com/store/apps/details?id=iq.qimap.app','_blank','noopener');try{await c;toast('انتسخ المكان. الصقه بالبحث داخل QiMAP.')}catch(e){toast('المكان: '+g[0].toFixed(6)+','+g[1].toFixed(6))}},
+ pind(){picking=!picking;draw();if(picking){toast('اضغط على الخريطة بمكان الوصول.');scrollTo(0,0)}},
  async past(){pg='past';past=me.role==='d'?[...hist].sort(byNew):null;remap();if(me.role==='c'){past=rows(await getDocs(query(collection(db,'trips'),where('cust','==',U.uid),where('status','in',['done','closed','cancel'])))).sort(byNew);draw()}},
  sos(){pg='sos';sosAt=null;remap();locate().then(p=>sosAt=p,()=>{})},
  async sosfam(){const text='أحتاج مساعدة. أنا '+me.name+' بتكسي '+sosText();if(navigator.share)await navigator.share({text}).catch(()=>{});else{await navigator.clipboard.writeText(text);toast('انتسخت الرسالة، دزها لأهلك.')}},
@@ -314,7 +324,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=15;
+const VER=16;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
