@@ -10,17 +10,31 @@ service cloud.firestore {
     function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
 
-    // المدير يضاف يدوياً من شاشة Firebase فقط
     match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
 
     match /config/{id} { allow read: if signed(); allow write: if admin(); }
 
+    match /banned/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list, write: if admin();
+    }
+
     match /users/{id} {
+      function trip() { return /databases/$(database)/documents/trips/$(resource.data.last); }
+      function bal() { return resource.data.get('bal', 0); }
       allow get: if signed() && (uid() == id || admin());
       allow list: if admin();
-      allow create: if signed() && uid() == id && now().keys().hasOnly(['name', 'phone', 'role', 'g'])
-        && now().g in ['m', 'f']
+      allow create: if signed() && uid() == id && now().keys().hasOnly(['name', 'phone', 'role', 'g', 'ref', 'refS'])
+        && now().g in ['m', 'f'] && !exists(/databases/$(database)/documents/banned/$(request.auth.uid))
+        && (!('ref' in now()) || (now().ref is string && now().ref.size() <= 128 && now().ref != id && now().refS == 'wait'))
+        && ('ref' in now() || !('refS' in now()))
         && now().role in ['c', 'd'] && myPhone(now().phone) && now().name is string && now().name.size() < 60;
+      allow update: if admin() || (signed() && uid() == id && now().bal is int && now().bal >= 0
+        && ((ch().hasOnly(['bal', 'last']) && now().bal < bal())
+          || (ch().hasOnly(['bal']) && now().bal == bal() + get(trip()).data.disc
+            && get(trip()).data.cust == id && get(trip()).data.status != 'cancel'
+            && getAfter(trip()).data.status == 'cancel')));
+      allow delete: if admin() || (signed() && uid() == id && resource.data.role == 'c');
     }
 
     match /drivers/{id} {
@@ -48,7 +62,8 @@ service cloud.firestore {
     match /support/{id} {
       function last() { return now().msgs[now().msgs.size() - 1]; }
       allow get: if signed() && (uid() == id || admin());
-      allow list, delete: if admin();
+      allow list: if admin();
+      allow delete: if signed() && (uid() == id || admin());
       allow create: if admin() || (signed() && uid() == id
         && now().keys().hasOnly(['name', 'phone', 'role', 'msgs', 'at', 'open', 'seen'])
         && myPhone(now().phone) && now().name is string && now().name.size() < 60
@@ -64,19 +79,22 @@ service cloud.firestore {
       function cust() { return signed() && old().cust == uid(); }
       function drv() { return signed() && old().offer == uid(); }
       function to(s) { return now().status == s; }
+      function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
       function chat() { return ch().hasOnly(['msgs']) && old().status in ['acc', 'here'] && now().msgs.size() <= 40; }
 
       allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin());
       allow create: if signed() && now().cust == uid() && now().offer != uid() && to('search')
         && now().fare is number && now().fare > 0 && now().created == request.time
-        && now().drv == null
+        && now().drv == null && exists(mine())
+        && (!('disc' in now()) || (now().disc is int && now().disc > 0 && now().disc <= now().fare
+          && now().comp == false && getAfter(mine()).data.last == id
+          && getAfter(mine()).data.bal == get(mine()).data.bal - now().disc))
         && (now().want == '' || (now().want in ['m', 'f']
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.g == 'f'))
         && ((now().pay == 'm' && now().paid == 'no') || (now().pay == 'c' && now().paid == 'cash'));
 
       allow update: if
-        (admin() && ch().hasOnly(['paid', 'status']))
-        // الزبون: تحويل الطلب أو إلغاؤه
+        (admin() && ch().hasOnly(['paid', 'status', 'comp']))
         || (cust() && old().status in ['search', 'rejected', 'none'] && ch().hasOnly(['offer', 'tried', 'status'])
             && now().status in ['search', 'none', 'cancel'] && now().offer != uid())
         || (cust() && old().status in ['acc', 'here'] && ch().hasOnly(['status']) && to('cancel'))
@@ -84,13 +102,11 @@ service cloud.firestore {
             && now().status in ['done', 'closed']
             && (now().paid == old().paid || (old().paid == 'no' && now().paid == 'claimed')))
         || ((cust() || drv()) && chat())
-        // السايق
         || (drv() && old().status == 'search' && to('acc') && ch().hasOnly(['status', 'drv']) && active()
             && now().drv.phone == me().phone && now().drv.plate == me().plate && now().drv.name == me().name
             && now().drv.payTo == me().payTo && now().drv.fem == me().fem
             && now().drv.get('photo', '') == me().get('photo', '')
             && (old().want == '' || (old().want == 'f') == me().fem))
-        // السايق يأكد وصول الأجرة إلى حسابه
         || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed']
             && ch().hasOnly(['paid']) && now().paid == 'ok')
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
