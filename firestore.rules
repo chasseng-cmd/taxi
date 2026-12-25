@@ -56,7 +56,7 @@ service cloud.firestore {
         && now().get('photo', '') is string && now().get('photo', '').size() <= 60000
         && now().payTo is string && now().payTo.size() <= 200
         && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
-      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw', 'hp']) && extra() && now().get('hp', false) is bool
+      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw', 'hp']) && extra() && now().get('hp', 'f') in ['f', 'a', 'n']
         && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
         || (signed() && uid() == id && ch().hasOnly(['cr', 'lt']) && now().lt is string
@@ -158,7 +158,7 @@ service cloud.firestore {
             && (now().paid == old().paid || (old().paid == 'no' && now().paid == 'claimed')))
         || ((cust() || drv()) && chat())
         || (drv() && old().status == 'search' && to('acc') && ch().hasOnly(['status', 'drv']) && active()
-            && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true && me().get('hp', false) == true))
+            && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true))
             && now().drv.plate == me().plate && now().drv.name == me().name
             && now().drv.payTo == me().payTo && now().drv.fem == me().fem
             && now().drv.get('photo', '') == me().get('photo', '')
