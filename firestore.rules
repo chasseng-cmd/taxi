@@ -38,7 +38,7 @@ service cloud.firestore {
         && ((ch().hasOnly(['bal', 'last']) && now().bal < bal())
           || (ch().hasOnly(['bal', 'gl']) && now().bal < bal())
           || (ch().hasOnly(['bal', 'gl']) && get(gift()).data.status == 'new' && getAfter(gift()).data.status in ['ok', 'back']
-            && getAfter(gift()).data.by == id && now().bal == bal() + get(gift()).data.amt)
+            && getAfter(gift()).data.by == id && !('k' in get(gift()).data) && now().bal == bal() + get(gift()).data.amt)
           || (ch().hasOnly(['bal']) && now().bal == bal() + get(trip()).data.disc
             && get(trip()).data.cust == id && get(trip()).data.status != 'cancel'
             && getAfter(trip()).data.status == 'cancel')));
@@ -48,6 +48,7 @@ service cloud.firestore {
     match /drivers/{id} {
       function extra() { return now().get('addr', '') is string && now().get('addr', '').size() <= 120
         && now().get('carPic', '') is string && now().get('carPic', '').size() <= 80000; }
+      function gf() { return /databases/$(database)/documents/gifts/$(request.resource.data.gl); }
       function ride() { return /databases/$(database)/documents/trips/$(request.resource.data.lt); }
       function cut() { return math.floor(get(ride()).data.fare * get(ride()).data.get('com', 0) / 100); }
       allow get: if signed() && (uid() == id || admin());
@@ -62,7 +63,14 @@ service cloud.firestore {
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
         || (signed() && uid() == id && ch().hasOnly(['cr', 'lt']) && now().lt is string
         && get(ride()).data.offer == id && get(ride()).data.status == 'ride' && getAfter(ride()).data.status == 'done'
-        && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('disc', 0));
+        && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('disc', 0))
+        || (signed() && uid() == id && ch().hasOnly(['cr', 'gl']) && now().gl is string && resource.data.ok == 1
+        && ((!exists(gf()) && getAfter(gf()).data.fr == id && getAfter(gf()).data.k == 'cr' && getAfter(gf()).data.amt > 0
+            && now().cr == resource.data.cr - getAfter(gf()).data.amt
+            && now().cr >= get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0))
+          || (exists(gf()) && get(gf()).data.status == 'new' && get(gf()).data.k == 'cr'
+            && getAfter(gf()).data.status in ['ok', 'back'] && getAfter(gf()).data.by == id
+            && now().cr == resource.data.get('cr', 0) + get(gf()).data.amt)));
     }
 
     match /team/{id} {
@@ -89,17 +97,22 @@ service cloud.firestore {
 
     match /gifts/{id} {
       function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+      function car() { return /databases/$(database)/documents/drivers/$(request.auth.uid); }
       allow read: if signed() && (resource.data.toM == request.auth.token.email || resource.data.fr == uid() || admin());
       allow create: if admin() || (signed() && now().fr == uid()
-        && now().keys().hasOnly(['fr', 'name', 'toM', 'toP', 'amt', 'status', 'by', 'at'])
+        && now().keys().hasOnly(['fr', 'name', 'toM', 'toP', 'amt', 'status', 'by', 'at', 'k'])
         && now().status == 'new' && now().by == '' && now().at == request.time
         && now().toM == now().toP + '@phone.banat-taxi.app' && now().toP.matches('07[0-9]{9}')
         && now().toM != request.auth.token.email && now().name == get(mine()).data.name
         && now().amt is int && now().amt > 0 && now().amt <= 50000
-        && getAfter(mine()).data.gl == id && getAfter(mine()).data.bal == get(mine()).data.bal - now().amt);
+        && ((!('k' in now()) && getAfter(mine()).data.gl == id && getAfter(mine()).data.bal == get(mine()).data.bal - now().amt)
+          || (now().get('k', '') == 'cr' && getAfter(car()).data.gl == id
+            && getAfter(car()).data.cr == get(car()).data.cr - now().amt)));
       allow update: if signed() && resource.data.status == 'new' && ch().hasOnly(['status', 'by']) && now().by == uid()
-        && getAfter(mine()).data.gl == id
-        && getAfter(mine()).data.bal == get(mine()).data.get('bal', 0) + resource.data.amt
+        && ((!('k' in resource.data) && getAfter(mine()).data.gl == id
+            && getAfter(mine()).data.bal == get(mine()).data.get('bal', 0) + resource.data.amt)
+          || (resource.data.get('k', '') == 'cr' && getAfter(car()).data.gl == id
+            && getAfter(car()).data.cr == get(car()).data.get('cr', 0) + resource.data.amt))
         && ((now().status == 'ok' && resource.data.toM == request.auth.token.email)
           || (now().status == 'back' && resource.data.fr == uid()));
       allow delete: if admin();
