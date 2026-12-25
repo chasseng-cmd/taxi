@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تكسي بنات النجف</title>
+<meta name="robots" content="noindex"><meta property="og:title" content="تكسي بنات النجف، نسخة تجريبية"><meta property="og:description" content="جرب التطبيق كزبون أو زبونة، وسايق، وإدارة. كل المعلومات وهمية."><meta property="og:image" content="https://chasseng-cmd.github.io/taxi/share.jpg"><meta name="claude:search" content="نسخة تجريبية تفاعلية من تطبيق تكسي بنات النجف: ثلاث شاشات شغالة سوية، زبون أو زبونة، وسايق، وإدارة. تطلب تكسي من شاشة الزبون، تقبله من شاشة السايق، وتشوفه بالإدارة. كل المعلومات وهمية. Interactive taxi booking app demo with customer, driver and admin phone screens, burgundy phones, navy admin, lucky wheel and gift rides.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--d:#5c0d27;--g:#ffc44d;--ink:#3a0d24}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--d);color:#fff;font:500 16px/1.5 Cairo,Tahoma,sans-serif;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);overflow:hidden}
+h1{font-size:15px;line-height:1.5;margin:0;padding:8px 14px 0;font-weight:700}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 14px}
+button{font:inherit;font-weight:800;min-height:46px;border:0;border-radius:14px;background:#ffffff24;color:#fff;cursor:pointer;position:relative}
+nav button[aria-pressed=true]{background:#fff;color:var(--ink)}
+nav i{position:absolute;top:6px;inset-inline-end:8px;width:12px;height:12px;border-radius:50%;background:var(--g)}
+#tip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 14px 10px;font-size:15px}#tip span{flex:1 1 150px}#tip button{background:var(--g);color:#2b0b1a;padding:4px 16px;flex:none}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px}#who button{min-height:40px;font-size:15px}#who button[aria-pressed=true]{background:var(--g);color:#2b0b1a}#auto{background:#fff;color:#8a1538;margin:0 14px 8px;min-height:44px}#auto:disabled{opacity:.6}#scr{position:relative;background:#fbf4f5}
+#scr div{position:absolute;inset:0;visibility:hidden}#scr div.on{visibility:visible}
+iframe{border:0;width:100%;height:100%;display:block;background:#fbf4f5}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(min-width:1100px){nav button{pointer-events:none;background:#ffffff24!important;color:#fff!important}#go{display:none}#scr{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:var(--d);padding:0 14px 14px}#scr div{position:static;visibility:visible;border-radius:18px;overflow:hidden}}
+</style></head><body>
+<header><h1>نسخة تجريبية، كل الأسماء والأرقام وهمية</h1><nav><button id="tab-c" data-t="c" aria-pressed="true">زبون / زبونة</button><button id="tab-d" data-t="d" aria-pressed="false">السايق</button><button id="tab-a" data-t="a" aria-pressed="false">الإدارة</button></nav></header>
+<div id="who" role="group" aria-label="نوع الزبون"><button data-g="f" aria-pressed="true">زبونة (امرأة)</button><button data-g="m" aria-pressed="false">زبون (رجل)</button></div><button id="auto">▶ شغّل تجربة تغيير المسار</button><div id="tip" role="status"><span></span><button id="det" hidden>خلّي السايق يغير الطريق</button><button id="go" hidden></button></div>
+<main id="scr"><div class="on" data-f="c"><iframe name="c" title="شاشة الزبون أو الزبونة" src="phone.html"></iframe></div><div data-f="d"><iframe name="d" title="شاشة السايق" src="phone.html"></iframe></div><div data-f="a"><iframe name="a" title="شاشة الإدارة" src="phone.html"></iframe></div></main>
+<script src="seed.js"></script>
+<script>
+{const $=s=>document.querySelector(s),fr=[...document.querySelectorAll('iframe')],db=window.SEED(),D1='u07702220001',Z='u07702220002';let C='u07701110001',tab='c',last='';
+const send=(ch,not)=>{for(const k in ch)ch[k]===null?delete db[k]:db[k]=ch[k];for(const f of fr)if(f.contentWindow!==not)f.contentWindow.postMessage({demo:'patch',ch},'*');guide()};
+const show=t=>{tab=t;for(const b of document.querySelectorAll('nav button')){b.setAttribute('aria-pressed',b.dataset.t===t);if(b.dataset.t===t)b.querySelector('i')?.remove()}for(const d of document.querySelectorAll('#scr div'))d.classList.toggle('on',d.dataset.f===t);$('#who').hidden=t!=='c';fr.find(f=>f.name===t).contentWindow.postMessage({demo:'show'},'*');guide()};
+const dot=t=>{const b=$('#tab-'+t);if(t!==tab&&!b.querySelector('i'))b.append(document.createElement('i'))};
+const NAME={c:'شاشة الزبون',d:'شاشة السايق',a:'شاشة الإدارة'};
+/* دليل الخطوة الجاية حسب حالة الرحلة */
+let run='';
+const pin=(k,t)=>{let h=2166136261;for(const c of t.cust+'|'+k.slice(6)+'|p')h=Math.imul(h^c.charCodeAt(0),16777619);return 1000+(h>>>0)%9000};
+function guide(){if(run){$('#tip span').textContent=run;$('#det').hidden=$('#go').hidden=true;return}const t=Object.entries(db).filter(([k,v])=>k.startsWith('trips/')&&v.cust===C).map(x=>x[1]).sort((a,b)=>b.created.__t-a.created.__t)[0],z=t?.offer===Z;let m='اختار مكان الوصول واضغط «اطلب أقرب تكسي».',g='c';
+ if(t?.status==='search'&&!z){m='وصل الطلب للسايق ويرن عنده. اقبله من شاشته.';g='d'}else if(t?.status==='search'){m='الطلب راح للسايقة زينب، تقبله وحدها بعد شوية.'}
+ else if(t?.status==='acc'){m=z?'زينب بالطريق.':'السيارة تتحرك. تابعها بشاشة الزبون، أو اضغط «وصلت للزبون» عند السايق.';g=tab==='d'?'c':z?'c':'d'}
+ else if(t?.status==='here'){m=`السايق وصل. رمز البدء ${pin(Object.keys(db).find(k=>db[k]===t),t)}، اكتبه بشاشة السايق.`;g=z?'c':'d'}else if(t?.status==='ride'){m=tab==='c'?'الرحلة ماشية. جرب التنبيه:':'الرحلة ماشية. اضغط «أنهِ الرحلة».';g=z?'c':'d'}
+ else if(t?.status==='done'){m='خلصت الرحلة. قيّم السايق، وشوف الرحلة بتقارير الإدارة.';g=tab==='c'?'a':'c'}
+ $('#tip span').textContent=m;$('#det').hidden=!(t?.status==='ride'&&!z&&tab==='c');const b=$('#go');b.hidden=g===tab;b.textContent=NAME[g];b.onclick=()=>show(g);if(t?.status&&t.status!==last){if(last||t.status==='search'){if(t.status==='search'&&!z)dot('d');if(['acc','here','ride','done'].includes(t.status))dot('c')}last=t.status}}
+addEventListener('message',e=>{const f=fr.find(f=>f.contentWindow===e.source);if(!f)return;if(e.data?.demo==='hello')e.source.postMessage({demo:'db',db},'*');else if(e.data?.demo==='patch')send(e.data.ch,e.source)});
+$('#det').onclick=()=>fr.find(f=>f.name==='d').contentWindow.postMessage({demo:'detour'},'*');
+/* تجربة جاهزة: رحلة ماشية، وبعدها السايق يبتعد عن الوجهة */
+const wait=s=>new Promise(o=>setTimeout(o,s*1000)),say=t=>{run=t;guide()},toD=m=>fr.find(f=>f.name==='d').contentWindow.postMessage(m,'*');
+$('#auto').onclick=async()=>{const b=$('#auto');b.disabled=true;b.textContent='التجربة شغالة، شوف الخريطة';const ch={};for(const k in db)if(k.startsWith('trips/')&&db[k].cust===C&&!['closed','cancel'].includes(db[k].status))ch[k]={...db[k],status:'cancel'};send(ch);await wait(1);
+ const D=db['drivers/'+D1],A=[32.0008,44.3332],id='trips/demo'+Date.now();toD({demo:'place',p:A});await wait(2);send({[id]:{cust:C,custName:db['users/'+C].name,custG:db['users/'+C].g,from:{n:'حي الأمير',at:A,a:''},to:{n:'حي الجامعة',at:[32.02,44.365],a:'',ap:false},note:'',fare:4000,label:'سعر ثابت',pay:'c',paid:'cash',want:'',kind:'s',status:'ride',offer:D1,tried:[],code:'4821',msgs:[],drv:{name:D.name,car:D.car,plate:D.plate,phone:D.phone,fem:false,payTo:D.payTo,photo:D.photo,n:14,rat:4.5},dloc:A,rate:0,created:{__t:Date.now()}}});show('c');fr[0].contentWindow.postMessage({demo:'top'},'*');
+ say('١. الرحلة بدت، والسيارة ماشية على الطريق المرسوم.');await wait(9);toD({demo:'detour'});say('٢. هسه السايق غيّر الاتجاه وابتعد عن الوجهة…');
+ for(let i=0;i<40&&!alert3;i++)await wait(1);say(alert3?'٣. طلع الإنذار: شوف المربع الأحمر وكم دقيقة زادت.':'السايق ابتعد، انتظر الإنذار بشاشة الزبون.');await wait(12);run='';alert3=false;b.disabled=false;b.textContent='▶ شغّل تجربة تغيير المسار مرة ثانية';guide()};
+let alert3=false;addEventListener('message',e=>{if(e.source===fr[0].contentWindow&&e.data?.demo==='alert')alert3=true});
+$('#who').onclick=e=>{const b=e.target.closest('button');if(!b||run||b.getAttribute('aria-pressed')==='true')return;const ch={};for(const k in db)if(k.startsWith('trips/')&&db[k].cust===C&&!['closed','cancel'].includes(db[k].status))ch[k]={...db[k],status:'cancel'};send(ch);C=b.dataset.g==='m'?'u07701110003':'u07701110001';last='';for(const x of document.querySelectorAll('#who button'))x.setAttribute('aria-pressed',x===b);fr[0].src='phone.html'+(b.dataset.g==='m'?'?m':'');show('c')};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
+/* السايقة زينب تشتغل وحدها حتى ينجرب خيار «سايقة» */
+let zt=0;setInterval(()=>{send({['live/'+Z]:{...db['live/'+Z],at:{__t:Date.now()}}})},30000);
+setInterval(()=>{const e=Object.entries(db).find(([k,v])=>k.startsWith('trips/')&&v.offer===Z&&v.cust===C&&['search','acc','here','ride'].includes(v.status));if(!e){zt=0;return}const[k,t]=e;zt++;const d=db['drivers/'+Z];let n=null;
+ if(t.status==='search'&&zt>=4){zt=0;n={status:'acc',dloc:[32.006,44.342],drv:{name:d.name,car:d.car,plate:d.plate,phone:d.phone,fem:true,payTo:d.payTo,photo:d.photo,n:9,rat:4.9}}}
+ else if(['acc','ride'].includes(t.status)){const g=t.status==='acc'?t.from.at:t.to.at||t.from.at,p=t.dloc||t.from.at;n=zt>=12?{status:t.status==='acc'?'here':'done'}:{dloc:[p[0]+(g[0]-p[0])/4,p[1]+(g[1]-p[1])/4]};if(zt>=12)zt=0}
+ else if(t.status==='here'&&zt>=5){zt=0;n={status:'ride'}}if(n)send({[k]:{...t,...n}})},1000);
+guide()}
+</script></body></html>

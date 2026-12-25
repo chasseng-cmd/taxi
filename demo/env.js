@@ -1,0 +1,23 @@
+/* بيئة تجريبية: موقع وهمي، بحث وهمي، ونوافذ داخل الصفحة بدل نوافذ المتصفح */
+const ROLE=window.name||'c',HOOD={'المدينة القديمة':[31.9962,44.3148],'حي السعد':[32.004,44.327],'حي الأمير':[32.0005,44.3335],'حي الغدير':[31.992,44.342],'حي الحنانة':[32.008,44.336],'حي الزهراء':[31.985,44.333],'حي المعلمين':[32.006,44.345],'حي الكرامة':[31.981,44.349],'حي الأنصار':[31.975,44.36],'حي القدس':[31.98,44.368],'حي الجامعة':[32.02,44.365],'حي السلام':[32.024,44.35],'حي النصر':[32.03,44.33],'حي النداء':[32.045,44.32],'الكوفة':[32.034,44.4],'المناذرة':[31.93,44.47],'حي ميسان':[32.03,44.39]};
+const far=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.85);
+const here=()=>ROLE==='d'?(window.demoCar||[32.0135,44.3475]):[32.0008,44.3332];
+const geo=p=>({coords:{latitude:p[0],longitude:p[1],accuracy:5}});
+Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:ok=>setTimeout(()=>ok(geo(here())),150),watchPosition:ok=>setInterval(()=>ok(geo(here())),1500),clearWatch:i=>clearInterval(i)}});
+/* طريق وهمي قريب من اتجاه شوارع النجف */
+window.demoRoute=(a,b)=>{const r=.42,c=Math.cos(r),s=Math.sin(r),x=(b[1]-a[1])*.85,y=b[0]-a[0],u=x*c+y*s,v=-x*s+y*c,P=(p,q)=>[a[0]+p*s+q*c,a[1]+(p*c-q*s)/.85],k=[[0,0],[u*.5,0],[u*.5,v],[u,v]],o=[];for(let i=1;i<4;i++)for(let j=i>1?1:0;j<=12;j++)o.push(P(k[i-1][0]+(k[i][0]-k[i-1][0])*j/12,k[i-1][1]+(k[i][1]-k[i-1][1])*j/12));return o};
+const js=o=>({ok:true,json:async()=>o,text:async()=>'0'}),bareN=n=>n.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/^حي\s+/,'').trim();
+const rf=window.fetch.bind(window);
+window.fetch=async(u,o)=>{if(String(u).startsWith('https://tiles.openfreemap.org/'))return rf(u,o);u=new URL(u,'https://x.y');if(u.pathname.includes('reverse')){const p=[+u.searchParams.get('lat'),+u.searchParams.get('lon')],n=Object.keys(HOOD).sort((a,b)=>far(HOOD[a],p)-far(HOOD[b],p))[0];return js({name:'',address:{suburb:n}})}
+ if(u.pathname.includes('search')){const q=bareN(u.searchParams.get('q')||'');return js(Object.keys(HOOD).filter(n=>bareN(n).includes(q)).map(n=>({name:n,display_name:n+'، النجف، العراق',lat:HOOD[n][0],lon:HOOD[n][1]})))}
+ if(u.host.includes('osrm')){const[a,b]=u.pathname.split('/').pop().split(';').map(x=>x.split(',').map(Number)),k=far([a[1],a[0]],[b[1],b[0]])*111*1.35;return js({routes:[{distance:k*1000,duration:k/28*3600,geometry:{coordinates:demoRoute([a[1],a[0]],[b[1],b[0]]).map(p=>[p[1],p[0]])}}]})}
+ throw Error('offline')};
+const sheet=document.getElementById('sheet'),shut=()=>{sheet.hidden=true;sheet.replaceChildren()};
+const openSheet=(title,nodes)=>{const b=document.createElement('button'),h=document.createElement('h3');b.textContent='إغلاق';b.onclick=shut;h.textContent=title;sheet.replaceChildren(b,h,...nodes);sheet.hidden=false;sheet.scrollTop=0};
+window.showPages=l=>openSheet('هكذا يطلع ملف PDF. بالتطبيق الحقيقي تحفظه أو ترسله.',l.map((s,i)=>{const m=new Image();m.src=s;m.alt='صفحة '+(i+1);return m}));
+Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{const p=document.createElement('pre');p.textContent=d.text||'';openSheet('هاي الرسالة اللي توصل، تختار ترسلها واتساب أو غيره:',[p])}});
+/* التأكيد: ضغطة ثانية خلال ٨ ثواني */
+let armed='',armT=0;window.confirm=m=>{if(armed===m&&Date.now()-armT<8000){armed='';document.getElementById('toast').hidden=true;return true}armed=m;armT=Date.now();setTimeout(()=>{const t=document.getElementById('toast');t.textContent=m.split('\n').join(' ')+' اضغط نفس الزر مرة ثانية للتأكيد.';t.hidden=false;clearTimeout(window.armH);window.armH=setTimeout(()=>t.hidden=true,7500)},30);return false};
+/* صور ثابتة من خريطة التطبيق (OpenFreeMap, OpenStreetMap) لمنطقة التجربة */
+const MB=[["m13", 13, [[31.912681795733018, 44.22014236450196], [32.057117991881384, 44.54973220825196]]], ["m14", 14, [[31.96985737320162, 44.2676067352295], [32.04205891590093, 44.43240165710449]]], ["m15a", 15, [[32.004436780042056, 44.27580356597901], [32.04053104511546, 44.35820102691651]]], ["m15b", 15, [[32.004436780042056, 44.35678482055665], [32.04053104511546, 44.43918228149414]]], ["m15c", 15, [[31.969456903742458, 44.27580356597901], [32.00556494106029, 44.35820102691651]]], ["m15d", 15, [[31.969456903742458, 44.35678482055665], [32.00556494106029, 44.43918228149414]]]];
+window.demoMap=m=>{if(location.hostname.endsWith('github.io')){const r=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(m);import('../map.js').then(x=>x.clearMap(m,r)).catch(()=>{});return}m.setMinZoom(12);m.setMaxZoom(17);const l=MB.map(([n,z,b])=>[z,L.imageOverlay(n+'.jpg',b,{zIndex:z}).addTo(m)]),f=()=>{const q=Math.round(m.getZoom());l.forEach(([z,x])=>x.setOpacity(z===13||z<=q?1:0))};m.on('zoomend',f);f()};
