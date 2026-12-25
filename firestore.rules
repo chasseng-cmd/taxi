@@ -105,7 +105,7 @@ service cloud.firestore {
         && ((now().pay == 'm' && now().paid == 'no') || (now().pay == 'c' && now().paid == 'cash'));
 
       allow update: if
-        (admin() && ch().hasOnly(['paid', 'status', 'comp']))
+        (admin() && ch().hasOnly(['paid', 'status', 'comp', 'msgs']))
         || (cust() && old().status in ['search', 'rejected', 'none'] && ch().hasOnly(['offer', 'tried', 'status'])
             && now().status in ['search', 'none', 'cancel'] && now().offer != uid())
         || (cust() && old().status in ['acc', 'here'] && ch().hasOnly(['status']) && to('cancel'))
