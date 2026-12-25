@@ -6,14 +6,14 @@
 <style>
 :root{color-scheme:light;--d:#5c0d27;--g:#ffc44d;--ink:#3a0d24}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:var(--d);color:#fff;font:500 16px/1.5 Cairo,Tahoma,sans-serif;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr);overflow:hidden}
+body{margin:0;background:var(--d);color:#fff;font:500 16px/1.5 Cairo,Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 h1{font-size:15px;line-height:1.5;margin:0;padding:8px 14px 0;font-weight:700}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 14px}
 button{font:inherit;font-weight:800;min-height:46px;border:0;border-radius:14px;background:#ffffff24;color:#fff;cursor:pointer;position:relative}
 nav button[aria-pressed=true]{background:#fff;color:var(--ink)}
 nav i{position:absolute;top:6px;inset-inline-end:8px;width:12px;height:12px;border-radius:50%;background:var(--g)}
 #tip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 14px 10px;font-size:15px}#tip span{flex:1 1 150px}#tip button{background:var(--g);color:#2b0b1a;padding:4px 16px;flex:none}
-#who{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px}#who button{min-height:40px;font-size:15px}#who button[aria-pressed=true]{background:var(--g);color:#2b0b1a}#auto{background:#fff;color:#8a1538;margin:0 14px 8px;min-height:44px}#auto:disabled{opacity:.6}#scr{position:relative;background:#fbf4f5}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px}#who button{min-height:40px;font-size:15px}#who button[aria-pressed=true]{background:var(--g);color:#2b0b1a}#auto{background:#fff;color:#8a1538;margin:0 14px 8px;min-height:44px}#auto:disabled{opacity:.6}#scr{flex:1 1 0;min-height:0;position:relative;background:#fbf4f5}
 #scr div{position:absolute;inset:0;visibility:hidden}#scr div.on{visibility:visible}
 iframe{border:0;width:100%;height:100%;display:block;background:#fbf4f5}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
@@ -21,18 +21,18 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fbf4f5}[hidden]
 </style></head><body>
 <header><h1>نسخة تجريبية، كل الأسماء والأرقام وهمية</h1><nav><button id="tab-c" data-t="c" aria-pressed="true">زبون / زبونة</button><button id="tab-d" data-t="d" aria-pressed="false">السايق</button><button id="tab-a" data-t="a" aria-pressed="false">الإدارة</button></nav></header>
 <div id="who" role="group" aria-label="نوع الزبون"><button data-g="f" aria-pressed="true">زبونة (امرأة)</button><button data-g="m" aria-pressed="false">زبون (رجل)</button></div><button id="auto">▶ شغّل تجربة تغيير المسار</button><div id="tip" role="status"><span></span><button id="det" hidden>خلّي السايق يغير الطريق</button><button id="go" hidden></button></div>
-<main id="scr"><div class="on" data-f="c"><iframe name="c" title="شاشة الزبون أو الزبونة" src="phone.html"></iframe></div><div data-f="d"><iframe name="d" title="شاشة السايق" src="phone.html"></iframe></div><div data-f="a"><iframe name="a" title="شاشة الإدارة" src="phone.html"></iframe></div></main>
+<main id="scr"><div class="on" data-f="c"><iframe name="c" title="شاشة الزبون أو الزبونة" src="phone.html?v2"></iframe></div><div data-f="d"><iframe name="d" title="شاشة السايق" src="phone.html?v2"></iframe></div><div data-f="a"><iframe name="a" title="شاشة الإدارة" src="phone.html?v2"></iframe></div></main>
 <script src="seed.js"></script>
 <script>
 {const $=s=>document.querySelector(s),fr=[...document.querySelectorAll('iframe')],db=window.SEED(),D1='u07702220001',Z='u07702220002';let C='u07701110001',tab='c',last='';
 const send=(ch,not)=>{for(const k in ch)ch[k]===null?delete db[k]:db[k]=ch[k];for(const f of fr)if(f.contentWindow!==not)f.contentWindow.postMessage({demo:'patch',ch},'*');guide()};
-const show=t=>{tab=t;for(const b of document.querySelectorAll('nav button')){b.setAttribute('aria-pressed',b.dataset.t===t);if(b.dataset.t===t)b.querySelector('i')?.remove()}for(const d of document.querySelectorAll('#scr div'))d.classList.toggle('on',d.dataset.f===t);$('#who').hidden=t!=='c';fr.find(f=>f.name===t).contentWindow.postMessage({demo:'show'},'*');guide()};
+const show=t=>{tab=t;for(const b of document.querySelectorAll('nav button')){b.setAttribute('aria-pressed',b.dataset.t===t);if(b.dataset.t===t)b.querySelector('i')?.remove()}for(const d of document.querySelectorAll('#scr div'))d.classList.toggle('on',d.dataset.f===t);$('#who').hidden=$('#auto').hidden=t!=='c'&&!run;fr.find(f=>f.name===t).contentWindow.postMessage({demo:'show'},'*');guide()};
 const dot=t=>{const b=$('#tab-'+t);if(t!==tab&&!b.querySelector('i'))b.append(document.createElement('i'))};
 const NAME={c:'شاشة الزبون',d:'شاشة السايق',a:'شاشة الإدارة'};
 /* دليل الخطوة الجاية حسب حالة الرحلة */
 let run='';
 const pin=(k,t)=>{let h=2166136261;for(const c of t.cust+'|'+k.slice(6)+'|p')h=Math.imul(h^c.charCodeAt(0),16777619);return 1000+(h>>>0)%9000};
-function guide(){if(run){$('#tip span').textContent=run;$('#det').hidden=$('#go').hidden=true;return}const t=Object.entries(db).filter(([k,v])=>k.startsWith('trips/')&&v.cust===C).map(x=>x[1]).sort((a,b)=>b.created.__t-a.created.__t)[0],z=t?.offer===Z;let m='اختار مكان الوصول واضغط «اطلب أقرب تكسي».',g='c';
+function guide(){if(tab==='a'&&!run){$('#tip span').textContent='اضغط أي زر من لوحة الإدارة حتى تنفتح تفاصيله: التقارير، السواق، الدردشات، الأرباح.';$('#det').hidden=$('#go').hidden=true;return}if(run){$('#tip span').textContent=run;$('#det').hidden=$('#go').hidden=true;return}const t=Object.entries(db).filter(([k,v])=>k.startsWith('trips/')&&v.cust===C).map(x=>x[1]).sort((a,b)=>b.created.__t-a.created.__t)[0],z=t?.offer===Z;let m='اختار مكان الوصول واضغط «اطلب أقرب تكسي».',g='c';
  if(t?.status==='search'&&!z){m='وصل الطلب للسايق ويرن عنده. اقبله من شاشته.';g='d'}else if(t?.status==='search'){m='الطلب راح للسايقة زينب، تقبله وحدها بعد شوية.'}
  else if(t?.status==='acc'){m=z?'زينب بالطريق.':'السيارة تتحرك. تابعها بشاشة الزبون، أو اضغط «وصلت للزبون» عند السايق.';g=tab==='d'?'c':z?'c':'d'}
  else if(t?.status==='here'){m=`السايق وصل. رمز البدء ${pin(Object.keys(db).find(k=>db[k]===t),t)}، اكتبه بشاشة السايق.`;g=z?'c':'d'}else if(t?.status==='ride'){m=tab==='c'?'الرحلة ماشية. جرب التنبيه:':'الرحلة ماشية. اضغط «أنهِ الرحلة».';g=z?'c':'d'}
@@ -47,7 +47,7 @@ $('#auto').onclick=async()=>{const b=$('#auto');b.disabled=true;b.textContent='�
  say('١. الرحلة بدت، والسيارة ماشية على الطريق المرسوم.');await wait(9);toD({demo:'detour'});say('٢. هسه السايق غيّر الاتجاه وابتعد عن الوجهة…');
  for(let i=0;i<40&&!alert3;i++)await wait(1);say(alert3?'٣. طلع الإنذار: شوف المربع الأحمر وكم دقيقة زادت.':'السايق ابتعد، انتظر الإنذار بشاشة الزبون.');await wait(12);run='';alert3=false;b.disabled=false;b.textContent='▶ شغّل تجربة تغيير المسار مرة ثانية';guide()};
 let alert3=false;addEventListener('message',e=>{if(e.source===fr[0].contentWindow&&e.data?.demo==='alert')alert3=true});
-$('#who').onclick=e=>{const b=e.target.closest('button');if(!b||run||b.getAttribute('aria-pressed')==='true')return;const ch={};for(const k in db)if(k.startsWith('trips/')&&db[k].cust===C&&!['closed','cancel'].includes(db[k].status))ch[k]={...db[k],status:'cancel'};send(ch);C=b.dataset.g==='m'?'u07701110003':'u07701110001';last='';for(const x of document.querySelectorAll('#who button'))x.setAttribute('aria-pressed',x===b);fr[0].src='phone.html'+(b.dataset.g==='m'?'?m':'');show('c')};
+$('#who').onclick=e=>{const b=e.target.closest('button');if(!b||run||b.getAttribute('aria-pressed')==='true')return;const ch={};for(const k in db)if(k.startsWith('trips/')&&db[k].cust===C&&!['closed','cancel'].includes(db[k].status))ch[k]={...db[k],status:'cancel'};send(ch);C=b.dataset.g==='m'?'u07701110003':'u07701110001';last='';for(const x of document.querySelectorAll('#who button'))x.setAttribute('aria-pressed',x===b);fr[0].src='phone.html?'+(b.dataset.g==='m'?'m':'v2');show('c')};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
 /* السايقة زينب تشتغل وحدها حتى ينجرب خيار «سايقة» */
 let zt=0;setInterval(()=>{send({['live/'+Z]:{...db['live/'+Z],at:{__t:Date.now()}}})},30000);
