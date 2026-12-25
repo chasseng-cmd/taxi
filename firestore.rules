@@ -21,6 +21,7 @@ service cloud.firestore {
 
     match /users/{id} {
       function trip() { return /databases/$(database)/documents/trips/$(resource.data.last); }
+      function gift() { return /databases/$(database)/documents/gifts/$(request.resource.data.gl); }
       function bal() { return resource.data.get('bal', 0); }
       allow get: if signed() && (uid() == id || admin());
       allow list: if admin();
@@ -31,8 +32,12 @@ service cloud.firestore {
         && now().role in ['c', 'd'] && myPhone(now().phone) && now().name is string && now().name.size() < 60;
       allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['wallet'])
           && now().wallet is string && now().wallet.size() <= 120)
+        || (signed() && uid() == id && ch().hasOnly(['spun']) && now().spun == resource.data.get('spun', 0) + 1)
         || (signed() && uid() == id && now().bal is int && now().bal >= 0
         && ((ch().hasOnly(['bal', 'last']) && now().bal < bal())
+          || (ch().hasOnly(['bal', 'gl']) && now().bal < bal())
+          || (ch().hasOnly(['bal', 'gl']) && get(gift()).data.status == 'new' && getAfter(gift()).data.status in ['ok', 'back']
+            && getAfter(gift()).data.by == id && now().bal == bal() + get(gift()).data.amt)
           || (ch().hasOnly(['bal']) && now().bal == bal() + get(trip()).data.disc
             && get(trip()).data.cust == id && get(trip()).data.status != 'cancel'
             && getAfter(trip()).data.status == 'cancel')));
@@ -61,6 +66,24 @@ service cloud.firestore {
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
       allow delete: if signed() && (uid() == id || admin());
+    }
+
+    match /gifts/{id} {
+      function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+      allow read: if signed() && (resource.data.toM == request.auth.token.email || resource.data.fr == uid() || admin());
+      allow create: if admin() || (signed() && now().fr == uid()
+        && now().keys().hasOnly(['fr', 'name', 'toM', 'toP', 'amt', 'status', 'by', 'at'])
+        && now().status == 'new' && now().by == '' && now().at == request.time
+        && now().toM == now().toP + '@phone.banat-taxi.app' && now().toP.matches('07[0-9]{9}')
+        && now().toM != request.auth.token.email && now().name == get(mine()).data.name
+        && now().amt is int && now().amt > 0 && now().amt <= 50000
+        && getAfter(mine()).data.gl == id && getAfter(mine()).data.bal == get(mine()).data.bal - now().amt);
+      allow update: if signed() && resource.data.status == 'new' && ch().hasOnly(['status', 'by']) && now().by == uid()
+        && getAfter(mine()).data.gl == id
+        && getAfter(mine()).data.bal == get(mine()).data.get('bal', 0) + resource.data.amt
+        && ((now().status == 'ok' && resource.data.toM == request.auth.token.email)
+          || (now().status == 'back' && resource.data.fr == uid()));
+      allow delete: if admin();
     }
 
     match /support/{id} {
@@ -118,7 +141,7 @@ service cloud.firestore {
             && now().drv.payTo == me().payTo && now().drv.fem == me().fem
             && now().drv.get('photo', '') == me().get('photo', '')
             && (old().want == '' || (old().want == 'f') == me().fem))
-        || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed']
+        || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed', 'cash']
             && ch().hasOnly(['paid']) && now().paid == 'ok')
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
         || (drv() && old().status == 'acc' && to('here') && ch().hasOnly(['status']))
