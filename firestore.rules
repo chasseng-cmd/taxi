@@ -32,6 +32,7 @@ service cloud.firestore {
         && now().role in ['c', 'd'] && myPhone(now().phone) && now().name is string && now().name.size() < 60;
       allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['wallet'])
           && now().wallet is string && now().wallet.size() <= 120)
+        || (signed() && uid() == id && ch().hasOnly(['hp']) && now().hp in ['f', 'a', 'n'])
         || (signed() && uid() == id && ch().hasOnly(['spun']) && now().spun == resource.data.get('spun', 0) + 1)
         || (signed() && uid() == id && now().bal is int && now().bal >= 0
         && ((ch().hasOnly(['bal', 'last']) && now().bal < bal())
@@ -157,6 +158,8 @@ service cloud.firestore {
             && now().status in ['done', 'closed']
             && (now().paid == old().paid || (old().paid == 'no' && now().paid == 'claimed')))
         || ((cust() || drv()) && chat())
+        || (cust() && ch().hasOnly(['custPhone']) && old().custG == 'f'
+            && (now().custPhone == '' || (old().status in ['acc', 'here'] && myPhone(now().custPhone))))
         || (drv() && old().status == 'search' && to('acc') && ch().hasOnly(['status', 'drv']) && active()
             && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true))
             && now().drv.plate == me().plate && now().drv.name == me().name
