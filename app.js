@@ -11,7 +11,7 @@ const lat=v=>esc(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),ph=
 const iq=n=>ar(Math.round(n||0).toLocaleString('en-US').replace(/,/g,'٬'))+' د.ع';
 const pts=n=>ar(Math.round(n||0).toLocaleString('en-US').replace(/,/g,'٬'))+' نقطة';
 const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,5000)};
-const fail=e=>{console.error(e);toast(e?.code==='permission-denied'?'العملية مو مسموحة لهذا الحساب.':e?.code==='unavailable'?'ماكو اتصال بالإنترنت.':'صار خطأ، حاول مرة ثانية.')};
+const fail=e=>{console.error(e);toast(e?.code==='permission-denied'?'العملية مو مسموحة لهذا الحساب.':e?.code==='unavailable'?'ماكو اتصال بالإنترنت.':'صار خطأ، حاول مرة ثانية. ('+String(e?.code||e?.message||'').slice(0,60)+')')};
 
 // الأسعار والأماكن الابتدائية، تتعدل من لوحة الإدارة
 const P=(n,z,far=false,at=null)=>({n,z,far,at});
@@ -41,7 +41,8 @@ const sosAtOf=t=>/\?q=(-?[\d.]+),(-?[\d.]+)/.exec(t.msgs.filter(m=>m.w==='u').at
 const person=i=>A.drivers.find(x=>x.id===i)||A.all?.find(x=>x.id===i);
 function support(){const t=thread(),d=isAdmin&&person(sup),who=t||d;
  return`<button data-a="supback">رجوع</button><h2>${isAdmin?'مراسلة '+esc(who?.name):'الدعم'}</h2>${isAdmin?`<p>${kd({id:sup,role:t?.role||(A.drivers.some(x=>x.id===sup)?'d':'c')})}</p><div class="row">${tel(who?.phone||'','اتصال')}</div>`:contact()}<div class="box">${isAdmin?'':'<h3>محادثة مباشرة</h3><p class="m">اكتب مشكلتك أو سؤالك، ويوصلك رد الإدارة هنا.</p>'}<div id="mlist" class="mlist">${mlist()}</div>${typer('sform','stext',500)}</div>${isAdmin&&t?.open?'<button data-a="solved">تم الحل بدون رد</button>':''}${isAdmin&&t?.msgs?.length?tools('s:'+sup):''}`}
-async function sendSup(text){const m={w:isAdmin?'s':'u',t:text,k:Date.now()},ref=doc(db,'support',isAdmin?sup:U.uid),f=isAdmin?{open:false,seen:false}:{open:true};
+async function sendSup(text){if(!isAdmin||!sup){const r=doc(db,'support',U.uid),v=(await getDoc(r)).data(),m={w:'u',t:text,k:Date.now()};return v?updateDoc(r,{msgs:arrayUnion(m),at:serverTimestamp(),open:true}):setDoc(r,{name:me.name,phone:me.phone,role:me.role,msgs:[m],at:serverTimestamp(),open:true,seen:true})}
+ const m={w:isAdmin?'s':'u',t:text,k:Date.now()},ref=doc(db,'support',isAdmin?sup:U.uid),f=isAdmin?{open:false,seen:false}:{open:true};
  if(thread())return updateDoc(ref,{msgs:arrayUnion(m),at:serverTimestamp(),...f});
  const w=isAdmin?person(sup):me;return setDoc(ref,{name:w.name,phone:w.phone,role:isAdmin?(A.drivers.some(x=>x.id===sup)?'d':'c'):me.role,msgs:[m],at:serverTimestamp(),open:!isAdmin,seen:!isAdmin})}
 const markSeen=()=>{if(SD&&!SD.seen)updateDoc(doc(db,'support',U.uid),{seen:true}).catch(fail)};
@@ -297,7 +298,7 @@ async function start(u){ring(false);notice='';U=u;subs.forEach(f=>f());subs=[];T
  listen(doc(db,'users',u.uid),s=>{if(booting)return;if(!s.exists())return start(u).catch(fail);const o=me?.bal||0,n=s.data().bal||0;if(!me)return;me.bal=n;me.earn=s.data().earn||0;me.log=s.data().log;me.loy=s.data().loy||0;me.spun=s.data().spun||0;me.won=s.data().won||[];me.vip=s.data().vip||0;me.ver=s.data().ver||'';me.off=s.data().off===true;if('wallet'in s.data())me.wallet=S(s.data().wallet);if(n>o&&s.data().refT!==me.refT){me.refT=s.data().refT;toast('مبروك! انضافت إلك '+pts(n-o)+'.')}draw()});
  me=m.data();isAdmin=(await getDoc(doc(db,'admins',u.uid))).exists();if(isAdmin)me.role=mode==='d'?'d':'c';view=adm()?'admin':'app';for(const k in mk)pin(k,null);route=null;draw();
  listen(doc(db,'config','main'),s=>{cfg=s.exists()?{...DEF,...s.data(),rate:{...DEF.rate,...s.data().rate}}:DEF;draw()});
- if(!isAdmin)listen(doc(db,'support',u.uid),s=>{const o=SD;SD=s.data()||null;if(SD&&!SD.seen&&(o?.msgs.length||0)<SD.msgs.length){if(sup)markSeen();else{toast('وصلك رد من الدعم.');alarm()}}draw()});
+ if(!adm())listen(doc(db,'support',u.uid),s=>{const o=SD;SD=s.data()||null;if(SD&&!SD.seen&&(o?.msgs.length||0)<SD.msgs.length){if(sup)markSeen();else{toast('وصلك رد من الدعم.');alarm()}}draw()});
  if(adm()){listen(query(collection(db,'support'),where('at','>',Timestamp.fromMillis(Date.now()-30*864e5))),s=>{const n=A.support.filter(x=>x.open).length;A.support=rows(s).sort((a,b)=>b.open-a.open||(b.at?.toMillis()??9e15)-(a.at?.toMillis()??9e15));const sosn=A.support.some(isSos);if(A.support.filter(x=>x.open).length>n&&!sosn)alarm();ring(sosn&&!sup);draw()});listen(query(collection(db,'trips'),where('rate','in',[1,2])),s=>{A.low=rows(s).sort(byNew).slice(0,10);draw()});
   A.team=null;subs.push(onSnapshot(collection(db,'team'),s=>{A.team=Object.fromEntries(s.docs.map(q=>[q.id,{l:[],p:{},...q.data()}]));syncTeams()},()=>{}));A.allAt=0;loadAll().catch(()=>{});listen(collection(db,'banned'),s=>{A.notes=Object.fromEntries(s.docs.map(q=>[q.id,q.data().t]));draw()});listen(collection(db,'drivers'),s=>{A.drivers=rows(s);draw();claimBals()});listen(query(collection(db,'users'),where('refS','==','wait')),s=>{const o=A.wait;A.wait=rows(s).map(w=>o.find(x=>x.id===w.id)||w);if(A.all&&A.wait.some(w=>!A.all.some(u=>u.id===w.id))){A.allAt=0;loadAll().catch(()=>{})}checkRefs()});listen(query(collection(db,'trips'),where('comp','==',false)),s=>{const l=rows(s).filter(t=>['done','closed'].includes(t.status));A.due=l.filter(t=>!t.com);A.pay=l.filter(t=>t.com>0);draw();settleAll()});listen(collection(db,'live'),s=>{A.live=rows(s);draw()});listen(query(collection(db,'trips'),where('status','in',['search','acc','here','ride'])),s=>{const n=A.active.length;A.active=rows(s);if(A.active.length<n)checkRefs();draw()});return}
  TM=null;subs.push(onSnapshot(doc(db,'team',u.uid),s=>{TM=s.data()||null;if(pg==='acc')draw()},()=>{}));
@@ -618,7 +619,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=39;
+const VER=40;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
