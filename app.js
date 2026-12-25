@@ -254,7 +254,7 @@ const cashAdm=()=>{const l=A.support.map(t=>[t,asks(t)]).filter(x=>x[1]);return 
 const LV=['سايق دعيته إنت','سايق دعاه صديقك','المستوى الثالث','المستوى الرابع','المستوى الخامس'];
 /* إعلان الأرباح: يقرا النسب من الإدارة */
 const adOn=()=>cfg.ad&&cfg.crOn&&cfg.net?.on&&shr(3000,cfg.net.p[0])>0;
-const pctT=()=>`<table class="pt adt"><thead><tr><th>منو يكمل الرحلة</th><th>نسبتك</th><th>من رحلة ${iq(3000)}</th></tr></thead><tbody>${cfg.net.p.map((p,i)=>p>0?`<tr><td>${lvN(i)}</td><td><b>${ar(p)}٪</b></td><td>${pts(shr(3000,p))}</td></tr>`:'').join('')}</tbody></table><p><b>كل نقطة بدينار واحد.</b> نقاطك تتجمع وما تتصفر، لحد ما تستعملها أو تستلمها.</p><p class="m">النسبة من حصة التطبيق (${ar(cfg.rate.com)}٪ من الأجرة)، وما تزيد أجرة الرحلة على أحد. الربح حسب رحلات جماعتك، ومو مبلغ مضمون.</p>`;
+const pctT=()=>`<table class="pt adt"><thead><tr><th>منو يكمل الرحلة</th><th>نسبتك</th><th>من رحلة ${iq(3000)}</th></tr></thead><tbody>${cfg.net.p.map((p,i)=>p>0?`<tr><td>${lvN(i)}</td><td><b>${ar(p)}٪</b></td><td>${pts(shr(3000,p))}</td></tr>`:'').join('')}</tbody></table><p><b>كل نقطة بدينار واحد.</b> نقاطك تتجمع وما تتصفر، لحد ما تستعملها أو تستلمها.</p><p><b>كل رحلة يكملها صديقك، تنزلك نقاطها.</b> كل ما زادت رحلاتهم، زاد ربحك.</p><p class="m">النسبة من حصة التطبيق (${ar(cfg.rate.com)}٪ من الأجرة)، وما تزيد أجرة الرحلة على أحد.</p>`;
 const adTo=()=>me?.role==='d'?'تحولها لرصيدك':'تركب بيها تكسي';
 const adBar=()=>adOn()?`<button class="adb" data-a="ad"><b>ادعي أصدقاءك واربح</b><span>من كل رحلة يكملوها تنزلك نقاط، تستلمها فلوس على الماستر أو ${adTo()}</span><i>شوف النسب</i></button>`:'';
 const adPage=()=>`<button data-a="back">رجوع</button><div class="card"><div class="big">ادعي أصدقاءك واربح</div><span>استعمل التطبيق، وارسل رابطك لأصدقائك. كل ما يكمل واحد منهم رحلة، تنزلك نقاط. تستلمها فلوس على حسابك بالماستر، أو ${adTo()}.</span></div><button class="main" data-a="invite">إرسال رابط الدعوة</button><div class="box"><h3>نسب الربح</h3>${pctT()}</div><div class="box"><h3>شلون تبدي؟</h3><p>١. ارسل رابطك لأصدقائك.<br>٢. يسجلون منه ويستعملون التطبيق، زبائن أو سواق.<br>٣. كل رحلة يكملوها، تنزلك نقاطها بصفحة «حسابي».</p>${cfg.rate.ref>0?`<p>وفوگها <b>${pts(cfg.rate.ref)}</b> مرة وحدة عن كل صديق يكمل ${rn3()}، بعد تأكيد الإدارة.</p>`:''}</div>`;
@@ -631,7 +631,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=45;
+const VER=46;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
