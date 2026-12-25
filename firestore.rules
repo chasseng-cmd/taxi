@@ -5,7 +5,7 @@ service cloud.firestore {
     function signed() { return request.auth != null; }
     function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
     function me() { return get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data; }
-    function active() { return me().ok == 1 && me().sub > request.time; }
+    function active() { return me().ok == 1 && (me().sub > request.time || me().get('cr', 0) > 0); }
     function now() { return request.resource.data; }
     function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
@@ -47,6 +47,8 @@ service cloud.firestore {
     match /drivers/{id} {
       function extra() { return now().get('addr', '') is string && now().get('addr', '').size() <= 120
         && now().get('carPic', '') is string && now().get('carPic', '').size() <= 80000; }
+      function ride() { return /databases/$(database)/documents/trips/$(request.resource.data.lt); }
+      function cut() { return math.floor(get(ride()).data.fare * get(ride()).data.get('com', 0) / 100); }
       allow get: if signed() && (uid() == id || admin());
       allow list, delete: if admin();
       allow create: if signed() && uid() == id
@@ -56,7 +58,15 @@ service cloud.firestore {
         && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
       allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw']) && extra()
         && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
-        && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200);
+        && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
+        || (signed() && uid() == id && ch().hasOnly(['cr', 'lt']) && now().lt is string
+        && get(ride()).data.offer == id && get(ride()).data.status == 'ride' && getAfter(ride()).data.status == 'done'
+        && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('disc', 0));
+    }
+
+    match /team/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list, write: if admin();
     }
 
     match /docs/{id} {
@@ -124,6 +134,7 @@ service cloud.firestore {
           'want', 'kind', 'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'disc', 'com', 'comp'])
         && now().fare is number && now().fare >= 250 && now().fare <= 1000000 && now().created == request.time
         && now().msgs.size() == 0 && now().rate == 0 && now().get('note', '').size() <= 120
+        && get(mine()).data.get('off', false) != true
         && now().custName == get(mine()).data.name && now().custG == get(mine()).data.g
         && (!('custPhone' in now()) || (now().custG == 'm' && myPhone(now().custPhone)))
         && (!exists(cfg()) || admin() || get(cfg()).data.get('verOn', true) != true
@@ -156,7 +167,9 @@ service cloud.firestore {
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
         || (drv() && old().status == 'acc' && to('here') && ch().hasOnly(['status']))
         || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status']))
-        || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status']))
+        || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status'])
+            && (old().get('com', 0) == 0
+              || getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('lt', '') == id))
         || (drv() && old().status in ['acc', 'here', 'ride'] && ch().hasOnly(['dloc']));
     }
   }
