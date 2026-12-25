@@ -162,7 +162,7 @@ const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocatio
 /* الدخول */
 const isCard=v=>/\d{16}/.test(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'')),CARDMSG='هذا يشبه رقم بطاقة، ما انحفظ. استخدم رقم المحفظة أو رابط الدفع أو رقم الحساب.',PAYHINT='رقم الموبايل المربوط بسوبر كي، أو رقم المحفظة أو الحساب. مو رقم البطاقة نفسه.';
 const norm=p=>{p=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('964'))p=p.slice(3);p=p.replace(/^0/,'');return/^7\d{9}$/.test(p)?'0'+p:null};
-const fakeNo=p=>{const t=p.slice(4);return!/^07[3-9]/.test(p)||new Set(t).size<=2||'01234567890'.includes(t)||'09876543210'.includes(t)};
+const fakeNo=p=>{const t=p.slice(4);return!/^07[3-9]/.test(p)||new Set(t).size<2||'01234567890'.includes(t)||'09876543210'.includes(t)};
 const mail=p=>p+'@phone.banat-taxi.app';
 let hi=false;
 const SAFE=['تختارين سايقة امرأة أو سايق رجل، مثل ما ترتاحين','رقمج خاص، ما يطلع للسايق وما ينحفظ عنده. تشوفه إدارة التطبيق بس','مكالمة صوتية ومراسلة داخل التطبيق، بدون ما يعرف السايق رقمج','تشوفين الطريق المرسوم، وإذا السايق غيّر الاتجاه يوصلج إنذار بعدد الدقايق','زر طوارئ، ورسالة لأهلج بمكانج ومعلومات السايق بضغطة وحدة','تشوفين اسم السايق وصورته ورقم سيارته، والرحلة ما تبدي إلا برمز من عندج','كل سايق تراجع الإدارة معلوماته قبل ما يشتغل'];
@@ -567,7 +567,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=32;
+const VER=33;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
