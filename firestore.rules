@@ -54,15 +54,23 @@ service cloud.firestore {
         && now().get('photo', '') is string && now().get('photo', '').size() <= 60000
         && now().payTo is string && now().payTo.size() <= 200
         && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
-      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic']) && extra()
+      allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw']) && extra()
         && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200);
+    }
+
+    match /docs/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list, delete: if admin();
+      allow create, update: if signed() && uid() == id && now().keys().hasOnly(['lic', 'reg', 'at'])
+        && now().get('lic', '') is string && now().get('lic', '').size() <= 200000
+        && now().get('reg', '') is string && now().get('reg', '').size() <= 200000 && now().at == request.time;
     }
 
     match /live/{id} {
       allow read: if signed();
       allow create, update: if signed() && uid() == id && active()
-        && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at'])
+        && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at', 'fw'])
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
       allow delete: if signed() && (uid() == id || admin());
