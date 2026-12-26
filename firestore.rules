@@ -136,6 +136,9 @@ service cloud.firestore {
         && getAfter(tcc(now().lx)).data.by == id && getAfter(tcc(now().lx)).data.v == resource.data.bal - now().bal);
     }
 
+    // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
+    match /rv/{id} { allow get: if signed() && id == '80'; }
+
     match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
 
     match /helpers/{id} {
@@ -409,7 +412,8 @@ service cloud.firestore {
         && (!('custPhone' in now()) || (now().custG == 'm' && myPhone(now().custPhone)))
         && (!exists(cfg()) || admin() || get(cfg()).data.get('verOn', true) != true
           || get(mine()).data.get('ver', '') == get(mine()).data.phone)
-        && (!exists(cfg()) || now().get('com', 0) == get(cfg()).data.rate.get('com', 0))
+        && (!exists(cfg()) || now().get('com', 0) == get(cfg()).data.rate.get('com', 0)
+          || (now().from.n == 'المناذرة' && now().to.n == 'المناذرة' && now().get('com', 0) == get(cfg()).data.rate.get('comM', 10)))
         && now().drv == null && exists(mine())
         && (!('disc' in now()) || (now().disc is int && now().disc > 0 && now().disc <= now().fare
           && now().comp == false && getAfter(mine()).data.last == id
