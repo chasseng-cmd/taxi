@@ -43,7 +43,10 @@ service cloud.firestore {
                 && get(tcp(id)).data.at > request.time - duration.value(3, 'm') && getAfter(tcp(id)).data.g == ''
                 && getAfter(/databases/$(database)/documents/tcs/$(id + '_' + string(day()))).data.lx == now().lx
                 && get(tcd(id)).data.get('np', false) != true
-                && getAfter(/databases/$(database)/documents/tcr/$(id + '_' + request.auth.uid)).data.lx == now().lx)))
+                && (get(tcd(id)).data.u != '' || getAfter(/databases/$(database)/documents/tcr/$(id + '_' + request.auth.uid)).data.lx == now().lx))))
+          || (now().bal < resource.data.bal && !exists(tcx(now().lx)) && getAfter(tcx(now().lx)).data.card == id
+            && getAfter(tcx(now().lx)).data.st == 'ok' && getAfter(tcx(now().lx)).data.u == uid()
+            && getAfter(tcx(now().lx)).data.v == resource.data.bal - now().bal)
           || (now().bal > resource.data.bal && now().bal <= 50000 && (now().bal <= 10000 || get(tcd(id)).data.k == 'p')
             && !exists(tcc(now().lx)) && getAfter(tcc(now().lx)).data.card == id && getAfter(tcc(now().lx)).data.by == uid()
             && getAfter(tcc(now().lx)).data.v == now().bal - resource.data.bal));
@@ -92,9 +95,18 @@ service cloud.firestore {
         && now().st == 'new' && now().m == '' && now().at == request.time
         && get(tcd(now().card)).data.st == 'on' && now().ser == get(tcd(now().card)).data.ser && now().u == get(tcd(now().card)).data.u
         && now().v <= get(tcm(now().card)).data.bal
-        && (now().com == math.floor(now().v * get(/databases/$(database)/documents/config/main).data.rate.get('tcC', get(/databases/$(database)/documents/config/main).data.rate.get('com', 0)) / 100)
+        && ((now().u == '' && now().com == math.floor(now().v * get(/databases/$(database)/documents/config/main).data.rate.get('tcC', get(/databases/$(database)/documents/config/main).data.rate.get('com', 0)) / 100))
           || (now().com == 0 && get(trip()).data.offer == uid() && get(trip()).data.status in ['done', 'closed']
-            && get(trip()).data.paid in ['no', 'claimed', 'cash'] && now().v <= get(trip()).data.fare));
+            && get(trip()).data.paid in ['no', 'claimed', 'cash'] && now().v <= get(trip()).data.fare
+            && (now().u == '' || (get(trip()).data.cust == now().u && get(trip()).data.status == 'done'))));
+      // الزبون يدفع لسايق رحلته من بطاقته المربوطة
+      allow create: if signed() && open() && now().keys().hasOnly(['card', 'ser', 'drv', 'dn', 'v', 'com', 'st', 'm', 'at', 'u'])
+        && now().u == uid() && now().st == 'ok' && now().m == '' && now().com == 0 && now().at == request.time
+        && get(tcd(now().card)).data.u == uid() && get(tcd(now().card)).data.st == 'on' && now().ser == get(tcd(now().card)).data.ser
+        && get(trip()).data.cust == uid() && get(trip()).data.status == 'done' && get(trip()).data.paid in ['no', 'claimed', 'cash']
+        && now().drv == get(trip()).data.offer && now().dn == get(trip()).data.drv.name
+        && now().v is int && now().v == get(trip()).data.fare - get(trip()).data.get('disc', 0) && now().v > 0
+        && getAfter(tcm(now().card)).data.lx == id && getAfter(tcm(now().card)).data.bal == get(tcm(now().card)).data.bal - now().v;
       allow update: if signed() && ch().hasOnly(['st']) && resource.data.st == 'new'
         && ((now().st == 'no' && resource.data.u == uid())
           || (now().st == 'ok' && resource.data.u == uid() && open() && resource.data.at > request.time - duration.value(3, 'm')
