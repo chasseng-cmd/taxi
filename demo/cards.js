@@ -39,10 +39,12 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
     t('بطاقة المشوار',R,Y+25,5.9,900);t(k.k==='p'?'خاصة':'عامة',R,Y+32.4,3.8,800,'right',m);
     const q=window.qrcode(0,'M');q.addData(url+k.id);q.make();const n=q.getModuleCount(),z=28,u=z*K/n;x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((X+5)*K+b*u,(Y+5)*K+a*u,u+.6,u+.6);
     t(k.id.replace(/(\d{4})(?=\d)/g,'$1 '),X+5,Y+41,5,800,'left','#111','ltr');t(k.ser,X+5,Y+48.3,3.2,700,'left','#6b4a55','ltr')}
-   else{t('الرقم السري',R,Y+8.5,3.8,800);x.setLineDash([1.6*K,1*K]);x.strokeStyle=m;x.strokeRect((X+22)*K,(Y+4)*K,34*K,9.5*K);x.setLineDash([]);t(k.c,X+39,Y+9,6.4,800,'center','#111','ltr');t('حك هنا',X+19.5,Y+8.9,3,600,'right','#6b4a55');
-    (k.k==='p'?['١. السايق يقره الباركود ويكتب الأجرة','٢. وافق من تطبيقك، أو اكتب الرقم السري','٣. لا تنطي رقمك السري لأي أحد']:['١. السايق يقره الباركود ويكتب الأجرة','٢. اكتب الرقم السري بموبايل السايق','٣. اللي بيده البطاقة يستعملها، حافظ عليها']).forEach((s,j)=>t(s,R,Y+19.5+j*5.4,3.3));
-    if(k.k==='p'){t('الاسم:',R,Y+37.4,3.5,800);if(k.nm)t(k.nm,R-12,Y+37.4,3.5,700);else{x.strokeStyle='#6b4a55';x.lineWidth=.25*K;x.beginPath();x.moveTo((X+22)*K,(Y+39)*K);x.lineTo((R-12)*K,(Y+39)*K);x.stroke()}}
-    t('الرصيد لأجرة التكسي بس، وما ينسحب نقداً.'+(tel?' للشحن والضياع:':''),R,Y+44.6,2.9,600,'right','#6b4a55');if(tel)t(tel,R,Y+49.6,3.6,800,'right',m,'ltr');t('Instagram: '+ig,X+5,Y+49.8,2.6,600,'left','#6b4a55','ltr')}
+   else{const g='#6b4a55';t('الرقم السري',R,Y+8.2,3.8,800);x.setLineDash([1.6*K,1*K]);x.strokeStyle=m;x.strokeRect((X+22)*K,(Y+3.8)*K,34*K,9*K);x.setLineDash([]);t(k.c,X+39,Y+8.5,6.2,800,'center','#111','ltr');t('حك هنا',X+19.5,Y+8.4,3,600,'right',g);
+    ['١. السايق يقره الباركود، أو يكتب رقم البطاقة',...(k.k==='p'?['٢. وافق من تطبيقك، أو اكتب الرقم السري بموبايله','٣. لا تنطي رقمك السري لأي أحد','٤. ضاعت؟ اتصل بالدعم، نوقفها وننقل رصيدك']:['٢. اكتب الرقم السري بموبايل السايق','٣. اشحنها من الوكيل أو الإدارة، لحد ١٠٬٠٠٠','٤. اللي بيده البطاقة يستعملها، حافظ عليها'])].forEach((s,j)=>t(s,R,Y+17+j*4.7,3.1));
+    if(k.k==='p'){t('الاسم:',R,Y+36.2,3.3,800);if(k.nm)t(k.nm,R-11,Y+36.2,3.3,700);else{x.strokeStyle=g;x.lineWidth=.25*K;x.beginPath();x.moveTo((X+22)*K,(Y+37.6)*K);x.lineTo((R-11)*K,(Y+37.6)*K);x.stroke()}}
+    x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
+    if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
+    t(url.replace(/^https:\/\/|\/?#.*$/g,''),X+5,Y+50.6,2.6,600,'left',g,'ltr');t('الرصيد للتكسي بس، وما ينسحب نقداً',R,Y+50.6,2.5,600,'right',g)}
    x.restore()});
   out.push(new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer()))}
  return wrap(out)}
