@@ -4,7 +4,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import {tcMake} from './tcard.js?v=76';
+import {tcMake} from './tcard.js?v=77';
 
 const $=i=>document.getElementById(i),L=window.L;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -585,7 +585,7 @@ async function payCheck(id,n,f){if(isH)return{w:'فحص الأرصدة والح�
  const b=(await getDoc(doc(db,'audit','base'))).data();if(!b)return{w:'بعدك ما سويت فحص الأرصدة. سويه من «الأمان» أول.'};const q=(c,k)=>getDocs(query(collection(db,c),where(k,'==',id))).then(rows),tx=await q('tcx','drv').catch(()=>[]),[t1,t2,g1,g2,v,l,c,u,d]=await Promise.all([q('trips','cust'),q('trips','offer'),q('gifts','fr'),q('gifts','by'),q('vouch','uid'),q('ledger','uid'),q('cards','by'),getDoc(doc(db,'users',id)),getDoc(drvRef(id))]),uq=l=>[...new Map(l.map(x=>[x.id,x])).values()],us=u.data()||{},x=effects({trips:uq([...t1,...t2]),gifts:uq([...g1,...g2]),vouch:v,ledger:l,cards:c,tcx:tx})[id]||Z4(),i=['bal','cb','cd','cr'].indexOf(f),have=f==='cr'?N(d.data()?.cr):N(us[f]),want=(b.m[id]||[0,0,0,0])[i]+x[f]+(f==='bal'?logAfter(us,b.m[id]?b.at:0):0);if(have>want&&!(f==='bal'&&logFull(us,b.at)))w.push(`⚠️ انتبه: عنده ${iq(have)} والسجلات تگول ${iq(want)}. لا تدفعله قبل ما تتأكد.`);
  if(f==='cr'){const dt=uq(t2).filter(t=>['done','closed'].includes(t.status)),inn=dt.reduce((a,t)=>a+N(t.disc)+N(t.wl),0)+tx.filter(t=>t.st==='paid').reduce((a,t)=>a+N(t.v)-N(t.com),0)+l.filter(z=>['top','adj','wd'].includes(z.k)&&z.f==='cr').reduce((a,z)=>a+N(z.n),0),fr=have-(cfg.rate.crG||0);if(n>fr)w.push(`⚠️ من رصيده ${iq(cfg.rate.crG)} هدية مجانية ما تنسحب.`);if(n>inn)w.push(`⚠️ رصيده من الرحلات والتحويلات ${iq(Math.max(0,inn))} بس. الباقي كارتات أو هدايا ما تنسحب.`)}return{w:w.join('\n')}}
 async function askPay(id,n,f,msg){const r=await payCheck(id,n,f).catch(e=>{console.error(e);return{w:'ما گدرنا نفحص رصيده هسه.'}});if(r.stop){toast(r.stop);return false}return confirm((r.w?r.w+'\n\n':'✓ رصيده مطابق للسجلات.\n\n')+msg)}
-let BK=null;async function backup(){toast('نجهز النسخة…');const o={app:'taxi-banat-najaf',at:new Date().toISOString(),data:{}},pl=v=>v&&typeof v.toMillis==='function'?{__t:v.toMillis()}:Array.isArray(v)?v.map(pl):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,pl(x)])):v;for(const c of['users','drivers','trips','gifts','vouch','ledger','cards','batches','support','promo','team','banned','helpers','config','audit','tc','tcm','tcp','tcx','tcc','agents'])try{o.data[c]=Object.fromEntries((await getDocs(collection(db,c))).docs.map(d=>[d.id,pl(d.data())]))}catch(e){if(c!=='audit'&&!c.startsWith('tc')&&c!=='agents')console.error(c,e)}
+let BK=null;async function backup(){toast('نجهز النسخة…');const o={app:'taxi-banat-najaf',at:new Date().toISOString(),data:{}},pl=v=>v&&typeof v.toMillis==='function'?{__t:v.toMillis()}:Array.isArray(v)?v.map(pl):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,pl(x)])):v;for(const c of['users','drivers','trips','gifts','vouch','ledger','cards','batches','support','promo','team','banned','helpers','config','audit','tc','tcm','tcp','tcx','tcc','tcs','tcr','agents'])try{o.data[c]=Object.fromEntries((await getDocs(collection(db,c))).docs.map(d=>[d.id,pl(d.data())]))}catch(e){if(c!=='audit'&&!c.startsWith('tc')&&c!=='agents')console.error(c,e)}
  const f=new File([JSON.stringify(o)],'taxi-backup-'+dnum(Date.now()).replaceAll('/','-')+'.json',{type:'application/json'});if(BK)URL.revokeObjectURL(BK.url);BK={f,url:URL.createObjectURL(f),n:Object.values(o.data).reduce((a,x)=>a+Object.keys(x).length,0)};try{localStorage.bkAt=Date.now()}catch(e){}draw()}
 const bkShare=async()=>{if(navigator.canShare?.({files:[BK.f]}))await navigator.share({files:[BK.f]}).catch(()=>{});else{const a=document.createElement('a');a.href=BK.url;a.download=BK.f.name;a.click()}};
 const PREST=()=>A.active.filter(t=>(t.wl||t.disc)&&Date.now()-(t.created?.toMillis?.()||Date.now())>36e5);
@@ -896,7 +896,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=76;
+const VER=77;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);

@@ -26,7 +26,8 @@ service cloud.firestore {
       allow get: if signed();
       allow list: if signed() && (resource.data.u == uid() || admin());
       allow create, delete: if admin();
-      allow update: if admin() || (signed() && resource.data.u == uid() && ch().hasOnly(['st']) && now().st == 'off');
+      allow update: if admin() || (signed() && resource.data.u == uid() && ((ch().hasOnly(['st']) && now().st == 'off')
+        || (ch().hasOnly(['np']) && now().np is bool)));
     }
 
     match /tcm/{id} {
@@ -40,7 +41,9 @@ service cloud.firestore {
               || (getAfter(tcx(now().lx)).data.st == 'paid' && get(tcx(now().lx)).data.drv == uid()
                 && get(tcp(id)).data.g == get(tcp(id)).data.c && get(tcp(id)).data.by == uid()
                 && get(tcp(id)).data.at > request.time - duration.value(3, 'm') && getAfter(tcp(id)).data.g == ''
-                && getAfter(/databases/$(database)/documents/tcs/$(id + '_' + string(day()))).data.lx == now().lx)))
+                && getAfter(/databases/$(database)/documents/tcs/$(id + '_' + string(day()))).data.lx == now().lx
+                && get(tcd(id)).data.get('np', false) != true
+                && getAfter(/databases/$(database)/documents/tcr/$(id + '_' + request.auth.uid)).data.lx == now().lx)))
           || (now().bal > resource.data.bal && now().bal <= 50000 && (now().bal <= 10000 || get(tcd(id)).data.k == 'p')
             && !exists(tcc(now().lx)) && getAfter(tcc(now().lx)).data.card == id && getAfter(tcc(now().lx)).data.by == uid()
             && getAfter(tcc(now().lx)).data.v == now().bal - resource.data.bal));
@@ -57,6 +60,16 @@ service cloud.firestore {
           || (resource != null && now().s == resource.data.s + get(tcx(now().lx)).data.v));
     }
 
+    // نفس السايق ما يسحب بالرقم السري من نفس البطاقة إلا مرة كل ١٢ ساعة
+    match /tcr/{id} {
+      allow get: if signed() && (id.split('_')[1] == uid() || admin());
+      allow list, delete: if admin();
+      allow create, update: if signed() && now().keys().hasOnly(['at', 'lx']) && now().at == request.time && now().lx is string
+        && id == get(tcx(now().lx)).data.card + '_' + uid() && get(tcx(now().lx)).data.st == 'new'
+        && getAfter(tcx(now().lx)).data.st == 'paid'
+        && (resource == null || resource.data.at < request.time - duration.value(12, 'h'));
+    }
+
     match /tcp/{id} {
       allow get: if signed() && (get(tcd(id)).data.u == uid() || admin());
       allow list, create, delete: if admin();
@@ -64,7 +77,7 @@ service cloud.firestore {
         && now().n == 0 && now().g == '' && get(tcd(id)).data.u == uid());
       allow update: if signed() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
         && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
-        && me().ok == 1 && open() && get(tcd(id)).data.st == 'on';
+        && me().ok == 1 && open() && get(tcd(id)).data.st == 'on' && get(tcd(id)).data.get('np', false) != true;
       allow update: if signed() && ch().hasOnly(['n', 'g']) && now().n == 0 && now().g == ''
         && resource.data.by == uid() && resource.data.g == resource.data.c;
     }
