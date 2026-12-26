@@ -4,7 +4,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import {tcMake} from './tcard.js?v=73';
+import {tcMake} from './tcard.js?v=74';
 
 const $=i=>document.getElementById(i),L=window.L;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -251,7 +251,7 @@ async function sendTreat(){if(halt())return;const p=norm($('tp').value),v=+$('tv
  gsent={p,v};document.activeElement?.blur();draw.w=false;toast('انحفظت الهدية.');await loadOut()}
 async function takeGift(id,st){if(st==='ok'&&halt())return;const g=doc(db,'gifts',id);let cr=false;await runTransaction(db,async x=>{const q=(await x.get(g)).data();if(q?.status!=='new')throw{code:'gone'};cr=q.k==='cr';const f=cr?'cr':'bal',r=cr?drvRef(U.uid):doc(db,'users',U.uid),b=(await x.get(r)).data()?.[f]||0;x.update(g,{status:st,by:U.uid});x.update(r,{[f]:b+q.amt,gl:id})}).then(()=>toast(cr?st==='ok'?'مبروك! انضاف الرصيد.':'رجع الرصيد إلك.':st==='ok'?'مبروك! انضافت الرحلة لنقاطك. فعّل «استخدم نقاطي» من تطلب.':'رجعت النقاط إلك.'),e=>{if(e.code!=='gone')throw e;toast('هاي الهدية استلمت قبل.')});if(st==='back')await loadOut()}
 const rideBox=()=>{const b=me.bal||0,n=Math.floor(b/cfg.rate.near);return`<div class="box"><h3>حوّل نقاطك إلى رحلات</h3><p>${n?`عدد الرحلات القريبة اللي تكفيها نقاطك: <b>${ar(n)}</b>`:`تحتاج ${pts(cfg.rate.near-b)} حتى تكمل رحلة.`}</p><div class="row two">${me.role==='c'?`<button class="gold f" data-a="useride" ${b?'':'disabled'}>اطلب رحلة بنقاطي</button>`:''}<button class="f" data-a="treat">خليها عليّ، اهدي رحلة</button></div></div>`};
-const whBtn=()=>cfg.rate.whN>0?'<button class="whb" data-a="wheel">🎡 دولاب الحظ</button>':'';
+const whBtn=()=>cfg.rate.whN>0?`<button class="whb adb" data-a="wheel"><b>🎡 دولاب الحظ</b><i><em>${ar(cfg.rate.whN)}</em>${(n=>n===1?'كل رحلة تفتحه مرة':n===2?'كل رحلتين تفتحه مرة':`كل ${ar(n)} ${n<11?'رحلات':'رحلة'} تفتحه مرة`)(cfg.rate.whN)}</i></button>`:'';
 async function giftDone(id,ok){const t=A.support.find(x=>x.id===id),N0=cfg.rate.loyN,V=cfg.rate.loyV;let n=0;if(ok){if(!(N0>0))return toast('الرحلة المجانية موقوفة من «النسب والأرباح».');n=(await getDocs(query(collection(db,'trips'),where('cust','==',id),where('status','in',['done','closed'])))).docs.length}
  let short=false;await runTransaction(db,async x=>{const ur=doc(db,'users',id),sr=doc(db,'support',id),u=(await x.get(ur)).data(),v=(await x.get(sr)).data();if(!u||!giftAsk(v))throw{code:'gone'};short=ok&&n-(u.loy||0)<N0;if(short)return;if(ok)x.update(ur,{bal:(u.bal||0)+V,loy:(u.loy||0)+N0,refT:Date.now(),log:logAdd(u,V,'رحلة مجانية')});x.update(sr,{msgs:[...v.msgs,{w:'s',t:ok?`🎉 مبروك! انضافت إلك رحلة مجانية بقيمة ${ar(V)} نقطة. فعّل «استخدم نقاطي» من تطلب.`:'🚫 ما تأكد طلب الرحلة المجانية. راسلنا إذا عندك سؤال.',k:Date.now()}],at:serverTimestamp(),open:false,seen:false})});toast(short?`بعده ما كمل ${ar(N0)} رحلات من آخر هدية.`:ok?'انضافت الرحلة المجانية.':'وصله الرد.')}
 /* شرح الأرباح للتعليمات، حسب إعدادات الإدارة */
@@ -896,7 +896,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=73;
+const VER=74;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
