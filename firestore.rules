@@ -429,6 +429,57 @@ service cloud.firestore {
         && ((now().w == 'c' && tr().cust == uid() && now().k != 'sus') || (now().w == 'd' && tr().offer == uid() && now().k == 'sus'));
     }
 
+    // دليل السواق اللي يستقبلون حجوزات: السايق يضيف نفسه بنفسه
+    match /dir/{id} {
+      allow read: if signed();
+      allow create, update: if signed() && uid() == id && me().ok == 1
+        && now().keys().hasOnly(['name', 'car', 'fem', 'photo', 'rat', 'n', 'at']) && now().name == me().name && now().car == me().car
+        && now().fem == me().fem && ((me().fem == true && now().photo == '') || (me().fem != true && now().photo == me().get('photo', ''))) && now().rat is number && now().n is int;
+      allow delete: if signed() && (uid() == id || admin() || hp('drv'));
+    }
+
+    // الحجز المسبق
+    match /bk/{id} {
+      function b() { return resource.data; }
+      function cu() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+      function same() { return ch().hasOnly(['st', 'by', 'dv', 'sure', 'drv', 'nx']); }
+      allow get, list: if signed() && (resource.data.cust == uid() || resource.data.by == uid() || admin()
+        || (resource.data.st == 'new' && (resource.data.drv == '' || resource.data.drv == uid()) && me().ok == 1));
+      allow create: if signed() && now().cust == uid() && now().keys().hasOnly(['cust', 'custName', 'custG', 'from', 'to', 'note', 'who',
+          'fare', 'label', 'com', 'kind', 'want', 'when', 'drv', 'dn', 'st', 'by', 'dv', 'sure', 'nx', 'at'])
+        && now().custName == cu().name && now().custG == cu().g && cu().get('off', false) != true
+        && (get(/databases/$(database)/documents/config/main).data.get('verOn', true) != true || cu().get('ver', '') == cu().phone)
+        && now().st == 'new' && now().by == '' && now().dv == null && now().sure == false && now().nx == 0 && now().at == request.time
+        && now().when > request.time + duration.value(170, 'm') && now().when < request.time + duration.value(15, 'd')
+        && now().drv is string && now().drv != uid() && now().who.size() <= 60 && now().note.size() <= 120
+        && now().fare is number && now().fare >= rt('near', 3000) - 1000 && now().fare <= 1000000
+        && (now().want == '' || (now().want in ['m', 'f'] && now().custG == 'f'))
+        && (now().com == rt('com', 0) || (now().from.n == 'المناذرة' && now().to.n == 'المناذرة' && now().com == rt('comM', 10)));
+      // السايق: يقبل، يعتذر، يأكد، يبدي
+      allow update: if signed() && same() && me().ok == 1 && b().st == 'new' && b().drv in ['', uid()] && b().cust != uid()
+        && ((now().st == 'ok' && now().by == uid() && now().drv == b().drv && now().sure == false && now().nx == b().nx
+            && now().dv.name == me().name && now().dv.plate == me().plate && now().dv.car == me().car && now().dv.fem == me().fem
+            && (b().want == '' || (b().want == 'f') == me().fem))
+          || (b().drv == uid() && now().st == 'no' && ch().hasOnly(['st'])));
+      allow update: if signed() && b().by == uid() && b().st == 'ok'
+        && ((ch().hasOnly(['sure']) && now().sure == true)
+          || (same() && now().st == 'new' && now().by == '' && now().drv == '' && now().dv == null && now().sure == false && now().nx == b().nx + 1)
+          || (ch().hasOnly(['st']) && now().st == 'done' && existsAfter(/databases/$(database)/documents/trips/$(id))));
+      // الزبون: يلغي، يحولها للكل، يبلغ إن السايق ما إجا
+      allow update: if signed() && b().cust == uid() && b().st in ['new', 'ok', 'no']
+        && ((ch().hasOnly(['st']) && (now().st == 'cancel' || (now().st == 'miss' && b().st == 'ok' && b().when < request.time)))
+          || (same() && now().st == 'new' && now().by == '' && now().drv == '' && now().dv == null && now().sure == false && now().nx == b().nx));
+      allow update, delete: if admin();
+    }
+
+    // رقم التواصل بالحجز: يشوفه السايق اللي قبل الحجز بس
+    match /bkp/{id} {
+      function bk() { return /databases/$(database)/documents/bk/$(id); }
+      allow get: if signed() && (get(bk()).data.cust == uid() || (get(bk()).data.by == uid() && get(bk()).data.st in ['ok', 'done']) || admin());
+      allow create: if signed() && now().keys().hasOnly(['p']) && now().p.matches('07[0-9]{9}') && !exists(bk()) && getAfter(bk()).data.cust == uid();
+      allow list, delete: if admin();
+    }
+
     match /trips/{id} {
       function old() { return resource.data; }
       function cust() { return signed() && old().cust == uid(); }
@@ -441,6 +492,7 @@ service cloud.firestore {
         && now().msgs.size() == old().msgs.size() + 1
         && (old().msgs.size() == 0 || now().msgs[0:old().msgs.size()] == old().msgs)
         && last().w == w && last().t is string && last().t.size() <= 500; }
+      function bk() { return /databases/$(database)/documents/bk/$(id); }
       function pin() { return /databases/$(database)/documents/pins/$(id); }
       function coms() { return now().get('com', 0) == get(cfg()).data.rate.get('com', 0)
         || (now().from.n == 'المناذرة' && now().to.n == 'المناذرة' && now().get('com', 0) == get(cfg()).data.rate.get('comM', 10)); }
@@ -449,7 +501,10 @@ service cloud.firestore {
       allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin() || hp('car') || hp('rep'));
       allow create: if signed() && now().cust == uid() && now().offer != uid() && to('search')
         && now().keys().hasOnly(['cust', 'custName', 'custPhone', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid',
-          'want', 'kind', 'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'disc', 'com', 'comp', 'wl', 'wc'])
+          'want', 'kind', 'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'disc', 'com', 'comp', 'wl', 'wc', 'svc', 'pi'])
+        && (!('svc' in now() || 'pi' in now()) || (now().svc == 'p' && now().pi.keys().hasOnly(['w', 'sn', 'sp', 'rn', 'rp', 'by'])
+          && now().pi.w.size() <= 160 && now().pi.sn.size() <= 60 && now().pi.sp.size() <= 15 && now().pi.rn.size() <= 60
+          && now().pi.rp.size() <= 15 && now().pi.by in ['s', 'r']))
         && now().fare is number && now().fare >= 250 && (!exists(cfg()) || now().fare >= get(cfg()).data.rate.get('near', 3000) - 1000)
         && now().fare <= 1000000 && now().created == request.time
         && now().msgs.size() == 0 && now().rate == 0 && now().get('note', '').size() <= 120
@@ -474,6 +529,17 @@ service cloud.firestore {
         && (now().pay == 'w' || !('wl' in now() || 'wc' in now()))
         && (!paidUp(now()) || (open() && existsAfter(pin())));
 
+      // رحلة الحجز المسبق: يفتحها السايق اللي قبل الحجز، بنفس معلوماته، مرة وحدة
+      allow create: if signed() && now().offer == uid() && to('acc') && now().created == request.time && active()
+        && now().keys().hasOnly(['cust', 'custName', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid', 'want', 'kind',
+          'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'com', 'comp', 'bk'])
+        && get(bk()).data.by == uid() && get(bk()).data.st == 'ok' && getAfter(bk()).data.st == 'done'
+        && now().cust == get(bk()).data.cust && now().custName == get(bk()).data.custName && now().custG == get(bk()).data.custG
+        && now().from == get(bk()).data.from && now().to == get(bk()).data.to && now().fare == get(bk()).data.fare
+        && now().com == get(bk()).data.com && now().comp == false && now().bk == true && now().pay == 'c' && now().paid == 'cash'
+        && now().rate == 0 && now().msgs.size() == 0 && now().drv.name == me().name && now().drv.plate == me().plate
+        && now().drv.fem == me().fem && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true));
+
       allow update: if
         (admin() && ch().hasOnly(['paid', 'status', 'comp', 'msgs']))
         || (cust() && old().status in ['search', 'rejected', 'none'] && ch().hasOnly(['offer', 'tried', 'status'])
@@ -497,6 +563,8 @@ service cloud.firestore {
             && (old().want == '' || (old().want == 'f') == me().fem))
         || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed', 'cash']
             && ch().hasOnly(['paid']) && now().paid == 'ok')
+        || (drv() && old().get('svc', '') == 'p' && old().status in ['here', 'ride'] && ch().hasOnly(['ppic'])
+            && now().ppic is string && now().ppic.size() <= 90000)
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
         || (drv() && old().status == 'acc' && to('here') && ch().hasOnly(['status']))
         || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status', 'pin'])
