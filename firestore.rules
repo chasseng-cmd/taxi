@@ -20,6 +20,7 @@ service cloud.firestore {
     function tcx(id) { return /databases/$(database)/documents/tcx/$(id); }
     function tcc(id) { return /databases/$(database)/documents/tcc/$(id); }
     function agent() { return /databases/$(database)/documents/agents/$(request.auth.uid); }
+    function rt(k, d) { return get(/databases/$(database)/documents/config/main).data.rate.get(k, d); }
     function day() { return math.floor(request.time.toMillis() / 86400000); }
 
     match /tc/{id} {
@@ -119,11 +120,18 @@ service cloud.firestore {
     }
 
     match /tcc/{id} {
-      allow read: if signed() && (resource.data.by == uid() || admin());
-      allow create: if admin() || (signed() && open() && now().keys().hasOnly(['card', 'ser', 'v', 'by', 'nm', 'at', 'k'])
-        && now().k == 'ag' && now().by == uid() && now().at == request.time && now().v is int && now().v > 0
-        && now().ser == get(tcd(now().card)).data.ser && get(agent()).data.on == true && now().nm == get(agent()).data.nm
-        && getAfter(agent()).data.lx == id && getAfter(agent()).data.bal == get(agent()).data.bal - now().v
+      function sold() { return now().by == uid() && now().at == request.time && now().v is int && now().v > 0 && now().v <= 500000
+        && get(agent()).data.on == true && now().nm == get(agent()).data.nm && now().cm is int && now().cm >= 0
+        && getAfter(agent()).data.lx == id && getAfter(agent()).data.bal == get(agent()).data.bal - now().v + now().cm; }
+      function dv() { return /databases/$(database)/documents/drivers/$(request.resource.data.drv); }
+      allow read: if signed() && (resource.data.by == uid() || resource.data.get('drv', '') == uid() || admin());
+      // شحن رصيد سايق من الوكيل
+      allow create: if signed() && open() && now().keys().hasOnly(['card', 'ser', 'v', 'by', 'nm', 'at', 'k', 'cm', 'drv', 'dn'])
+        && now().k == 'dr' && now().card == '' && now().ser == '' && now().drv is string && now().drv != uid() && sold()
+        && now().cm == math.floor(now().v * rt('agD', 5) / 100) && now().dn == get(dv()).data.name && getAfter(dv()).data.tp == id;
+      allow create: if admin() || (signed() && open() && now().keys().hasOnly(['card', 'ser', 'v', 'by', 'nm', 'at', 'k', 'cm'])
+        && now().k == 'ag' && sold() && now().cm == math.floor(now().v * rt('agC', 2) / 100)
+        && now().ser == get(tcd(now().card)).data.ser
         && getAfter(tcm(now().card)).data.lx == id && getAfter(tcm(now().card)).data.bal == get(tcm(now().card)).data.bal + now().v);
       allow delete: if admin();
     }
@@ -133,11 +141,21 @@ service cloud.firestore {
       allow list, create, delete: if admin();
       allow update: if admin() || (signed() && uid() == id && resource.data.on == true && ch().hasOnly(['bal', 'lx'])
         && now().bal is int && now().bal >= 0 && now().bal < resource.data.bal && now().lx is string && !exists(tcc(now().lx))
-        && getAfter(tcc(now().lx)).data.by == id && getAfter(tcc(now().lx)).data.v == resource.data.bal - now().bal);
+        && getAfter(tcc(now().lx)).data.by == id
+        && now().bal == resource.data.bal - getAfter(tcc(now().lx)).data.v + getAfter(tcc(now().lx)).data.cm);
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
     match /rv/{id} { allow get: if signed() && id == '80'; }
+
+    // رمز السايق للشحن عند الوكيل، ٨ أرقام
+    match /dc/{id} {
+      allow get: if signed();
+      allow list: if signed() && (resource.data.u == uid() || admin());
+      allow create: if signed() && id.matches('[0-9]{8}') && now().keys().hasOnly(['u', 'nm']) && now().u == uid()
+        && me().ok == 1 && now().nm == me().name && !exists(tcd(id));
+      allow delete: if signed() && (resource.data.u == uid() || admin());
+    }
 
     match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
 
@@ -213,13 +231,27 @@ service cloud.firestore {
       function ride() { return /databases/$(database)/documents/trips/$(request.resource.data.lt); }
       function cut() { return math.floor(get(ride()).data.fare * get(ride()).data.get('com', 0) / 100); }
       function card() { return /databases/$(database)/documents/cards/$(request.resource.data.gl); }
+      function ow() { return resource.data.get('ln', 0); }
+      function nt() { return resource.data.get('nt', 0); }
       allow get: if signed() && (uid() == id || admin() || helper());
       allow list: if admin() || helper();
       allow delete: if admin();
+      // الوكيل يشحن رصيد السايق
+      allow update: if signed() && uid() != id && ch().hasOnly(['cr', 'tp']) && now().tp is string && resource.data.ok == 1
+        && !exists(tcc(now().tp)) && getAfter(tcc(now().tp)).data.k == 'dr' && getAfter(tcc(now().tp)).data.drv == id
+        && getAfter(tcc(now().tp)).data.by == uid()
+        && now().cr == resource.data.get('cr', 0) + getAfter(tcc(now().tp)).data.v;
+      // سلفة: بعد كل ١٠ رحلات، وإذا ما عليه سلفة قديمة
+      allow update: if signed() && uid() == id && ch().hasOnly(['cr', 'ln', 'lnn', 'lna', 'ltp']) && resource.data.ok == 1 && open()
+        && ow() == 0 && now().ln is int && now().ln > 0 && now().ln <= rt('lnM', 5000) && resource.data.get('lnoff', false) != true
+        && now().cr == resource.data.get('cr', 0) + now().ln && nt() >= resource.data.get('lnn', 0) + rt('lnN', 10)
+        && now().lnn == nt() && now().lna == request.time && now().ltp == resource.data.get('tp', '');
+      allow update: if signed() && uid() == id && ch().hasOnly(['cr', 'ln', 'ltp']) && now().ln is int && now().ln >= 0
+        && now().ln < ow() && now().cr >= 0 && now().cr == resource.data.cr - ow() + now().ln && now().ltp is string;
       allow update: if signed() && uid() == id && ch().hasOnly(['cr', 'gl']) && now().gl is string && resource.data.ok == 1
         && get(card()).data.st == 'new' && getAfter(card()).data.by == id && getAfter(card()).data.to == 'd'
         && now().cr == resource.data.get('cr', 0) + get(card()).data.v;
-      allow update: if hp('top') && uid() != id && ch().hasOnly(['cr'])
+      allow update: if hp('top') && uid() != id && ch().hasOnly(['cr', 'ln']) && now().get('ln', 0) >= 0 && now().get('ln', 0) <= ow()
         && now().cr - resource.data.get('cr', 0) <= 500000;
       allow update: if hp('drv') && uid() != id
         && ((ch().hasOnly(['ok', 'okBy']) && now().ok in [1, -1] && now().okBy == uid())
@@ -238,11 +270,11 @@ service cloud.firestore {
       allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw', 'hp']) && extra() && now().get('hp', 'f') in ['f', 'a', 'n']
         && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
-        || (signed() && uid() == id && ch().hasOnly(['cr', 'lt']) && now().lt is string
+        || (signed() && uid() == id && ch().hasOnly(['cr', 'lt', 'nt']) && now().lt is string && now().get('nt', 0) in [nt(), nt() + 1]
         && get(ride()).data.offer == id && get(ride()).data.status == 'ride' && getAfter(ride()).data.status == 'done'
         && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('disc', 0) + get(ride()).data.get('wl', 0))
         || (signed() && uid() == id && ch().hasOnly(['cr', 'gl']) && now().gl is string && resource.data.ok == 1
-        && ((!exists(gf()) && getAfter(gf()).data.fr == id && getAfter(gf()).data.k == 'cr' && getAfter(gf()).data.amt > 0
+        && ((!exists(gf()) && getAfter(gf()).data.fr == id && getAfter(gf()).data.k == 'cr' && getAfter(gf()).data.amt > 0 && ow() == 0
             && now().cr == resource.data.cr - getAfter(gf()).data.amt
             && now().cr >= get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0))
           || (exists(gf()) && get(gf()).data.status == 'new' && get(gf()).data.k == 'cr'
