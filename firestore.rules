@@ -52,6 +52,9 @@ service cloud.firestore {
       function cb() { return resource.data.get('cb', 0); }
       allow update: if signed() && uid() == id && now().cb is int && now().cb >= 0
         && ((ch().hasOnly(['cb', 'bal', 'last']) && now().cb < cb() && now().get('bal', 0) <= bal() && now().get('bal', 0) >= 0)
+          || (ch().hasOnly(['cb', 'bal', 'gl']) && now().gl is string && now().cb < cb() && now().bal is int
+            && now().bal - bal() == cb() - now().cb && getAfter(/databases/$(database)/documents/ledger/$(request.resource.data.gl)).data.n == cb() - now().cb
+            && !exists(/databases/$(database)/documents/ledger/$(request.resource.data.gl)))
           || (ch().hasOnly(['cb', 'bal']) && now().cb == cb() + get(trip()).data.wl
             && now().get('bal', 0) == bal() + get(trip()).data.get('disc', 0)
             && get(trip()).data.cust == id && get(trip()).data.status != 'cancel' && getAfter(trip()).data.status == 'cancel'));
@@ -165,6 +168,14 @@ service cloud.firestore {
         && ch().hasOnly(['status', 'ut']) && resource.data.end > request.time
         && (resource.data.sm == request.auth.token.email || (resource.data.uid == uid() && resource.data.sm == '')));
       allow delete: if admin();
+    }
+
+    match /ledger/{id} {
+      function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+      allow read: if signed() && (resource.data.uid == uid() || admin());
+      allow create: if signed() && now().uid == uid() && now().keys().hasOnly(['uid', 'name', 'k', 'n', 'at'])
+        && now().k == 'cv' && now().n is int && now().n > 0 && now().at == request.time && now().name == get(mine()).data.name
+        && getAfter(mine()).data.gl == id && getAfter(mine()).data.cb == get(mine()).data.cb - now().n;
     }
 
     match /miss/{id} {
