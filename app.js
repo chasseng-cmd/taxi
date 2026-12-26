@@ -577,7 +577,7 @@ async function cardMint(v,n,sh,old){toast('نجهز الكارتات…');if(!CB
  const{cardsPdf}=await import('./cards.js?v='+VER),blob=await cardsPdf(L,v);const br=doc(collection(db,'batches'));await runTransaction(db,async x=>{if(old){const r=doc(db,'cards',old),k=(await x.get(r)).data();if(k?.st!=='new'&&k?.st!=='off'||k.rep)throw{code:'gone'};x.update(r,{st:'off',rep:no})}x.set(br,{no,v,n,shop:sh,at:serverTimestamp()});for(const k of L)x.set(doc(db,'cards',k.id),{ser:k.ser,v,b:br.id,st:'new'})});
  if(cPdf)URL.revokeObjectURL(cPdf.url);const f=new File([blob],`taxi-cards-${String(no).padStart(3,'0')}-${v}.pdf`,{type:'application/pdf'});cPdf={f,url:URL.createObjectURL(f),no};if(!cfg.cards)await saveCfg({cards:true});await loadB();toast('الكارتات جاهزة. احفظ الملف هسه.')}
 /* كارت إلكتروني: كارت واحد مربوط برقم صاحبه، يوصله رابط بالواتساب */
-let EC=null;const ecTxt=()=>`🎟️ وصلك كارت تعبئة من تكسي بنات النجف\nالقيمة: ${iq(EC.v)}\n\nاضغط الرابط واستلم رصيدك:\n${EC.url}\n\nإذا ما فتح، ادخل للتطبيق، المحفظة، تعبئة بالكارت، واكتب:\n${EC.c.replace(/(\d{4})(?=\d)/g,'$1 ')}\n\nالكارت يشتغل بحساب رقمك ${EC.ph} بس، ومرة وحدة.`;
+let EC=null;const ecTxt=()=>`🎟️ وصلك كارت تعبئة من تكسي بنات النجف\nالقيمة: ${iq(EC.v)}\n\nاضغط الرابط واستلم رصيدك:\n${EC.url}\n\nإذا ما فتح، ادخل للتطبيق، المحفظة، تعبئة بالكارت، واكتب:\n${EC.c}\n\nالكارت يشتغل بحساب رقمك ${EC.ph} بس، ومرة وحدة.`;
 async function ecMint(v,ph,old){const u=rows(await getDocs(query(collection(db,'users'),where('phone','==',ph))))[0];if(!u)return toast('هذا الرقم ما مسجل بالتطبيق. خليه يسجل أول.');if(!confirm(`كارت إلكتروني أبو ${iq(v)} إلى ${u.name} (${ph})؟ تأكدت إن المبلغ وصلك؟`))return;document.activeElement?.blur();draw.w=false;if(!CB)await loadB();
  const no=Math.max(0,...CB.map(b=>N(b.no)))+1,c=[...crypto.getRandomValues(new Uint8Array(40))].filter(b=>b<250).slice(0,14).map(b=>b%10).join(''),id=await sha(c),br=doc(collection(db,'batches')),ser=String(no).padStart(3,'0')+'-001';
  await runTransaction(db,async x=>{if(old){const r=doc(db,'cards',old),k=(await x.get(r)).data();if(k?.st!=='new'&&k?.st!=='off'||k.rep)throw{code:'gone'};x.update(r,{st:'off',rep:no})}x.set(br,{no,v,n:1,e:1,shop:'إلكتروني، '+S(u.name),at:serverTimestamp()});x.set(doc(db,'cards',id),{ser,v,b:br.id,st:'new',ph})});
@@ -859,7 +859,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=64;
+const VER=65;
 async function checkUpdate(){try{if(T||online||sup||pg||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
