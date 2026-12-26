@@ -208,6 +208,7 @@ service cloud.firestore {
       allow update: if admin() || (signed() && open() && resource.data.st == 'new' && now().st == 'used'
         && ch().hasOnly(['st', 'by', 'name', 'to', 'ut']) && now().by == uid() && now().ut == request.time
         && now().name == get(mine()).data.name
+        && (!('ph' in resource.data) || resource.data.ph == get(mine()).data.phone)
         && ((now().to == 'c' && getAfter(mine()).data.gl == id
             && getAfter(mine()).data.cd == get(mine()).data.get('cd', 0) + resource.data.v)
           || (now().to == 'd' && getAfter(car()).data.gl == id
