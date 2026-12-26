@@ -417,6 +417,18 @@ service cloud.firestore {
           && last().w == 'u' && last().t is string && last().t.size() <= 500)));
     }
 
+    // سجل أحداث الرحلة: تغيير طريق، انقطاع موقع، سبب إلغاء. يكتبه طرف الرحلة، وتقراه الإدارة بس
+    match /ev/{id} {
+      function tr() { return get(/databases/$(database)/documents/trips/$(request.resource.data.t)).data; }
+      allow read, update, delete: if admin();
+      allow create: if signed() && now().keys().hasOnly(['t', 'k', 'i', 'u', 'w', 'at', 'm', 'a', 'p', 'km'])
+        && now().k in ['off', 'ans', 'lost', 'back', 'dst', 'can', 'sus', 'km'] && now().i is int && now().i >= 0 && now().i <= 9
+        && id == now().t + '_' + now().k + '_' + string(now().i) && now().u == uid() && now().at == request.time
+        && now().get('a', '') is string && now().get('a', '').size() <= 160 && now().get('m', 0) is int && now().get('m', 0) >= 0
+        && now().get('m', 0) <= 1000 && now().get('km', 0) is number && now().get('p', []) is list && now().get('p', []).size() <= 2
+        && ((now().w == 'c' && tr().cust == uid() && now().k != 'sus') || (now().w == 'd' && tr().offer == uid() && now().k == 'sus'));
+    }
+
     match /trips/{id} {
       function old() { return resource.data; }
       function cust() { return signed() && old().cust == uid(); }
@@ -430,6 +442,8 @@ service cloud.firestore {
         && (old().msgs.size() == 0 || now().msgs[0:old().msgs.size()] == old().msgs)
         && last().w == w && last().t is string && last().t.size() <= 500; }
       function pin() { return /databases/$(database)/documents/pins/$(id); }
+      function coms() { return now().get('com', 0) == get(cfg()).data.rate.get('com', 0)
+        || (now().from.n == 'المناذرة' && now().to.n == 'المناذرة' && now().get('com', 0) == get(cfg()).data.rate.get('comM', 10)); }
       function paidUp(t) { return 'wl' in t || 'disc' in t; }
 
       allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin() || hp('car') || hp('rep'));
@@ -444,8 +458,7 @@ service cloud.firestore {
         && (!('custPhone' in now()) || (now().custG == 'm' && myPhone(now().custPhone)))
         && (!exists(cfg()) || admin() || get(cfg()).data.get('verOn', true) != true
           || get(mine()).data.get('ver', '') == get(mine()).data.phone)
-        && (!exists(cfg()) || now().get('com', 0) == get(cfg()).data.rate.get('com', 0)
-          || (now().from.n == 'المناذرة' && now().to.n == 'المناذرة' && now().get('com', 0) == get(cfg()).data.rate.get('comM', 10)))
+        && (!exists(cfg()) || coms())
         && now().drv == null && exists(mine())
         && (!('disc' in now()) || (now().disc is int && now().disc > 0 && now().disc <= now().fare
           && now().comp == false && getAfter(mine()).data.last == id
@@ -469,6 +482,10 @@ service cloud.firestore {
         || (cust() && old().status == 'done' && ch().hasOnly(['status', 'rate', 'paid'])
             && now().status in ['done', 'closed'] && now().rate in [0, 1, 2, 3, 4, 5]
             && (now().paid == old().paid || (old().paid == 'no' && now().paid == 'claimed')))
+        // تغيير الوجهة بموافقة الزبون: الأجرة تزيد وما تنقص، والفرق ينكتب
+        || (cust() && old().status in ['acc', 'here', 'ride'] && ch().hasOnly(['to', 'fare', 'xf', 'com']) && now().to.n is string
+            && now().to.n.size() <= 60 && now().fare is number && now().fare >= old().fare && now().fare <= 1000000
+            && now().xf is number && now().xf == now().fare - old().fare + old().get('xf', 0) && coms())
         || (cust() && chat('c')) || (drv() && chat('d'))
         || (cust() && ch().hasOnly(['custPhone']) && old().custG == 'f'
             && (now().custPhone == '' || (old().status in ['acc', 'here'] && myPhone(now().custPhone))))
@@ -487,7 +504,7 @@ service cloud.firestore {
         || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status'])
             && ((old().get('com', 0) == 0 && old().get('wl', 0) == 0)
               || getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('lt', '') == id))
-        || (drv() && old().status in ['acc', 'here', 'ride'] && ch().hasOnly(['dloc']));
+        || (drv() && old().status in ['acc', 'here', 'ride'] && ch().hasOnly(['dloc', 'dat']) && (!('dat' in ch()) || now().dat == request.time));
     }
   }
 }
