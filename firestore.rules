@@ -13,6 +13,104 @@ service cloud.firestore {
     function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
 
+    // بطاقة المشوار
+    function tcd(id) { return /databases/$(database)/documents/tc/$(id); }
+    function tcm(id) { return /databases/$(database)/documents/tcm/$(id); }
+    function tcp(id) { return /databases/$(database)/documents/tcp/$(id); }
+    function tcx(id) { return /databases/$(database)/documents/tcx/$(id); }
+    function tcc(id) { return /databases/$(database)/documents/tcc/$(id); }
+    function agent() { return /databases/$(database)/documents/agents/$(request.auth.uid); }
+    function day() { return math.floor(request.time.toMillis() / 86400000); }
+
+    match /tc/{id} {
+      allow get: if signed();
+      allow list: if signed() && (resource.data.u == uid() || admin());
+      allow create, delete: if admin();
+      allow update: if admin() || (signed() && resource.data.u == uid() && ch().hasOnly(['st']) && now().st == 'off');
+    }
+
+    match /tcm/{id} {
+      allow get: if signed() && (get(tcd(id)).data.u == uid() || admin() || get(agent()).data.on == true);
+      allow list, create, delete: if admin();
+      allow update: if signed() && now().bal is int && now().bal >= 0 && now().lx is string && ch().hasOnly(['bal', 'lx'])
+        && open() && get(tcd(id)).data.st == 'on'
+        && ((now().bal < resource.data.bal && get(tcx(now().lx)).data.card == id && get(tcx(now().lx)).data.st == 'new'
+            && now().bal == resource.data.bal - get(tcx(now().lx)).data.v
+            && ((getAfter(tcx(now().lx)).data.st == 'ok' && get(tcd(id)).data.u == uid())
+              || (getAfter(tcx(now().lx)).data.st == 'paid' && get(tcx(now().lx)).data.drv == uid()
+                && get(tcp(id)).data.g == get(tcp(id)).data.c && get(tcp(id)).data.by == uid()
+                && get(tcp(id)).data.at > request.time - duration.value(3, 'm') && getAfter(tcp(id)).data.g == ''
+                && getAfter(/databases/$(database)/documents/tcs/$(id + '_' + string(day()))).data.lx == now().lx)))
+          || (now().bal > resource.data.bal && now().bal <= 50000 && (now().bal <= 10000 || get(tcd(id)).data.k == 'p')
+            && !exists(tcc(now().lx)) && getAfter(tcc(now().lx)).data.card == id && getAfter(tcc(now().lx)).data.by == uid()
+            && getAfter(tcc(now().lx)).data.v == now().bal - resource.data.bal));
+      allow update: if admin();
+    }
+
+    match /tcs/{id} {
+      allow read, delete: if admin();
+      allow create, update: if signed() && now().keys().hasOnly(['s', 'lx']) && now().s is int && now().lx is string
+        && get(tcx(now().lx)).data.st == 'new' && get(tcx(now().lx)).data.drv == uid() && getAfter(tcx(now().lx)).data.st == 'paid'
+        && id == get(tcx(now().lx)).data.card + '_' + string(day())
+        && now().s <= get(/databases/$(database)/documents/config/main).data.rate.get('tcD', 10000)
+        && ((resource == null && now().s == get(tcx(now().lx)).data.v)
+          || (resource != null && now().s == resource.data.s + get(tcx(now().lx)).data.v));
+    }
+
+    match /tcp/{id} {
+      allow get: if signed() && (get(tcd(id)).data.u == uid() || admin());
+      allow list, create, delete: if admin();
+      allow update: if admin() || (signed() && ch().hasOnly(['c', 'n', 'g']) && now().c is string && now().c.matches('[0-9]{4}')
+        && now().n == 0 && now().g == '' && get(tcd(id)).data.u == uid());
+      allow update: if signed() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
+        && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
+        && me().ok == 1 && open() && get(tcd(id)).data.st == 'on';
+      allow update: if signed() && ch().hasOnly(['n', 'g']) && now().n == 0 && now().g == ''
+        && resource.data.by == uid() && resource.data.g == resource.data.c;
+    }
+
+    match /tcx/{id} {
+      function trip() { return /databases/$(database)/documents/trips/$(id); }
+      function mny() { return tcm(resource.data.card); }
+      allow get, list: if signed() && (resource.data.drv == uid() || resource.data.u == uid() || admin());
+      allow delete: if admin() || (signed() && resource.data.drv == uid() && resource.data.st in ['new', 'no']);
+      allow create: if signed() && open() && now().keys().hasOnly(['card', 'ser', 'drv', 'dn', 'v', 'com', 'st', 'm', 'at', 'u'])
+        && now().drv == uid() && me().ok == 1 && now().dn == me().name && now().v is int && now().v >= 250 && now().v <= 50000
+        && now().st == 'new' && now().m == '' && now().at == request.time
+        && get(tcd(now().card)).data.st == 'on' && now().ser == get(tcd(now().card)).data.ser && now().u == get(tcd(now().card)).data.u
+        && now().v <= get(tcm(now().card)).data.bal
+        && (now().com == math.floor(now().v * get(/databases/$(database)/documents/config/main).data.rate.get('tcC', get(/databases/$(database)/documents/config/main).data.rate.get('com', 0)) / 100)
+          || (now().com == 0 && get(trip()).data.offer == uid() && get(trip()).data.status in ['done', 'closed']
+            && get(trip()).data.paid in ['no', 'claimed', 'cash'] && now().v <= get(trip()).data.fare));
+      allow update: if signed() && ch().hasOnly(['st']) && resource.data.st == 'new'
+        && ((now().st == 'no' && resource.data.u == uid())
+          || (now().st == 'ok' && resource.data.u == uid() && open() && resource.data.at > request.time - duration.value(3, 'm')
+            && getAfter(mny()).data.lx == id && getAfter(mny()).data.bal == get(mny()).data.bal - resource.data.v));
+      allow update: if signed() && ch().hasOnly(['st', 'm']) && resource.data.drv == uid() && now().st == 'paid'
+        && getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.tx == id
+        && ((resource.data.st == 'ok' && now().m == 'a')
+          || (resource.data.st == 'new' && now().m == 'p' && resource.data.at > request.time - duration.value(10, 'm')
+            && getAfter(mny()).data.lx == id && getAfter(mny()).data.bal == get(mny()).data.bal - resource.data.v));
+    }
+
+    match /tcc/{id} {
+      allow read: if signed() && (resource.data.by == uid() || admin());
+      allow create: if admin() || (signed() && open() && now().keys().hasOnly(['card', 'ser', 'v', 'by', 'nm', 'at', 'k'])
+        && now().k == 'ag' && now().by == uid() && now().at == request.time && now().v is int && now().v > 0
+        && now().ser == get(tcd(now().card)).data.ser && get(agent()).data.on == true && now().nm == get(agent()).data.nm
+        && getAfter(agent()).data.lx == id && getAfter(agent()).data.bal == get(agent()).data.bal - now().v
+        && getAfter(tcm(now().card)).data.lx == id && getAfter(tcm(now().card)).data.bal == get(tcm(now().card)).data.bal + now().v);
+      allow delete: if admin();
+    }
+
+    match /agents/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list, create, delete: if admin();
+      allow update: if admin() || (signed() && uid() == id && resource.data.on == true && ch().hasOnly(['bal', 'lx'])
+        && now().bal is int && now().bal >= 0 && now().bal < resource.data.bal && now().lx is string && !exists(tcc(now().lx))
+        && getAfter(tcc(now().lx)).data.by == id && getAfter(tcc(now().lx)).data.v == resource.data.bal - now().bal);
+    }
+
     match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
 
     match /helpers/{id} {
@@ -106,6 +204,9 @@ service cloud.firestore {
         && now().get('photo', '') is string && now().get('photo', '').size() <= 60000
         && now().payTo is string && now().payTo.size() <= 200
         && now().ok == 0 && now().claim == false && now().sub == timestamp.value(0) && myPhone(now().phone);
+      allow update: if signed() && uid() == id && ch().hasOnly(['cr', 'tx']) && now().tx is string
+        && get(tcx(now().tx)).data.drv == id && get(tcx(now().tx)).data.st in ['new', 'ok'] && getAfter(tcx(now().tx)).data.st == 'paid'
+        && now().cr == resource.data.get('cr', 0) + get(tcx(now().tx)).data.v - get(tcx(now().tx)).data.com;
       allow update: if admin() || (signed() && uid() == id && ch().hasOnly(['claim', 'payTo', 'newPhoto', 'addr', 'carPic', 'fw', 'hp']) && extra() && now().get('hp', 'f') in ['f', 'a', 'n']
         && now().get('newPhoto', '') is string && now().get('newPhoto', '').size() <= 60000
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
