@@ -18,7 +18,7 @@ export const runTransaction=async(_,f)=>{const o=[];await f({get:getDoc,update:(
 const A={currentUser:{uid:ID[ROLE]}},pw={};cur=A.currentUser;
 const go=m=>{A.currentUser={uid:'u'+m.slice(0,11),email:m};cb(A.currentUser);return{user:A.currentUser}};
 export const getAuth=()=>A,onAuthStateChanged=(a,f)=>{cb=f;setTimeout(()=>f(A.currentUser))},createUserWithEmailAndPassword=async(a,m,p)=>{if(pw[m]||db['users/u'+m.slice(0,11)])throw{code:'auth/email-already-in-use'};pw[m]=p;return go(m)},signInWithEmailAndPassword=async(a,m,p)=>{if(pw[m]!==p&&!(db['users/u'+m.slice(0,11)]&&!pw[m]))throw{code:'auth/invalid-credential'};return go(m)},signOut=async()=>{A.currentUser=null;cb(null)};
-export const EmailAuthProvider={credential:(e,p)=>p},reauthenticateWithCredential=async()=>{},deleteUser=async()=>{A.currentUser=null};
+export const EmailAuthProvider={credential:(e,p)=>p},reauthenticateWithCredential=async()=>{},updatePassword=async()=>{},deleteUser=async()=>{A.currentUser=null};
 /* سيارة السايق تتحرك وحدها لمكان الزبون، وبعدها للوجهة */
 if(ROLE==='d'){window.demoCar=[32.0135,44.3475];let path=[],pk='',det=0;addEventListener('message',e=>{if(e.source===parent&&e.data?.demo==='detour')det=24;if(e.source===parent&&e.data?.demo==='place'){window.demoCar=[...e.data.p];pk='';det=0}});
  setInterval(()=>{const e=Object.entries(db).find(([k,t])=>k.startsWith('trips/')&&t.offer===ID.d&&['acc','ride'].includes(t.status));if(!e)return;const t=e[1],g=t.status==='acc'?t.from.at:t.to.at;if(!g)return;const key=e[0]+t.status;if(pk!==key){pk=key;path=window.demoRoute(window.demoCar,g)}
