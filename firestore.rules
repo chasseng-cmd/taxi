@@ -4,6 +4,7 @@ service cloud.firestore {
     function uid() { return request.auth.uid; }
     function signed() { return request.auth != null; }
     function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function helper() { return signed() && exists(/databases/$(database)/documents/helpers/$(request.auth.uid)); }
     function me() { return get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data; }
     function active() { return me().ok == 1 && (me().sub > request.time || me().get('cr', 0) > 0); }
     function now() { return request.resource.data; }
@@ -11,6 +12,11 @@ service cloud.firestore {
     function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
 
     match /admins/{id} { allow get: if signed() && uid() == id; allow write: if false; }
+
+    match /helpers/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list, write: if admin();
+    }
 
     match /config/{id} { allow read: if signed(); allow write: if admin(); }
 
@@ -23,7 +29,7 @@ service cloud.firestore {
       function trip() { return /databases/$(database)/documents/trips/$(resource.data.last); }
       function gift() { return /databases/$(database)/documents/gifts/$(request.resource.data.gl); }
       function bal() { return resource.data.get('bal', 0); }
-      allow get: if signed() && (uid() == id || admin());
+      allow get: if signed() && (uid() == id || admin() || helper());
       allow list: if admin();
       allow create: if signed() && uid() == id && now().keys().hasOnly(['name', 'phone', 'role', 'g', 'ref', 'refS'])
         && now().g in ['m', 'f'] && !exists(/databases/$(database)/documents/banned/$(request.auth.uid))
@@ -42,6 +48,8 @@ service cloud.firestore {
           || (ch().hasOnly(['bal']) && now().bal == bal() + get(trip()).data.disc
             && get(trip()).data.cust == id && get(trip()).data.status != 'cancel'
             && getAfter(trip()).data.status == 'cancel')));
+      allow update: if helper() && uid() != id && ch().hasOnly(['ver', 'verS'])
+        && now().get('ver', now().phone) == now().phone && now().get('verS', now().phone) == now().phone;
       allow delete: if admin() || (signed() && uid() == id && resource.data.role == 'c');
     }
 
@@ -51,8 +59,15 @@ service cloud.firestore {
       function gf() { return /databases/$(database)/documents/gifts/$(request.resource.data.gl); }
       function ride() { return /databases/$(database)/documents/trips/$(request.resource.data.lt); }
       function cut() { return math.floor(get(ride()).data.fare * get(ride()).data.get('com', 0) / 100); }
-      allow get: if signed() && (uid() == id || admin());
-      allow list, delete: if admin();
+      allow get: if signed() && (uid() == id || admin() || helper());
+      allow list: if admin() || helper();
+      allow delete: if admin();
+      allow update: if helper() && uid() != id
+        && ((ch().hasOnly(['ok', 'okBy']) && now().ok in [1, -1] && now().okBy == uid())
+          || (ch().hasOnly(['ok', 'okBy', 'cr']) && now().ok == 1 && now().okBy == uid() && !('cr' in resource.data)
+            && now().cr == get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0))
+          || (ch().hasOnly(['photo', 'newPhoto']) && now().newPhoto == ''
+            && now().get('photo', '') in [resource.data.get('photo', ''), resource.data.get('newPhoto', '')]));
       allow create: if signed() && uid() == id
         && now().keys().hasOnly(['name', 'phone', 'car', 'plate', 'fem', 'ok', 'sub', 'claim', 'payTo', 'photo', 'addr', 'carPic']) && extra()
         && now().get('photo', '') is string && now().get('photo', '').size() <= 60000
@@ -79,7 +94,7 @@ service cloud.firestore {
     }
 
     match /docs/{id} {
-      allow get: if signed() && (uid() == id || admin());
+      allow get: if signed() && (uid() == id || admin() || helper());
       allow list, delete: if admin();
       allow create, update: if signed() && uid() == id && now().keys().hasOnly(['lic', 'reg', 'at'])
         && now().get('lic', '') is string && now().get('lic', '').size() <= 200000
@@ -92,7 +107,7 @@ service cloud.firestore {
         && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at', 'fw'])
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
-      allow delete: if signed() && (uid() == id || admin());
+      allow delete: if signed() && (uid() == id || admin() || helper());
     }
 
     match /gifts/{id} {
@@ -120,13 +135,18 @@ service cloud.firestore {
 
     match /support/{id} {
       function last() { return now().msgs[now().msgs.size() - 1]; }
-      allow get: if signed() && (uid() == id || admin());
-      allow list: if admin();
+      allow get: if signed() && (uid() == id || admin() || helper());
+      allow list: if admin() || helper();
       allow delete: if signed() && (uid() == id || admin());
       allow create: if admin() || (signed() && uid() == id
         && now().keys().hasOnly(['name', 'phone', 'role', 'msgs', 'at', 'open', 'seen'])
         && myPhone(now().phone) && now().name is string && now().name.size() < 60
         && now().msgs.size() == 1 && last().w == 'u' && last().t is string && last().t.size() <= 500);
+      allow create: if helper() && uid() != id && now().keys().hasOnly(['name', 'phone', 'role', 'msgs', 'at', 'open', 'seen'])
+        && now().msgs.size() == 1 && last().w == 's' && last().t is string && last().t.size() <= 500;
+      allow update: if helper() && uid() != id && ch().hasOnly(['msgs', 'at', 'open', 'seen'])
+        && (!('msgs' in ch()) || (now().msgs.hasAll(resource.data.msgs) && now().msgs.size() == resource.data.msgs.size() + 1
+          && last().w == 's' && last().t is string && last().t.size() <= 500));
       allow update: if admin() || (signed() && uid() == id && (ch().hasOnly(['seen'])
         || (ch().hasOnly(['msgs', 'at', 'open']) && now().msgs.hasAll(resource.data.msgs)
           && now().msgs.size() == resource.data.msgs.size() + 1 && now().msgs.size() <= 300
@@ -142,7 +162,7 @@ service cloud.firestore {
       function cfg() { return /databases/$(database)/documents/config/main; }
       function chat() { return ch().hasOnly(['msgs']) && old().status in ['acc', 'here'] && now().msgs.size() <= 40; }
 
-      allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin());
+      allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin() || helper());
       allow create: if signed() && now().cust == uid() && now().offer != uid() && to('search')
         && now().keys().hasOnly(['cust', 'custName', 'custPhone', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid',
           'want', 'kind', 'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'disc', 'com', 'comp'])
