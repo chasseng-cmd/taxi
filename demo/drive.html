@@ -77,6 +77,6 @@ const NV=window.NV=nvMake({ar,esc,car:`<span class="tcar"><svg viewBox="0 0 40 7
 document.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='nvm')NV.muteT();if(a==='nav'||e.target.textContent==='أنهِ الرحلة'){clearInterval(tm);NV.close()}});
 const at=k=>{let i=1;while(i<C.length-1&&C[i]<k)i++;const f=(k-C[i-1])/((C[i]-C[i-1])||1);return[L[i-1][0]+(L[i][0]-L[i-1][0])*f,L[i-1][1]+(L[i][1]-L[i-1][1])*f]};
 const go=async()=>{NV.prime();try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${A[1]},${A[0]};${B[1]},${B[0]}?overview=full&geometries=geojson&steps=true`)).json()).routes[0];dr={line:r.geometry.coordinates.map(x=>[x[1],x[0]]),steps:r.legs[0].steps,km:r.distance/1000,min:r.duration/60}}catch(e){return document.getElementById('er').textContent='النت ضعيف، حاول مرة ثانية.'}
-L=dr.line;C=cum(L);s=+q.get('s')||0;pos=at(s);await NV.open();clearInterval(tm);if(!q.get('stop'))tm=setInterval(()=>{s=Math.min(C.at(-1),s+14);pos=at(s);NV.fix({latitude:pos[0],longitude:pos[1],speed:14,heading:null})},1000)};
+L=dr.line;C=cum(L);s=+q.get('s')||0;pos=at(s);if(!await NV.open())document.getElementById('er').textContent='الخارطة ما اشتغلت بهذا الجهاز: '+NV.err();clearInterval(tm);if(!q.get('stop'))tm=setInterval(()=>{s=Math.min(C.at(-1),s+14);pos=at(s);NV.fix({latitude:pos[0],longitude:pos[1],speed:14,heading:null})},1000)};
 document.getElementById('go').onclick=go;if(q.get('auto'))go()
 </script></body></html>
