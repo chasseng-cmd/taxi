@@ -227,7 +227,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id == '85'; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94']; }
 
     // باركود الشخص، ٨ أرقام: يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
@@ -691,8 +691,14 @@ service cloud.firestore {
             && now().ppic is string && now().ppic.size() <= 90000)
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))
         || (drv() && old().status == 'acc' && to('here') && ch().hasOnly(['status']))
-        || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status', 'pin'])
-            && (!paidUp(old()) || !exists(pin()) || now().pin == get(pin()).data.c))
+        // الزبون شاف إشعار الوصول: استلمت، جاي
+        || (cust() && old().status == 'here' && ch().hasOnly(['ak']) && now().ak == true)
+        // بدت الرحلة والزبون مو بالسيارة: ترجع لـ وصلت، خلال ٣ دقايق بس
+        || (cust() && old().status == 'ride' && to('here') && ch().hasOnly(['status', 'ak', 'nb']) && now().ak == false && now().nb == true
+            && 'sr' in old() && old().sr > request.time - duration.value(3, 'm'))
+        || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status', 'pin', 'sr'])
+            && (!('sr' in ch()) || now().sr == request.time)
+            && (!paidUp(old()) || !exists(pin()) || old().get('ak', false) == true || now().get('pin', '') == get(pin()).data.c))
         || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status'])
             && ((old().get('com', 0) == 0 && old().get('wl', 0) == 0)
               || getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('lt', '') == id))
