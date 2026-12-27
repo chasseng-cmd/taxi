@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=97';
-import {gMake} from './gauth.js?v=97';
-import {bkMake} from './book.js?v=97';
-import {brMake} from './bar.js?v=97';
-import {nvMake} from './nav.js?v=97';
+import {tcMake} from './tcard.js?v=98';
+import {gMake} from './gauth.js?v=98';
+import {bkMake} from './book.js?v=98';
+import {brMake} from './bar.js?v=98';
+import {nvMake} from './nav.js?v=98';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -161,6 +161,8 @@ const chev=(l)=>{const o=[];let k=0,tot=0;for(let i=1;i<l.length;i++)tot+=hav(l[
 /* السيارة من فوق، مقدمتها للأعلى حتى تدور باتجاه المشي */
 const CAR='<span class="tcar"><svg viewBox="0 0 40 72" style="overflow:visible" aria-hidden="true"><path d="M4 15Q4 2 20 2T36 15V58Q36 70 20 70T4 58Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="1" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="1" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><path d="M4 15Q4 2 20 2T36 15V58Q36 70 20 70T4 58Z" fill="#ffb81c" stroke="#3a2600" stroke-width="1.800"/><path d="M8 24Q20 16 32 24L29.500 32H10.500Z" fill="#20303c"/><path d="M10.500 55H29.500L31.500 61Q20 66 8.500 61Z" fill="#20303c"/><path d="M7.500 28 9.500 33V53L7.500 57ZM32.500 28 30.500 33V53L32.500 57Z" fill="#33495a"/><rect x="12" y="38" width="16" height="9" rx="2.500" fill="#8a1538" stroke="#fff" stroke-width="1.200"/><path d="M7 9q1.500-3 5-4l1 3q-3 1-4.500 3.500ZM33 9q-1.500-3-5-4l-1 3q3 1 4.500 3.500Z" fill="#fff8d8"/><path d="M7 63.500q1.500 2.500 4.500 3.500l.8-2.200q-2.500-.8-3.600-2.600ZM33 63.500q-1.500 2.500-4.500 3.500l-.8-2.200q2.500-.8 3.600-2.600Z" fill="#d3122f"/></svg></span>';
 const icon=(k,wave)=>k==='d'?L.divIcon({className:'',html:CAR,iconSize:[36,64],iconAnchor:[18,32]}):L.divIcon({className:'',html:(wave?'<i class="wave"></i><i class="wave w2"></i>':'')+`<i class="spot sp${k}"></i>${k==='b'?'<span class="plab">الوصول</span>':''}`,iconSize:[26,26],iconAnchor:[13,13]});
+/* المناطق والأماكن اللي ضافتها الإدارة تطلع على الخارطة وحدها */
+const myAreas=()=>[...cfg.places.filter(p=>Array.isArray(p.at)).map(p=>({n:p.n,p:p.at,w:2})),...SPT().map(x=>({n:x.n,p:x.p,w:1}))];
 function initMap(){if(map)return;map=L.map('map',{zoomControl:false,attributionControl:false}).setView([32.0,44.34],12);window.demoMap(map);L.control.attribution({position:'topright',prefix:'© OpenStreetMap, OpenFreeMap'}).addTo(map);
  map.on('click',e=>{if(me?.role!=='c'||T||$('map').hidden)return;const p=[e.latlng.lat,e.latlng.lng];if(!pick){pick=p;nameOf('from',p)}else{dest=p;near=false;nameOf('to',p)}draw();calcRoute()});ui=document.createElement('div');ui.id='ui';map.getContainer().append(ui);L.DomEvent.disableClickPropagation(ui);L.DomEvent.disableScrollPropagation(ui);for(const e of['touchstart','mousedown','wheel'])map.getContainer().addEventListener(e,()=>{camT=Date.now()},{passive:true})}
 /* الانطلاق من موقع الزبون دائماً. الوصول: من القائمة أو البحث أو لمس الخريطة. near = موقع الحي التقريبي */
@@ -654,7 +656,7 @@ const paySec=()=>`<div class="box"><h3>طرق الدفع</h3><p>تطلع للز�
 /* اختيار نقطة بالخريطة للإدارة */
 /* الدبوس: اسم المكان يطلع تحته، ومن الحي بس ما ينضغط الزر قبل ما يحرك الخارطة */
 let pkM=null,pkS=0,pkC=null;function pkSay(o){const t=$('pkn'),b=$('pkok'),c=pkM.getCenter(),p=[c.lat,c.lng],id=++pkS;clearTimeout(pkSay.t);if(o.must&&hav(p,o.at)<.03){b.disabled=true;t.className='pkn';t.textContent='👆 حرك الخارطة بإصبعك لمكانك أول. الدبوس يبقى بالنص.';return}if(pkM.getZoom()<15){b.disabled=true;t.className='pkn';t.textContent='قرّب الخارطة أكثر حتى تحدد المكان بالضبط.';return}b.disabled=false;t.className='pkn';t.textContent='نشوف اسم المكان…';pkSay.t=setTimeout(async()=>{const q=await hoodAt(p);if(id!==pkS||$('pk').hidden)return;const w=o.n&&q.h&&bare(q.h.n)!==bare(o.n);t.className='pkn '+(w?'bad':q.t?'good':'');t.textContent=w?`⚠️ انتبه: الدبوس بـ${q.h.n}، مو ${o.n}. إذا هذا مكانك كمّل، والسعر ممكن يتغير.`:q.t?`✓ الدبوس على: ${q.t}`:'الدبوس بمكان ما إله اسم بالخارطة. تأكد إنه مكانك.'},700)}
-function pickPoint(p,t,sk,o={}){const n=$('pk');$('pkok').textContent=o.ok||'هذا المكان';$('toast').hidden=true;$('pkt').textContent=t;const s=$('pks');s.hidden=!sk;s.textContent=sk||'';n.hidden=false;if(!pkM){pkM=L.map('pkm',{zoomControl:true}).setView([32.0,44.34],13);const ra=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(pkM);import('./map.js?v='+VER).then(m=>m.clearMap(pkM,ra)).catch(()=>{})}o.at=pt(p)||[32.0,44.34];if(pkC)pkM.off('moveend',pkC);pkC=()=>pkSay(o);$('pkn').textContent='';$('pkok').disabled=!!o.must;setTimeout(()=>{pkM.invalidateSize();pkM.setView(o.at,pt(p)?o.must?16:17:13);pkM.on('moveend',pkC);pkC()},60);return new Promise(ok=>{const end=v=>{pkS++;clearTimeout(pkSay.t);n.hidden=true;ok(v)};$('pkok').onclick=()=>{const c=pkM.getCenter();end([+c.lat.toFixed(6),+c.lng.toFixed(6)])};$('pkx').onclick=()=>end(null);s.onclick=()=>end('x')})}
+function pickPoint(p,t,sk,o={}){const n=$('pk');$('pkok').textContent=o.ok||'هذا المكان';$('toast').hidden=true;$('pkt').textContent=t;const s=$('pks');s.hidden=!sk;s.textContent=sk||'';n.hidden=false;if(!pkM){pkM=L.map('pkm',{zoomControl:true}).setView([32.0,44.34],13);const ra=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(pkM);import('./map.js?v='+VER).then(m=>{m.clearMap(pkM,ra);m.areaNames(pkM,myAreas)}).catch(()=>{})}o.at=pt(p)||[32.0,44.34];if(pkC)pkM.off('moveend',pkC);pkC=()=>pkSay(o);$('pkn').textContent='';$('pkok').disabled=!!o.must;setTimeout(()=>{pkM.invalidateSize();pkM.setView(o.at,pt(p)?o.must?16:17:13);pkM.on('moveend',pkC);pkC()},60);return new Promise(ok=>{const end=v=>{pkS++;clearTimeout(pkSay.t);n.hidden=true;ok(v)};$('pkok').onclick=()=>{const c=pkM.getCenter();end([+c.lat.toFixed(6),+c.lng.toFixed(6)])};$('pkx').onclick=()=>end(null);s.onclick=()=>end('x')})}
 /* الأماكن اللي بحث عنها الزبائن وما انلگت */
 /* الحي من القائمة يعني وسط الحي. قبل الطلب نسأل عن المكان بالضبط، والنقطة الدالة تنفتح عليها الخارطة */
 const hoodAt=async p=>{try{const c=new AbortController();setTimeout(()=>c.abort(),6000);const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p[0].toFixed(5)}&lon=${p[1].toFixed(5)}&zoom=17&accept-language=ar`,{signal:c.signal})).json(),a=j.address||{},l=[a.neighbourhood,a.quarter,a.suburb,a.residential,a.city_district,a.town,a.village,a.city].filter(Boolean);return{t:S([j.name||a.road,l[0]].filter((x,i,q)=>x&&q.indexOf(x)===i).join('، ')),h:l.map(bare).map(n=>cfg.places.find(x=>bare(x.n)===n)).find(Boolean)}}catch(e){return{t:'',h:null}}};
@@ -1041,7 +1043,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=97;
+const VER=98;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
