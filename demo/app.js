@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=102';
-import {gMake} from './gauth.js?v=102';
-import {bkMake} from './book.js?v=102';
-import {brMake} from './bar.js?v=102';
-import {nvMake} from './nav.js?v=102';
+import {tcMake} from './tcard.js?v=103';
+import {gMake} from './gauth.js?v=103';
+import {bkMake} from './book.js?v=103';
+import {brMake} from './bar.js?v=103';
+import {nvMake} from './nav.js?v=103';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -179,10 +179,11 @@ const srI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="c
 /* زر البحث يبقى ثابت بالصفحة، ويفتح شاشة بحث كاملة تطلع النتائج وياه الكتابة */
 let qGot='',qBad=false;const qBox=k=>`<button class="srb" data-qk="${k}">${srI}<span>${k==='to'?'اكتب اسم المكان':'اكتب اسم منطقتك'}</span><b>بحث</b></button>`;
 /* الوصول بطريقتين مستقلات: بحث عن مكان (s)، أو اختيار حي من القائمة (a). التبديل والإلغاء يمسحون العلامة والخط */
+const icS=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,ICX=icS('<path d="M6 6l12 12M18 6 6 18"/>'),ICE=icS('<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'),ICP=icS('<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/>');
 let toM='s',qN='';const noteX=()=>{if(qN&&sel.note)sel.note=S(sel.note).split('، ').filter(x=>x!==qN).join('، ');qN=''},clrTo=()=>{noteX();qGot='';dest=null;near=false;route=null;addr.to='';need.to=true;svO=false;exact.k='';draw();calcRoute()};
-const toBox=o=>{const has=!need.to||!!dest,clr=x=>`<button data-a="qclr">✕ ${x}</button>`,sl=l=>`<label>${l}<select data-s="to" class="${need.to?'ask':''}">${need.to?'<option value="" selected disabled>اختار حي الوصول</option>':''}${o}</select></label>`,hd=esc(place(sel.to)?.n||sel.to);
+const toBox=o=>{const has=!need.to||!!dest,clr=x=>`<button class="tox" data-a="qclr">${ICX}${x}</button>`,sl=l=>`<label>${l}<select data-s="to" class="${need.to?'ask':''}">${need.to?'<option value="" selected disabled>اختار حي الوصول</option>':''}${o}</select></label>`,hd=esc(place(sel.to)?.n||sel.to);
  return`<div class="seg tom" role="group" aria-label="طريقة اختيار الوصول"><button data-tm="s" aria-pressed="${toM==='s'}">🔍 ابحث عن مكان</button><button data-tm="a" aria-pressed="${toM==='a'}">🏘️ اختار الحي</button></div>`+(toM==='s'
- ?has?`<div class="box srg"><p>📍 <b>${esc(qGot||addr.to.split('، ')[0]||(near?sel.to:'المكان اللي حددته بالخارطة'))}</b></p>${need.to?sl('هذا المكان بيا حي؟ حتى يطلع السعر'):bare(qGot)===bare(sel.to)?'':`<p>المكان بـ<b>${hd}</b></p>`}<div class="row two"><button class="f" data-qk="to">تغيير المكان</button>${clr('إلغاء')}</div></div>`:qBox('to')+'<p class="m">أو اضغط على المكان بالخارطة.</p>'
+ ?has?`<div class="box srg"><div class="srh"><i>${ICP}</i><span><small>مكان الوصول</small><b>${esc(qGot||addr.to.split('، ')[0]||(near?sel.to:'المكان اللي حددته بالخارطة'))}</b>${need.to||bare(qGot)===bare(sel.to)?'':`<em>المكان بـ${hd}</em>`}</span></div>${need.to?sl('هذا المكان بيا حي؟ حتى يطلع السعر'):''}<div class="tob"><button class="toe" data-qk="to">${ICE}تغيير المكان</button>${clr('إلغاء المكان')}</div></div>`:qBox('to')+'<p class="m">أو اضغط على المكان بالخارطة.</p>'
  :sl('حي الوصول')+(need.to?'':(dest&&!near&&addr.to?`<p>الوصول: <b>${esc(addr.to)}</b></p>`:`<p class="m">${dest?'العلامة هسه بوسط الحي. من':'من'} تطلب، نسألك وين بالضبط.</p>`)+clr('إلغاء الاختيار')))};
 const qOpen=k=>{qk=k;qres=null;qtxt='';$('sr')?.remove();const d=document.createElement('div');d.id='sr';d.innerHTML=`<form id="qf"><button type="button" class="ghost" data-a="qoff" aria-label="رجوع">رجوع</button><input id="pq" maxlength="60" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="اسم المكان" placeholder="${k==='to'?'وين تروح؟':'وين إنت؟'}"><button class="gold">بحث</button></form><div id="qr" aria-live="polite"></div>`;document.body.append(d);$('pq').focus();qShow();loadMA().catch(()=>{});plxGo().then(ok=>{qBad=!ok;if(qk===k&&!qShow.w&&$('pq')?.value.trim())qLive()})},qShut=()=>{qk='';qres=null;qtxt='';document.activeElement?.blur();$('sr')?.remove()};
 const qShow=()=>{const e=$('qr');if(!e)return;const l=Array.isArray(qres)?qres:[];e.innerHTML=(qres===null?`<p>اكتب نص الاسم ويطلعلك المكان. مثال: مستشفى الحكيم، حي السعد، كراج.</p>`:'')+l.map((q,i)=>`<button class="crow" data-qp="${i}"><span class="f"><b>📍 ${esc(q.n)}</b><span class="cl">${[esc(q.a),q.p&&pick?`يبعد ${kmT(hav(q.p,pick)*1.3)}`:''].filter(Boolean).join('، ')}</span></span></button>`).join('')+(qres==='w'||qShow.w?'<p>ندور عليها…</p>':qres&&!l.length?`<p><b>ما لگينا «${esc(qtxt)}».</b> جرب كلمة ثانية من الاسم، أو حدده بالخارطة.</p>`:'')+`<button class="ghost" data-a="qmap">أحدده بالخارطة</button>`};
@@ -1065,7 +1066,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=102;
+const VER=103;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
