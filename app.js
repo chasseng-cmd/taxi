@@ -4,11 +4,11 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import {tcMake} from './tcard.js?v=100';
-import {gMake} from './gauth.js?v=100';
-import {bkMake} from './book.js?v=100';
-import {brMake} from './bar.js?v=100';
-import {nvMake} from './nav.js?v=100';
+import {tcMake} from './tcard.js?v=101';
+import {gMake} from './gauth.js?v=101';
+import {bkMake} from './book.js?v=101';
+import {brMake} from './bar.js?v=101';
+import {nvMake} from './nav.js?v=101';
 import * as FA from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -674,7 +674,7 @@ let PLX=null;const plxGo=async()=>{try{PLX=PLX||await import('./places.js?v='+VE
 /* أحياء الخارطة وما مسجلة بقائمة الأسعار */
 let MA=[];const loadMA=async()=>{if(!MA.length)MA=(await import('./map.js?v='+VER)).AREAS;return MA},maNew=()=>MA.filter((x,i,a)=>x.w<3&&a.findIndex(y=>y.n===x.n)===i&&!cfg.places.some(p=>bare(p.n)===bare(x.n))),maFind=b=>b.length<2?[]:MA.filter(x=>bare(x.n).includes(b)).slice(0,4).map(x=>({n:x.n,a:'حي على الخارطة',p:x.p}));
 /* الأماكن اللي تشبه كلامه: المعروفة عندنا أول، وبعدها الخارطة */
-const plFind=async(t,c)=>{const b=bare(t.replace(/^(يم|قرب|مقابل|باب|خلف|وره|گبال)\s+/,'')),nr=x=>c?hav(x.p,c):0,sp=SPT().map(x=>({n:x.n,p:pt(x.p),a:'مكان معروف'})).filter(x=>x.p),l=b.length>2?sp.filter(x=>{const y=bare(x.n);return y.includes(b)||y.length>3&&b.includes(y)}).sort((x,y)=>nr(x)-nr(y)).slice(0,5):sp.filter(x=>nr(x)<1.5).sort((x,y)=>nr(x)-nr(y)).slice(0,5);if(b.length>2){await loadMA().catch(()=>{});for(const x of maFind(b))if(l.length<6&&!l.some(y=>bare(y.n)===bare(x.n)))l.push(x)}if(b.length<3||l.length>3)return l;let m=[];try{const a=new AbortController();setTimeout(()=>a.abort(),6000);m=(await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ar&countrycodes=iq&bounded=1&viewbox=43.9,32.3,44.8,31.5&q='+encodeURIComponent(b),{signal:a.signal})).json()).map(j=>{const d=S(j.display_name).split(/[،,]\s*/);return{n:S(j.name)||d[0]||t,a:d.slice(1,3).join('، '),p:pt([+j.lat,+j.lon])}}).filter(x=>x.p&&!l.some(y=>hav(y.p,x.p)<.1))}catch(e){}m=mix(m,await plxFind(b,c||pick,l.length+m.length<2),7);if(!l.length&&!m.length)missLog(t);return[...l,...m].map(x=>({...x,far:nr(x)})).sort((x,y)=>x.far-y.far).slice(0,7)};
+const plFind=async(t,c)=>{const b=bare(t.replace(/^(يم|قرب|مقابل|باب|خلف|وره|گبال)\s+/,'')),nr=x=>c?hav(x.p,c):0,sp=SPT().map(x=>({n:x.n,p:pt(x.p),a:'مكان معروف'})).filter(x=>x.p),l=b.length>2?sp.filter(x=>{const y=bare(x.n);return y.includes(b)||y.length>3&&b.includes(y)}).sort((x,y)=>nr(x)-nr(y)).slice(0,5):sp.filter(x=>nr(x)<1.5).sort((x,y)=>nr(x)-nr(y)).slice(0,5);if(b.length>2){await loadMA().catch(()=>{});for(const x of maFind(b))if(l.length<6&&!l.some(y=>bare(y.n)===bare(x.n)))l.push(x)}if(b.length<3||l.length>3)return l;let m=[];try{const a=new AbortController();setTimeout(()=>a.abort(),6000);m=(await(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ar&countrycodes=iq&bounded=1&viewbox=43.9,32.3,44.8,31.5&q='+encodeURIComponent(b),{signal:a.signal})).json()).map(j=>{const d=S(j.display_name).split(/[،,]\s*/);return{n:S(j.name)||d[0]||t,a:d.slice(1,3).join('، '),p:pt([+j.lat,+j.lon])}}).filter(x=>x.p&&!l.some(y=>hav(y.p,x.p)<.1))}catch(e){}m=mix(m,await plxFind(b,c||pick,l.length+m.length<2),7);if(!l.length&&!m.length)missLog(t);return[...l,...m].map(x=>({...x,far:nr(x)})).sort((x,y)=>(y.a==='مكان معروف')-(x.a==='مكان معروف')||x.far-y.far).slice(0,7)};
 /* قائمة الخيارات. الدبوس يطلع بس إذا المكان مو بيها */
 const kmT=k=>k<1?`${ar(Math.max(50,Math.round(k*20)*50))} متر`:`${ar(k<10?k.toFixed(1).replace(/\.0$/,''):Math.round(k)).replace('.','٫')} كم`,pickList=(l,n,from,o={})=>new Promise(ok=>{const d=document.createElement('div');d.id='pkl';d.innerHTML=`<div class="box"><h3>${esc(o.h||'ياهو مكانك؟')}</h3>${l.map((x,i)=>`<button class="crow" data-i="${i}"><span class="f"><b>📍 ${esc(x.n)}</b><span class="cl">${[esc(x.a),from?`حوالي ${kmT(hav(from,x.p)*1.3)} من ${T?'مكان الصعود':'مكانك'}`:''].filter(Boolean).join('، ')}</span>${x.far>2.5?`<span class="cl rd">⚠️ يبعد ${kmT(x.far)} عن ${esc(n)}</span>`:''}</span></button>`).join('')}<button class="gold" data-i="m">${esc(o.m||'مكاني مو بالقائمة، أحدده بالخارطة')}</button>${o.s?`<button class="gold" data-i="s">${esc(o.s)}</button>`:''}<button class="ghost" data-i="">إلغاء</button></div>`;d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.remove();ok('ms'.includes(b.dataset.i||'-')?b.dataset.i:b.dataset.i===''?null:l[+b.dataset.i])});$('toast').hidden=true;document.body.append(d)});
 /* الإدارة تضيف بالاسم: يدوره بالخارطة، والدبوس بس إذا ما لگاه. يرجع نقطة، أو s بدون مكان، أو null إلغاء */
@@ -1060,7 +1060,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=100;
+const VER=101;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
