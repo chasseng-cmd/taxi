@@ -683,7 +683,10 @@ service cloud.firestore {
             && now().drv.get('photo', '') == me().get('photo', '')
             && (old().want == '' || (old().want == 'f') == me().fem))
         || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed', 'cash']
-            && ch().hasOnly(['paid']) && now().paid == 'ok')
+            && ch().hasOnly(['paid', 'pv']) && now().paid == 'ok' && (!('pv' in ch()) || (now().pv in ['c', 'm', 'w'] && !('wl' in old()))))
+        // تغيير طريقة الدفع: الزبون يختار، والأجرة ما تتغير
+        || (cust() && old().status in ['acc', 'here', 'ride', 'done'] && ch().hasOnly(['pv']) && now().pv in ['c', 'm', 'w']
+            && !('wl' in old()) && old().paid in ['no', 'claimed', 'cash'])
         || (drv() && old().get('svc', '') == 'p' && old().status in ['here', 'ride'] && ch().hasOnly(['ppic'])
             && now().ppic is string && now().ppic.size() <= 90000)
         || (drv() && old().status == 'search' && to('rejected') && ch().hasOnly(['status']))

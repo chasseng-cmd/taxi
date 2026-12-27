@@ -61,7 +61,7 @@ const FPD={},tripBtn=t=>!on()||!due(t)&&!FPD[t.id]?'':FPD[t.id]||FX.some(x=>x.id
 /* موبايل الزبون طافي: يكتب رقمه السري على موبايل السايق */
 const deadB=t=>on()&&due(t)?`<button data-tz="br:dead|${t.id}">موبايل ${t.custG==='f'?'الزبونة':'الزبون'} طافي</button>`:'';
 function deadGo(id){const t=g.hist().find(t=>t.id===id);if(!due(t))return toast('أجرة هاي الرحلة مدفوعة.');X={step:'dead',f:id,k:'cc',v:owe(t),nm:nm1(t.custName),g:t.custG,u:t.cust};goto('pay2');$('brdp')?.focus()}
-async function deadPay(p){if(halt()||X.busy)return;const{f,v,u}=X,U=uid();X.busy=1;try{if(!await att(u,p,f))return;await runTransaction(g.db(),async x=>{const R=r('drivers',U),d=(await x.get(R)).data();x.set(r('tcx',f),{card:'',ser:'',drv:U,dn:d.name,v,com:0,st:'paid',m:'p',at:serverTimestamp(),u});x.update(r('users',u),{cb:increment(-v),mx:f});x.update(R,{cr:N(d.cr)+v,tx:f});clr(x,u)});updateDoc(r('trips',f),{paid:'ok'}).catch(()=>{});alarm();fin({d:1})}
+async function deadPay(p){if(halt()||X.busy)return;const{f,v,u}=X,U=uid();X.busy=1;try{if(!await att(u,p,f))return;await runTransaction(g.db(),async x=>{const R=r('drivers',U),d=(await x.get(R)).data();x.set(r('tcx',f),{card:'',ser:'',drv:U,dn:d.name,v,com:0,st:'paid',m:'p',at:serverTimestamp(),u});x.update(r('users',u),{cb:increment(-v),mx:f});x.update(R,{cr:N(d.cr)+v,tx:f});clr(x,u)});updateDoc(r('trips',f),{paid:'ok',pv:'w'}).catch(()=>updateDoc(r('trips',f),{paid:'ok'})).catch(()=>{});alarm();fin({d:1})}
  catch(e){if(!no(e))throw e;await why(u,'brdp','رصيده ما يكفي لهاي الأجرة. استلم نقد.')}finally{X.busy=0}}
 /* ===== الحركات والوصول ===== */
 const mov=f=>{const U=uid(),l=[],a=(o,n,t)=>l.push({k:ms(o.at),n,t,id:o.id});
