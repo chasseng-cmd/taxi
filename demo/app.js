@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=92';
-import {gMake} from './gauth.js?v=92';
-import {bkMake} from './book.js?v=92';
-import {brMake} from './bar.js?v=92';
-import {nvMake} from './nav.js?v=92';
+import {tcMake} from './tcard.js?v=93';
+import {gMake} from './gauth.js?v=93';
+import {bkMake} from './book.js?v=93';
+import {brMake} from './bar.js?v=93';
+import {nvMake} from './nav.js?v=93';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -156,8 +156,8 @@ const offBox0=()=>{const e=off?extra():null,f=me.g==='f',btn='<div class="row tw
 /* أسهم على الطريق باتجاه الوجهة، وسهم على السيارة يأشر للوجهة */
 const chev=(l)=>{const o=[];let k=0,tot=0;for(let i=1;i<l.length;i++)tot+=hav(l[i-1],l[i]);const st=Math.max(.12,tot/6);for(let i=1;i<l.length&&o.length<8;i++){const d=hav(l[i-1],l[i]);k+=d;if(k>=st&&d>.004){k=0;o.push(L.marker([(l[i-1][0]+l[i][0])/2,(l[i-1][1]+l[i][1])/2],{interactive:false,icon:L.divIcon({className:'',html:`<i class="chv" style="transform:rotate(${bear(l[i-1],l[i])}deg)"></i>`,iconSize:[16,16],iconAnchor:[8,8]})}))}}return o};
 /* السيارة من فوق، مقدمتها للأعلى حتى تدور باتجاه المشي */
-const CAR='<span class="tcar"><svg viewBox="0 0 40 72" aria-hidden="true"><rect x="1" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="1" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><path d="M4 15Q4 2 20 2T36 15V58Q36 70 20 70T4 58Z" fill="#ffb81c" stroke="#3a2600" stroke-width="1.800"/><path d="M8 24Q20 16 32 24L29.500 32H10.500Z" fill="#20303c"/><path d="M10.500 55H29.500L31.500 61Q20 66 8.500 61Z" fill="#20303c"/><path d="M7.500 28 9.500 33V53L7.500 57ZM32.500 28 30.500 33V53L32.500 57Z" fill="#33495a"/><rect x="12" y="38" width="16" height="9" rx="2.500" fill="#8a1538" stroke="#fff" stroke-width="1.200"/><path d="M7 9q1.500-3 5-4l1 3q-3 1-4.500 3.500ZM33 9q-1.500-3-5-4l-1 3q3 1 4.500 3.500Z" fill="#fff8d8"/><path d="M7 63.500q1.500 2.500 4.500 3.500l.8-2.200q-2.500-.8-3.600-2.600ZM33 63.500q-1.500 2.500-4.500 3.500l-.8-2.200q2.500-.8 3.600-2.600Z" fill="#d3122f"/></svg></span>';
-const icon=(k,wave)=>k==='d'?L.divIcon({className:'',html:'<i class="chl"></i>'+CAR,iconSize:[36,64],iconAnchor:[18,32]}):L.divIcon({className:'',html:(wave?'<i class="wave"></i><i class="wave w2"></i>':'')+`<i class="spot sp${k}"></i>${k==='b'?'<span class="plab">الوصول</span>':''}`,iconSize:[26,26],iconAnchor:[13,13]});
+const CAR='<span class="tcar"><svg viewBox="0 0 40 72" style="overflow:visible" aria-hidden="true"><path d="M4 15Q4 2 20 2T36 15V58Q36 70 20 70T4 58Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="1" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="13" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="1" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><rect x="33" y="47" width="6" height="13" rx="2.500" fill="#1a1a1a"/><path d="M4 15Q4 2 20 2T36 15V58Q36 70 20 70T4 58Z" fill="#ffb81c" stroke="#3a2600" stroke-width="1.800"/><path d="M8 24Q20 16 32 24L29.500 32H10.500Z" fill="#20303c"/><path d="M10.500 55H29.500L31.500 61Q20 66 8.500 61Z" fill="#20303c"/><path d="M7.500 28 9.500 33V53L7.500 57ZM32.500 28 30.500 33V53L32.500 57Z" fill="#33495a"/><rect x="12" y="38" width="16" height="9" rx="2.500" fill="#8a1538" stroke="#fff" stroke-width="1.200"/><path d="M7 9q1.500-3 5-4l1 3q-3 1-4.500 3.500ZM33 9q-1.500-3-5-4l-1 3q3 1 4.500 3.500Z" fill="#fff8d8"/><path d="M7 63.500q1.500 2.500 4.500 3.500l.8-2.200q-2.500-.8-3.600-2.600ZM33 63.500q-1.500 2.500-4.500 3.500l-.8-2.200q2.500-.8 3.600-2.600Z" fill="#d3122f"/></svg></span>';
+const icon=(k,wave)=>k==='d'?L.divIcon({className:'',html:CAR,iconSize:[36,64],iconAnchor:[18,32]}):L.divIcon({className:'',html:(wave?'<i class="wave"></i><i class="wave w2"></i>':'')+`<i class="spot sp${k}"></i>${k==='b'?'<span class="plab">الوصول</span>':''}`,iconSize:[26,26],iconAnchor:[13,13]});
 function initMap(){if(map)return;map=L.map('map',{zoomControl:false,attributionControl:false}).setView([32.0,44.34],12);window.demoMap(map);L.control.attribution({position:'topright',prefix:'© OpenStreetMap, OpenFreeMap'}).addTo(map);
  map.on('click',e=>{if(me?.role!=='c'||T||$('map').hidden)return;const p=[e.latlng.lat,e.latlng.lng];if(!pick){pick=p;nameOf('from',p)}else{dest=p;near=false;nameOf('to',p)}draw();calcRoute()});ui=document.createElement('div');ui.id='ui';map.getContainer().append(ui);L.DomEvent.disableClickPropagation(ui);L.DomEvent.disableScrollPropagation(ui);for(const e of['touchstart','mousedown','wheel'])map.getContainer().addEventListener(e,()=>{camT=Date.now()},{passive:true})}
 /* الانطلاق من موقع الزبون دائماً. الوصول: من القائمة أو البحث أو لمس الخريطة. near = موقع الحي التقريبي */
@@ -1034,7 +1034,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=92;
+const VER=93;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
