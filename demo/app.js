@@ -4,12 +4,12 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=145';
-import {gMake} from './gauth.js?v=145';
-import {bkMake} from './book.js?v=145';
-import {brMake} from './bar.js?v=145';
-import {nvMake} from './nav.js?v=145';
-import {puMake} from './push.js?v=145';
+import {tcMake} from './tcard.js?v=146';
+import {gMake} from './gauth.js?v=146';
+import {bkMake} from './book.js?v=146';
+import {brMake} from './bar.js?v=146';
+import {nvMake} from './nav.js?v=146';
+import {puMake} from './push.js?v=146';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -1126,7 +1126,7 @@ function admin(){if(A.tc)return tcPage();const pl=d=>d.plate.replace(/[٠-٩]/g,
  fold('ppl','users','السواق والزبائن','السجل، الشجرة، الحجوزات، الملاحظات',mrow('data-sec="drv"','steering-wheel','السواق',`${ar(fm.length-fw)} سايق، ${ar(fw)} سايقة`),mrow('data-sec="reg"','users','المسجلين','حذف، إيقاف، ملاحظات'),mrow('data-sec="tree"','binary-tree','شجرة الزبائن والسواق'),mrow('data-sec="bk"','history','الحجوزات المسبقة',TB.admN()?`<b>${ar(TB.admN())} تحتاجك</b>`:''),mrow('data-sec="idea"','bulb','ملاحظات الزبائن والسواق',id.length?ar(id.length)+' ملاحظة':''),TB.admN())+
  fold('rep','report-analytics','التقارير والأرباح','الرحلات، كلفة النقاط',mrow('data-sec="rep"','report-analytics','تقارير الرحلات','يومي، أسبوعي، شهري'),mrow('data-sec="cost"','coins','كلفة النقاط','شكد انطيت وشكد بقالك'))+
  fold('prc','tag','الأسعار والدفع','المناطق، النسب، طرق الدفع، الدولاب، الإعلانات',mrow('data-sec="price"','tag','الأسعار'),mrow('data-sec="hood"','map-pin','المناطق وأسعارها','إضافة منطقة وسعر جديد'),mrow('data-sec="net"','percentage','النسب والأرباح',cfg.crOn?ar(cfg.rate.com)+'٪، وهدية السايق':''),mrow('data-sec="pay"','credit-card','طرق الدفع ورصيد الزبون',PAYU().map(x=>esc(x.n)).slice(0,3).join('، ')),mrow('data-sec="prize"','gift','الدولاب والجوائز'),mrow('data-sec="promo"','ticket','الإعلانات والمكافآت',`${ar(PR.filter(q=>q.k==='ad'&&alive(q)).length)} إعلان، ${ar(ofs().length)} مكافأة`))+
- fold('set','shield-check','الإعدادات',stopped()?'<b>حركة الرصيد واگفة</b>':'الدليل، الأمان، المساعدين، الدعم، جرب التطبيق',mrow('data-sec="gde"','book','دليل الإدارة','شلون تسوي كل شي، خطوة خطوة'),mrow('data-pg="apq"','qrcode','باركود التطبيق','للطباعة والمحلات، أو ترسله صورة'),mrow('data-sec="secu"','shield-check','الأمان والنسخ الاحتياطي',stopped()?'<b>حركة الرصيد واگفة</b>':'فحص الأرصدة، وإيقاف الطوارئ'),mrow('data-sec="turn"','phone','خادم المكالمات',cfg.turn?.ok?'شغال':'<b>بعده ما مضاف، المكالمات تنقطع</b>'),mrow('data-sec="hlp"','user-plus','المساعدين',A.helpers?.length?ar(A.helpers.length)+' مساعد':'شخص يساعدك بالإدارة'),mrow('data-sec="set"','phone','أرقام الدعم والتواصل'),mrow('data-pg="pw"','lock','تغيير كلمة المرور'),PU.line(),mrow('data-mode="c"','home','جرب التطبيق كزبون'),mrow('data-mode="d"','car','جرب التطبيق كسايق'),mrow('data-a="out"','logout','تسجيل خروج','','rd'))}
+ fold('set','shield-check','الإعدادات',stopped()?'<b>حركة الرصيد واگفة</b>':'الدليل، الأمان، المساعدين، الدعم، جرب التطبيق',mrow('data-sec="gde"','book','دليل الإدارة','شلون تسوي كل شي، خطوة خطوة'),mrow('data-sec="secu"','shield-check','الأمان والنسخ الاحتياطي',stopped()?'<b>حركة الرصيد واگفة</b>':'فحص الأرصدة، وإيقاف الطوارئ'),mrow('data-sec="turn"','phone','خادم المكالمات',cfg.turn?.ok?'شغال':'<b>بعده ما مضاف، المكالمات تنقطع</b>'),mrow('data-sec="hlp"','user-plus','المساعدين',A.helpers?.length?ar(A.helpers.length)+' مساعد':'شخص يساعدك بالإدارة'),mrow('data-sec="set"','phone','أرقام الدعم والتواصل'),mrow('data-pg="pw"','lock','تغيير كلمة المرور'),PU.line(),mrow('data-mode="c"','home','جرب التطبيق كزبون'),mrow('data-mode="d"','car','جرب التطبيق كسايق'))+`<div class="mg">${mrow('data-pg="apq"','qrcode','باركود التطبيق','للطباعة والمحلات، أو ترسله صورة')}${mrow('data-a="out"','logout','تسجيل خروج','','rd')}</div>`}
 /* وصل السايق: شاشة كاملة عند الزبون لحد ما يضغط جاي */
 function arv(){const on=me?.role==='c'&&!adm()&&T?.status==='here'&&noPin()&&!akOf(T);let n=$('arv');if(!on){n?.remove();return}if(n?.dataset.t===T.id)return;n?.remove();n=document.createElement('div');n.id='arv';n.dataset.t=T.id;n.innerHTML=`<div class="box"><h2>🚕 وصل التكسي</h2><div class="who">${face(T.drv.photo,T.drv.fem)}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${pl8(T.drv.plate)}</div><p>${me.g==='f'?'طابقي':'طابق'} رقم السيارة والصورة قبل الصعود.</p><button class="main" data-a="ak">✅ استلمت، ${me.g==='f'?'جاية':'جاي'}</button></div>`;document.body.append(n)}
 const nbBox=()=>{const s=T.sr?.toMillis?.();if(!noPin()||T.status!=='ride'||!s||Date.now()-s>175e3)return'';clearTimeout(nbBox.t);nbBox.t=setTimeout(draw,Math.max(1000,176e3-(Date.now()-s)));return`<div class="box hi"><h3>بدت رحلتك</h3><p>${me.g==='f'?'إنتي':'إنت'} بالسيارة؟ إذا لا، ${me.g==='f'?'اضغطي':'اضغط'} حتى نوقف الرحلة.</p><button class="cancel" data-a="nb">أنا مو بالسيارة</button></div>`};
@@ -1208,7 +1208,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=145;
+const VER=146;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
