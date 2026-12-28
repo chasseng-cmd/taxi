@@ -38,11 +38,11 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
   L.slice(p,p+10).forEach((k,i)=>{const col=back?1-i%2:i%2,X=(210-2*w-6)/2+col*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-5;x.save();x.lineWidth=.4*K;x.strokeStyle='#d79a1e';rr(X,Y,w,h,3.2);x.stroke();
    if(!back){x.save();rr(X,Y,w,h,3.2);x.clip();x.strokeStyle='#d79a1e';x.lineWidth=.5*K;for(const r of[15,18,21]){x.beginPath();x.arc((X+w)*K,(Y+h+6)*K,r*K,0,7);x.stroke()}x.restore();
     if(logo)x.drawImage(logo,(R-12)*K,(Y+4.5)*K,12*K,12*K);badge(x,'دائم',(R-21)*K,(Y+10.5)*K,6.6*K,true,4.4*K);
-    t('تكسي بنات النجف',R,Y+22.4,3.9,900,'right',m);t('كارت مشوار',R,Y+30,6.2,900);t('ثبته باسمك مرة وحدة',R,Y+37,3.2,800,'right',m);
+    t('تكسي بنات النجف',R,Y+22.4,3.9,900,'right',m);t('كارت مشوار',R,Y+30,6.2,900);t('ثبته باسمك بالتطبيق',R,Y+37,3.2,800,'right',m);
     const q=window.qrcode(0,'M');q.addData(url+k.id);q.make();const n=q.getModuleCount(),z=28,u=z*K/n;x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((X+5)*K+b*u,(Y+5)*K+a*u,u+.6,u+.6);
     t(k.id.replace(/(\d{4})(?=\d)/g,'$1 '),X+5,Y+45,6.4,800,'left','#111','ltr');t('رقم التسلسل',X+5,Y+38,3.2,700,'left','#6b4a55')}
-   else{const g='#6b4a55';t('رقم التثبيت',R,Y+8.2,3.8,800);x.setLineDash([1.6*K,1*K]);x.strokeStyle=m;x.strokeRect((X+22)*K,(Y+3.8)*K,34*K,9*K);x.setLineDash([]);t(k.c,X+39,Y+8.5,6.2,800,'center','#111','ltr');t('حك هنا',X+19.5,Y+8.4,3,600,'right',g);
-    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، واكتب هذا الرقم مرة وحدة','٣. صار إلك. وتدفع بالباركود أو رقم التسلسل،','    ومعاه رقمك السري اللي تختاره بالتطبيق'].forEach((s,j)=>t(s,R,Y+17+j*4.7,3.1));
+   else{const g='#6b4a55';t('شلون تستعمله؟',R,Y+7.6,4.2,900,'right',m);
+    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السايق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ اضغط «انطيه لشخص ثاني»'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
     t(k.ser,X+5,Y+36.4,2.6,600,'left',g,'ltr');
     x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
     if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
