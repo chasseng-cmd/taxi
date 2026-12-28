@@ -64,7 +64,8 @@ service cloud.firestore {
     // cc زبون لزبون، cd زبون لسايق، dd سايق لسايق، dc سايق لزبون، pp نقاط
     match /mv/{id} {
       allow read: if signed() && (resource.data.fr == uid() || resource.data.to == uid() || admin());
-      allow create: if signed() && open() && now().keys().hasOnly(['fr', 'to', 'frn', 'ton', 'v', 'k', 'at']) && now().fr == uid()
+      // رقم التحويل يبدي بـ m_ ورقم الرحلة ما يبدي بيه: خصم واحد ما يغطي عمليتين
+      allow create: if signed() && open() && id.matches('m_.+') && now().keys().hasOnly(['fr', 'to', 'frn', 'ton', 'v', 'k', 'at']) && now().fr == uid()
         && now().to is string && now().to != uid() && now().v is int && now().v >= 250 && now().v <= 50000 && now().at == request.time
         && now().frn is string && now().frn.size() <= 60 && now().ton is string && now().ton.size() <= 60
         && now().k in ['cc', 'cd', 'dd', 'dc', 'pp'] && mvOn(now().k) && pinOk(uid())
@@ -677,7 +678,7 @@ service cloud.firestore {
       function paidUp(t) { return 'wl' in t || 'disc' in t; }
 
       allow read: if signed() && (resource.data.cust == uid() || resource.data.offer == uid() || admin() || hp('car') || hp('rep'));
-      allow create: if signed() && now().cust == uid() && now().offer != uid() && to('search')
+      allow create: if signed() && !id.matches('m_.*') && now().cust == uid() && now().offer != uid() && to('search')
         && now().keys().hasOnly(['cust', 'custName', 'custPhone', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid',
           'want', 'kind', 'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'disc', 'com', 'comp', 'wl', 'wc', 'svc', 'pi'])
         && (!('svc' in now() || 'pi' in now()) || (now().svc == 'p' && now().pi.keys().hasOnly(['w', 'sn', 'sp', 'rn', 'rp', 'by'])
@@ -708,7 +709,7 @@ service cloud.firestore {
         && (!paidUp(now()) || (open() && existsAfter(pin())));
 
       // رحلة الحجز المسبق: يفتحها السايق اللي قبل الحجز، بنفس معلوماته، مرة وحدة
-      allow create: if signed() && now().offer == uid() && to('acc') && now().created == request.time && active()
+      allow create: if signed() && !id.matches('m_.*') && now().offer == uid() && to('acc') && now().created == request.time && active()
         && now().keys().hasOnly(['cust', 'custName', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid', 'want', 'kind',
           'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'com', 'comp', 'bk'])
         && get(bk()).data.by == uid() && get(bk()).data.st == 'ok' && getAfter(bk()).data.st == 'done'
