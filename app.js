@@ -4,12 +4,12 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import {tcMake} from './tcard.js?v=137';
-import {gMake} from './gauth.js?v=137';
-import {bkMake} from './book.js?v=137';
-import {brMake} from './bar.js?v=137';
-import {nvMake} from './nav.js?v=137';
-import {puMake} from './push.js?v=137';
+import {tcMake} from './tcard.js?v=138';
+import {gMake} from './gauth.js?v=138';
+import {bkMake} from './book.js?v=138';
+import {brMake} from './bar.js?v=138';
+import {nvMake} from './nav.js?v=138';
+import {puMake} from './push.js?v=138';
 import * as FA from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -1095,11 +1095,11 @@ function admin(){if(A.tc)return tcPage();const pl=d=>d.plate.replace(/[٠-٩]/g,
  if(A.sec&&X[A.sec])return`${SO}<button data-sec="">رجوع</button><h2>${X[A.sec].l}</h2><div class="asec" id="sec-${A.sec}">${X[A.sec].h.replace(`<h3>${X[A.sec].l}</h3>`,'')}</div>`;
  const fm=A.drivers.filter(d=>d.ok===1),fw=fm.filter(d=>d.fem).length;return band('لوحة الإدارة','data-sec="wait"',wn+cnn+sn)+SO+`<div class="mecard"><span class="noph">${ic('shield-star')}</span><span><b>${esc(me.name)}</b><small><u>مدير التطبيق</u><br>${A.td?`اليوم: ${ar(A.td.n)} رحلة، نسبتك ${iq(A.td.c)}`:'نحسب رحلات اليوم…'}</small></span></div>${planBox()}${crTop()}<button class="fdb" data-sec="find">${ic('search')}<span>ابحث: رقم رحلة، اسم، موبايل، منطقة</span></button>
  <h3 class="gh">يحتاجك هسه</h3><div class="tg">${tile('data-sec="wait"','user-check','بانتظارك',wn?'قبول وتوثيق':'ماكو شي',wn)}${tile('data-sec="crq"','cash','تعبئة وسحب',cnn?'طلبات الرصيد':'ماكو طلبات',cnn)}${tile('data-sec="pcq"','coins','سحب النقاط',cn(cashAdm())?'طلبات الأرباح':'ماكو طلبات',cn(cashAdm()))}${tile('data-sec="msg"','messages','الدردشات',sn?'رسائل الدعم':'ماكو جديد',sn)}</div>
- <h3 class="gh">شغل كل يوم</h3><div class="tg">${tile('data-sec="bal"','wallet','شحن رصيد','سايق لو زبون')}${tile('data-sec="tcd"','credit-card','كارت دائم','شحن وإصدار')}${tile('data-sec="cards"','ticket','كارت مؤقت','إصدار وطباعة')}${tile('data-sec="car"','car','السيارات',ar(A.active.length)+' رحلة جارية')}</div>
+ <h3 class="gh">شغل كل يوم</h3><div class="tg">${tile('data-sec="bal"','wallet','شحن رصيد','سايق لو زبون')}${tile('data-sec="tcd"','credit-card','كارت دائم','شحن وإصدار')}${tile('data-sec="cards"','ticket','كارت مؤقت','إصدار وطباعة')}${tile('data-sec="car"','car','السيارات',ar(A.active.length)+' رحلة جارية')}${tile('data-sec="cast"','bell','إرسال إشعار','للكل أو لفئة')}${tile('data-sec="rep"','report-analytics','التقارير','رحلات وغراض')}</div>
  <h3 class="gh">الباقي</h3>`+
  fold('ppl','users','السواق والزبائن','السجل، الشجرة، الحجوزات، الملاحظات',mrow('data-sec="drv"','steering-wheel','السواق',`${ar(fm.length-fw)} سايق، ${ar(fw)} سايقة`),mrow('data-sec="reg"','users','المسجلين','حذف، إيقاف، ملاحظات'),mrow('data-sec="tree"','binary-tree','شجرة الزبائن والسواق'),mrow('data-sec="bk"','history','الحجوزات المسبقة',TB.admN()?`<b>${ar(TB.admN())} تحتاجك</b>`:''),mrow('data-sec="idea"','bulb','ملاحظات الزبائن والسواق',id.length?ar(id.length)+' ملاحظة':''),TB.admN())+
  fold('rep','report-analytics','التقارير والأرباح','الرحلات، كلفة النقاط',mrow('data-sec="rep"','report-analytics','تقارير الرحلات','يومي، أسبوعي، شهري'),mrow('data-sec="cost"','coins','كلفة النقاط','شكد انطيت وشكد بقالك'))+
- fold('prc','tag','الأسعار والدفع','المناطق، النسب، طرق الدفع، الدولاب، الإعلانات',mrow('data-sec="price"','tag','الأسعار'),mrow('data-sec="hood"','map-pin','المناطق وأسعارها','إضافة منطقة وسعر جديد'),mrow('data-sec="net"','percentage','النسب والأرباح',cfg.crOn?ar(cfg.rate.com)+'٪، وهدية السايق':''),mrow('data-sec="pay"','credit-card','طرق الدفع ورصيد الزبون',PAYU().map(x=>esc(x.n)).slice(0,3).join('، ')),mrow('data-sec="prize"','gift','الدولاب والجوائز'),mrow('data-sec="cast"','bell','إرسال إشعار','للكل، لفئة، أو لشخص'),mrow('data-sec="promo"','ticket','الإعلانات والمكافآت',`${ar(PR.filter(q=>q.k==='ad'&&alive(q)).length)} إعلان، ${ar(ofs().length)} مكافأة`))+
+ fold('prc','tag','الأسعار والدفع','المناطق، النسب، طرق الدفع، الدولاب، الإعلانات',mrow('data-sec="price"','tag','الأسعار'),mrow('data-sec="hood"','map-pin','المناطق وأسعارها','إضافة منطقة وسعر جديد'),mrow('data-sec="net"','percentage','النسب والأرباح',cfg.crOn?ar(cfg.rate.com)+'٪، وهدية السايق':''),mrow('data-sec="pay"','credit-card','طرق الدفع ورصيد الزبون',PAYU().map(x=>esc(x.n)).slice(0,3).join('، ')),mrow('data-sec="prize"','gift','الدولاب والجوائز'),mrow('data-sec="promo"','ticket','الإعلانات والمكافآت',`${ar(PR.filter(q=>q.k==='ad'&&alive(q)).length)} إعلان، ${ar(ofs().length)} مكافأة`))+
  fold('set','shield-check','الإعدادات',stopped()?'<b>حركة الرصيد واگفة</b>':'الدليل، الأمان، المساعدين، الدعم، جرب التطبيق',mrow('data-sec="gde"','book','دليل الإدارة','شلون تسوي كل شي، خطوة خطوة'),mrow('data-sec="secu"','shield-check','الأمان والنسخ الاحتياطي',stopped()?'<b>حركة الرصيد واگفة</b>':'فحص الأرصدة، وإيقاف الطوارئ'),mrow('data-sec="turn"','phone','خادم المكالمات',cfg.turn?.ok?'شغال':'<b>بعده ما مضاف، المكالمات تنقطع</b>'),mrow('data-sec="hlp"','user-plus','المساعدين',A.helpers?.length?ar(A.helpers.length)+' مساعد':'شخص يساعدك بالإدارة'),mrow('data-sec="set"','phone','أرقام الدعم والتواصل'),mrow('data-pg="pw"','lock','تغيير كلمة المرور'),PU.line(),mrow('data-mode="c"','home','جرب التطبيق كزبون'),mrow('data-mode="d"','car','جرب التطبيق كسايق'),mrow('data-a="out"','logout','تسجيل خروج','','rd'))}
 /* وصل السايق: شاشة كاملة عند الزبون لحد ما يضغط جاي */
 function arv(){const on=me?.role==='c'&&!adm()&&T?.status==='here'&&noPin()&&!akOf(T);let n=$('arv');if(!on){n?.remove();return}if(n?.dataset.t===T.id)return;n?.remove();n=document.createElement('div');n.id='arv';n.dataset.t=T.id;n.innerHTML=`<div class="box"><h2>🚕 وصل التكسي</h2><div class="who">${face(T.drv.photo,T.drv.fem)}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${pl8(T.drv.plate)}</div><p>${me.g==='f'?'طابقي':'طابق'} رقم السيارة والصورة قبل الصعود.</p><button class="main" data-a="ak">✅ استلمت، ${me.g==='f'?'جاية':'جاي'}</button></div>`;document.body.append(n)}
@@ -1183,7 +1183,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=137;
+const VER=138;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
