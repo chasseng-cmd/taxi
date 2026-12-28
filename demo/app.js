@@ -4,12 +4,12 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=136';
-import {gMake} from './gauth.js?v=136';
-import {bkMake} from './book.js?v=136';
-import {brMake} from './bar.js?v=136';
-import {nvMake} from './nav.js?v=136';
-import {puMake} from './push.js?v=136';
+import {tcMake} from './tcard.js?v=137';
+import {gMake} from './gauth.js?v=137';
+import {bkMake} from './book.js?v=137';
+import {brMake} from './bar.js?v=137';
+import {nvMake} from './nav.js?v=137';
+import {puMake} from './push.js?v=137';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -431,7 +431,7 @@ const GA=gMake({FA,initializeApp,conf:firebaseConfig,F:{doc,getDoc,setDoc},g:{au
 const TZ=tcMake({F:{doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,increment},g:{db:()=>db,ver:()=>VER,U:()=>U,me:()=>me,D:()=>D,T:()=>T,cfg:()=>cfg,pg:()=>pg,hist:()=>hist,adm:()=>adm(),rv:()=>R8},bar:()=>BR,who:(id,d)=>{A.beOk=null;A.be={id,d};A.sec='bal';draw.w=false;secLoad();draw();setTimeout(()=>$('beb')?.scrollIntoView({block:'center'}),500)},esc,ar,iq,lat0:v=>lat0(v),norm:v=>norm(v),ph,tl:v=>tl(v),toast,halt:()=>halt(),stopB:()=>stopB(),pgH:(a,b)=>pgH(a,b),ptab:(a,b)=>ptab(a,b),redraw:f=>{if(f){document.activeElement?.blur();draw.w=false}draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},saveCfg:x=>saveCfg(x),alarm:()=>alarm(),rows:x=>rows(x),S:v=>S(v),N:v=>N(v),when:t=>when(t),owed:t=>owed(t),dead:e=>fail(e),sup:()=>SD,pend:(t,e)=>pend(t,e),reply:(v,t)=>reply(v,t),pays:()=>PAYU(),sig:t=>sendSup(t),spt:()=>A.support});
 /* الإشعارات والتطبيق مسدود بملف push.js */
 const upOf=async p=>{const n=norm(p);if(!n)return null;if(!A.all)await loadAll();return A.drivers.find(x=>x.phone===n)||A.all.find(x=>x.phone===n)||null};
-const PU=puMake({esc,ar:n=>ar(n),toast,mrow:(...a)=>mrow(...a),pgH:(a,b)=>pgH(a,b),redraw:x=>{if(x)draw.w=false;if(U)draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},fail:e=>fail(e),day:k=>dnum(k)+' '+hm(k),find:upOf,tell:async(w,t)=>{await tell(w.id,w.name,w.phone,A.drivers.some(x=>x.id===w.id)?'d':'c',t);PU.ev({a:'sup',to:w.id})},open:k=>{if(!U||!me)return;if(k.startsWith('sup')&&adm()){A.sec='msg';draw.w=false;secLoad();return draw()}if(k==='reg'&&adm()){A.sec='wait';draw.w=false;secLoad();return draw()}if(k==='sup'||k==='cast'||k.startsWith('mv'))goPg('notif');else if(k==='trip'||k==='msg'){pg=null;sup=null;draw.w=false;if(k==='msg')chatOpen=true;draw()}},g:{auth:()=>auth,U:()=>U,me:()=>me}});
+const PU=puMake({esc,ar:n=>ar(n),toast,mrow:(...a)=>mrow(...a),pgH:(a,b)=>pgH(a,b),redraw:x=>{if(x){document.activeElement?.blur();draw.w=false}if(U)draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},fail:e=>fail(e),day:k=>dnum(k)+' '+hm(k),find:upOf,tell:async(w,t)=>{await tell(w.id,w.name,w.phone,A.drivers.some(x=>x.id===w.id)?'d':'c',t);PU.ev({a:'sup',to:w.id})},open:k=>{if(!U||!me)return;if(k.startsWith('sup')&&adm()){A.sec='msg';draw.w=false;secLoad();return draw()}if(k==='reg'&&adm()){A.sec='wait';draw.w=false;secLoad();return draw()}if(k==='sup'||k==='cast'||k.startsWith('mv'))goPg('notif');else if(k==='trip'||k==='msg'){pg=null;sup=null;draw.w=false;if(k==='msg')chatOpen=true;draw()}},g:{auth:()=>auth,U:()=>U,me:()=>me}});
 const supId=p=>(A.support||[]).find(x=>x.phone===p)?.id||A.all?.find(x=>x.phone===p)?.id;
 /* رصيد مشوار والباركود بملف bar.js */
 const NV=nvMake({ar,esc,car:CAR,T:()=>T,pos:()=>pos,goal:()=>goal(),dr:()=>dr,rest:()=>rest(),unread:()=>unread,fail(){nvBad=true;if(nav)big0()},
@@ -1104,7 +1104,7 @@ function admin(){if(A.tc)return tcPage();const pl=d=>d.plate.replace(/[٠-٩]/g,
 /* وصل السايق: شاشة كاملة عند الزبون لحد ما يضغط جاي */
 function arv(){const on=me?.role==='c'&&!adm()&&T?.status==='here'&&noPin()&&!akOf(T);let n=$('arv');if(!on){n?.remove();return}if(n?.dataset.t===T.id)return;n?.remove();n=document.createElement('div');n.id='arv';n.dataset.t=T.id;n.innerHTML=`<div class="box"><h2>🚕 وصل التكسي</h2><div class="who">${face(T.drv.photo,T.drv.fem)}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${pl8(T.drv.plate)}</div><p>${me.g==='f'?'طابقي':'طابق'} رقم السيارة والصورة قبل الصعود.</p><button class="main" data-a="ak">✅ استلمت، ${me.g==='f'?'جاية':'جاي'}</button></div>`;document.body.append(n)}
 const nbBox=()=>{const s=T.sr?.toMillis?.();if(!noPin()||T.status!=='ride'||!s||Date.now()-s>175e3)return'';clearTimeout(nbBox.t);nbBox.t=setTimeout(draw,Math.max(1000,176e3-(Date.now()-s)));return`<div class="box hi"><h3>بدت رحلتك</h3><p>${me.g==='f'?'إنتي':'إنت'} بالسيارة؟ إذا لا، ${me.g==='f'?'اضغطي':'اضغط'} حتى نوقف الرحلة.</p><button class="cancel" data-a="nb">أنا مو بالسيارة</button></div>`};
-function draw(){NV.hud();arv();if(wsp||pg==='pw'&&!sup&&$('pw0')?.value||PF&&adm()&&$('prf')&&!draw.f)return;draw.f=false;document.documentElement.dataset.r=adm()?'a':me?.role||'c';const a=document.activeElement;if(a&&['stext','ttext'].includes(a.id)){const l=$('mlist');if(l){l.innerHTML=mlist();l.scrollTop=1e6;draw.w=true;return}}if(a?.matches?.('#v input')&&(view==='admin'||a.id.startsWith('tz')||/^br[ncspd]/.test(a.id)||['gwp','gn1','gn2'].includes(a.id)||['note','crn','cdn','gn','pq','cn','ca','cm','fam','tp','tv','wgp','pinv'].includes(a.id)||a.closest('#mycar')||a.closest('#delf')||'px'in a.dataset||'mypay'in a.dataset||'myaddr'in a.dataset||['wal','itext'].includes(a.id))){draw.w=true;return}
+function draw(){NV.hud();arv();if(wsp||pg==='pw'&&!sup&&$('pw0')?.value||PF&&adm()&&$('prf')&&!draw.f)return;draw.f=false;document.documentElement.dataset.r=adm()?'a':me?.role||'c';const a=document.activeElement;if(a&&['stext','ttext'].includes(a.id)){const l=$('mlist');if(l){l.innerHTML=mlist();l.scrollTop=1e6;draw.w=true;return}}if(a?.matches?.('#puf input,#puf textarea')){draw.w=true;return}if(a?.matches?.('#v input')&&(view==='admin'||a.id.startsWith('tz')||/^br[ncspd]/.test(a.id)||['gwp','gn1','gn2'].includes(a.id)||['note','crn','cdn','gn','pq','cn','ca','cm','fam','tp','tv','wgp','pinv'].includes(a.id)||a.closest('#mycar')||a.closest('#delf')||'px'in a.dataset||'mypay'in a.dataset||'myaddr'in a.dataset||['wal','itext'].includes(a.id))){draw.w=true;return}
  navBar();banner();$('adb').hidden=!((isFull||isH)&&!adm());$('adb').textContent=isH?'رجوع لشاشة المساعد':'رجوع للوحة الإدارة';$('hero').hidden=!!me;$('bar').hidden=!me||!sup&&!hi&&(['acc','rew'].includes(pg)||adm()&&!A.sec&&!A.tc);$('map').hidden=!me||adm()||!!sup||hi||!!pg;$('accb').hidden=!me||adm()||!$('nav').hidden;$('outb').hidden=true;$('supb').hidden=!me||isAdmin;$('supb').classList.toggle('new',!!SD&&!SD.seen);
  $('v').innerHTML=!U?(pg==='about'?about():pg==='fpw'?GA.fpg():login()):view==='broken'?'<h2>ما عندك حساب بهذا الرقم</h2><p>الحساب انحذف أو ما اكتمل. تكدر تسجل من جديد بنفس الرقم ونفس كلمة المرور.</p><button class="main" data-a="again2">تسجيل من جديد</button>':hi?greet():pg&&!sup?({about,sos,idea,wheel:wheelPage,treat,log:logPage,past:pastPage,ad:adPage,...PGS}[pg]||account)():(isAdmin&&!sup&&!adm()?tabs():'')+(sup?support():adm()?admin():(T?'':nbox())+(me.role==='c'?cust():driver())+(sup?'':`<p class="m">رمز الحساب: <bdi>${esc(U.uid)}</bdi></p>`));const l=$('mlist');if(l)l.scrollTop=1e6;if(map&&me?.role==='c')drawMap()}
 document.addEventListener('click',e=>{const z=$('zoom');if(!z.hidden){z.hidden=true;z.innerHTML=''}else if(e.target.matches?.('[data-zoom]')){z.innerHTML='';const i=new Image();i.src=e.target.src;z.append(i);z.hidden=false}});
@@ -1183,7 +1183,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=136;
+const VER=137;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
