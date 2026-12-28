@@ -82,9 +82,11 @@ service cloud.firestore {
       allow create, delete: if admin();
       allow update: if admin() || (signed() && resource.data.u == uid() && ((ch().hasOnly(['st']) && now().st == 'off')
         || (ch().hasOnly(['np']) && now().np is bool)));
-      // ربط بطاقة فارغة بحساب اللي مسحها، وتصير نسخة ثانية من رصيده
+      // تثبيت الكارت بحساب اللي اشتراه: لازم يكتب الرقم السري اللي تحت الحك، ومرة وحدة بس
       allow update: if signed() && resource.data.u == '' && resource.data.st == 'on' && ch().hasOnly(['u', 'np', 'd', 'dn'])
-        && now().u == uid() && now().np == true && get(tcm(id)).data.bal == 0
+        && now().u == uid() && now().np == true && (now().d == false || get(tcm(id)).data.bal == 0)
+        && get(tcp(id)).data.g == get(tcp(id)).data.c && get(tcp(id)).data.by == uid()
+        && get(tcp(id)).data.at > request.time - duration.value(3, 'm') && getAfter(tcp(id)).data.g == ''
         && ((now().d == false && now().dn == get(usr(uid())).data.name.split(' ')[0] && get(usr(uid())).data.role == 'c')
           || (now().d == true && me().ok == 1 && now().dn == me().name));
     }
@@ -145,6 +147,10 @@ service cloud.firestore {
       allow update: if signed() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
         && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
         && me().ok == 1 && open() && get(tcd(id)).data.st == 'on' && get(tcd(id)).data.get('np', false) != true;
+      // اللي يثبت الكارت يجرب الرقم السري، ٥ محاولات بس
+      allow update: if signed() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
+        && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
+        && open() && get(tcd(id)).data.st == 'on' && get(tcd(id)).data.u == '';
       allow update: if signed() && ch().hasOnly(['n', 'g']) && now().n == 0 && now().g == ''
         && resource.data.by == uid() && resource.data.g == resource.data.c;
     }
@@ -230,7 +236,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
