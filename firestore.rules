@@ -175,10 +175,12 @@ service cloud.firestore {
         && now().ser == '' && now().com == 0 && now().at == request.time && now().u == get(trip()).data.cust
         && get(trip()).data.status == 'done' && get(trip()).data.paid in ['no', 'claimed', 'cash']
         && now().drv == get(trip()).data.offer && now().dn == get(trip()).data.drv.name
-        && now().v is int && now().v == get(trip()).data.fare - get(trip()).data.get('disc', 0) && now().v > 0
-        && pinOk(now().u) && getAfter(usr(now().u)).data.get('mx', '') == id; }
-      allow create: if signed() && open() && now().u == uid() && now().st == 'ok' && now().m == '' && acc();
-      allow create: if signed() && open() && now().drv == uid() && now().st == 'paid' && now().m == 'p' && acc()
+        && now().v is int && now().v > 0 && pinOk(now().u) && getAfter(usr(now().u)).data.get('mx', '') == id; }
+      function due() { return get(trip()).data.fare - get(trip()).data.get('disc', 0); }
+      // الزبون يدفع من موبايله: الأجرة بالضبط، أو وياها باقي بطاقة الحك اللي استلمه نقد من السايق
+      allow create: if signed() && open() && now().u == uid() && now().st == 'ok' && now().m == '' && acc()
+        && due() > 0 && now().v >= due() && now().v <= due() + rt('chM', 5000);
+      allow create: if signed() && open() && now().drv == uid() && now().st == 'paid' && now().m == 'p' && acc() && now().v == due()
         && getAfter(drvd(uid())).data.get('tx', '') == id;
       allow update: if signed() && ch().hasOnly(['st']) && resource.data.st == 'new'
         && ((now().st == 'no' && resource.data.u == uid())
@@ -227,7 +229,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110']; }
 
     // باركود الشخص، ٨ أرقام: يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
