@@ -19,10 +19,14 @@ async function one(env,s,m,ttl){const K=await keys(env),r=await fetch(s.e,{metho
 async function to(env,id,m,ttl=3600){const v=await env.PUSH.get('s:'+id,'json');if(!v?.l?.length)return 0;let ok=0,dead=[];for(const s of v.l){const c=await one(env,s,m,ttl).catch(()=>0);if(c>=200&&c<300)ok++;else if(c===404||c===410)dead.push(s.e)}
  if(dead.length){const l=v.l.filter(s=>!dead.includes(s.e));if(l.length)await env.PUSH.put('s:'+id,JSON.stringify({l}),{metadata:v.m||{}});else await env.PUSH.delete('s:'+id)}return ok}
 const GR={all:()=>true,c:m=>m.r==='c',cm:m=>m.r==='c'&&m.g==='m',cf:m=>m.r==='c'&&m.g==='f',d:m=>m.r==='d',df:m=>m.r==='d'&&m.g==='f',ag:m=>!!m.a};
+/* رمز الدعوة: ٥ حروف من حساب الشخص نفسه، فما يتغير. إذا انأخذ، يجرب اللي بعده */
+const AB='bcdfghjkmnprstvwxyz',CODE=/^[bcdfghjkmnprstvwxyz]{5}$/;
+async function codeOf(env,u){for(let k=0;k<20;k++){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('inv|'+u+'|'+k)));let n=0;for(let i=0;i<5;i++)n=n*256+h[i];let c='';for(let i=0;i<5;i++){c+=AB[n%19];n=Math.floor(n/19)}const o=await env.PUSH.get('ic:'+c);if(o===u)return c;if(!o){await env.PUSH.put('ic:'+c,u);return c}}return''}
 /* نفس الإشعار ما يتكرر خلال ثواني */
 async function once(k,s){try{const c=caches.default,u=new Request(SITE+'/api/_o/'+encodeURIComponent(k));if(await c.match(u))return false;await c.put(u,new Response('1',{headers:{'cache-control':'max-age='+s}}));return true}catch(e){return true}}
 const iq=n=>Math.round(+n||0).toLocaleString('en-US')+' د.ع',tx=(v,n)=>String(v??'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n),fst=v=>tx(v,60).split(' ')[0];
 export async function onRequest({request:q,env,waitUntil}){
+ if(q.method==='GET'&&new URL(q.url).searchParams.has('c')){const c=String(new URL(q.url).searchParams.get('c')).toLowerCase();if(!env.PUSH)return J({},404);return J(CODE.test(c)?{u:await env.PUSH.get('ic:'+c)||''}:{u:''})}
  if(q.method==='GET')return J(env.PUSH?{on:1,k:(await keys(env)).p}:{on:0});
  if(q.method!=='POST'||!env.PUSH)return J({},404);
  const o=q.headers.get('origin');if(o&&o!==new URL(q.url).origin)return J({},403);
@@ -35,6 +39,7 @@ export async function onRequest({request:q,env,waitUntil}){
    const v=await env.PUSH.get('s:'+u,'json'),l=[{e,p:b.p,a:b.x},...(v?.l||[]).filter(s=>s.e!==e)].slice(0,2);await env.PUSH.put('s:'+u,JSON.stringify({l,m:md}),{metadata:md});
    if(ad){const a=await env.PUSH.get('adm','json')||[];if(!a.includes(u))await env.PUSH.put('adm',JSON.stringify([...a,u].slice(-5)))}return J({ok:1})}
   if(b.a==='inbox'){const m=await rd('users/'+u,tk);if(!m)return J({},403);const d=m.role==='d'?await rd('drivers/'+u,tk):null,md={r:m.role==='d'?'d':'c',g:m.g==='f'||d?.fem?'f':'m',a:b.ag?1:0},l=await env.PUSH.get('casts','json')||[];return J({l:l.filter(x=>GR[x.g]?.(md)).map(({t,b,k})=>({t,b,k}))})}
+  if(b.a==='code'){if(!await rd('users/'+u,tk))return J({},403);return J({c:await codeOf(env,u)})}
   // من هنا: لازم الحساب يكون حقيقي، والقراءة نفسها تثبته
   if(b.a==='unsub'){if(!await rd('users/'+u,tk))return J({},403);const v=await env.PUSH.get('s:'+u,'json'),l=(v?.l||[]).filter(s=>s.e!==b.e);if(l.length)await env.PUSH.put('s:'+u,JSON.stringify({l,m:v.m}),{metadata:v.m});else await env.PUSH.delete('s:'+u);return J({ok:1})}
   /* تجربة: الشخص يدز لنفسه، ويرجعله سبب الفشل بالضبط */

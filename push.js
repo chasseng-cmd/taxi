@@ -34,4 +34,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pu],[dat
 document.addEventListener('input',e=>{if(e.target.closest?.('#puf'))keep()});
 document.addEventListener('submit',e=>{if(e.target.id==='puf'){e.preventDefault();send().catch(q.fail)}});
 navigator.serviceWorker?.addEventListener?.('message',e=>{if(e.data&&'push'in e.data)q.open(S(e.data.push))});
-return{open:q.open,on:()=>st==='on',start,ev,trip,drop,line,card,page,sec,load,ready:()=>!!K,list:()=>L,avail:async l=>{try{return(await post({a:'can',l}))?.l||[]}catch(e){return[]}}}}
+/* رمز الدعوة ينحفظ بالموبايل بعد أول مرة */
+async function code(){const k='ic'+g.U().uid;try{const c=localStorage[k];if(/^[a-z]{5}$/.test(c||''))return c}catch(e){}const c=(await post({a:'code'}))?.c||'';if(c)try{localStorage[k]=c}catch(e){}return c}
+const who=async c=>{const r=await fetch(API+'?c='+encodeURIComponent(c),{cache:'no-store'});if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw{code:'network'};return(await r.json()).u||''};
+return{code,who,open:q.open,on:()=>st==='on',start,ev,trip,drop,line,card,page,sec,load,ready:()=>!!K,list:()=>L,avail:async l=>{try{return(await post({a:'can',l}))?.l||[]}catch(e){return[]}}}}
