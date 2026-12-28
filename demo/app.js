@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=128';
-import {gMake} from './gauth.js?v=128';
-import {bkMake} from './book.js?v=128';
-import {brMake} from './bar.js?v=128';
-import {nvMake} from './nav.js?v=128';
+import {tcMake} from './tcard.js?v=129';
+import {gMake} from './gauth.js?v=129';
+import {bkMake} from './book.js?v=129';
+import {brMake} from './bar.js?v=129';
+import {nvMake} from './nav.js?v=129';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -209,7 +209,7 @@ async function qSearch(){const t=$('pq').value.trim(),k=qk;if(!t)return $('pq').
 document.addEventListener('input',e=>{if(e.target.id==='pq')qLive()});setTimeout(()=>{if(me?.role==='c')plxGo()},6000);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.fold;if(k)(A.fo??={})[k]=e.target.open},true);
 /* رحلاتي: الضغط على السطر يفتح تفاصيله */
-document.addEventListener('click',e=>{const r=e.target.closest?.('tr[data-tr]');if(r&&!e.target.closest('a')){PO=PO===r.dataset.tr?'':r.dataset.tr;draw();return}const v=e.target.closest?.('[data-rv]');if(v){REP.v=v.dataset.rv;REP.pdf=null;draw();return}const f=e.target.closest?.('[data-pf]');if(f){PFL=f.dataset.pf;PO='';draw()}});
+document.addEventListener('click',e=>{const r=e.target.closest?.('tr[data-tr]');if(r&&!e.target.closest('a')){PO=PO===r.dataset.tr?'':r.dataset.tr;draw();return}const v=e.target.closest?.('[data-rv]');if(v){REP.v=v.dataset.rv;delete made.rep;draw();return}const f=e.target.closest?.('[data-pf]');if(f){PFL=f.dataset.pf;PO='';draw()}});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-qk]');if(b){e.stopImmediatePropagation();qOpen(b.dataset.qk)}});
 async function qMap(){const k=qk;qShut();const p=await pickPoint(k==='to'?dest||pick:pick,'حرك الخريطة لحد ما تصير العلامة على المكان');if(T)return;if(!p||p==='x')return qOpen(k);qres=[{n:'',a:'',p}];qk=k;await qPick(0)}
 async function qPick(i){const q=qres[i],k=qk;if(!q)return;qShut();if(k==='to'){toM='s';if(q.n)noteX();qGot=q.n;if(q.h){sel.to=q.h;need.to=false;dest=null;near=false;route=null;addr.to='';draw();return areaAt(sel.to)}const p=dest=q.p;near=false;draw();calcRoute();await nameOf('to',p);if(dest===p&&q.n){addr.to=[q.n,...(addr.to&&!addr.to.includes(q.n)?[addr.to]:[])].join('، ').slice(0,120);draw()}}
@@ -1131,7 +1131,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=128;
+const VER=129;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
