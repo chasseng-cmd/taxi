@@ -1,14 +1,16 @@
 /* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+/* دائرة نوع الكارت: دائم أو مؤقت */
+const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};
 export async function cardsPdf(L,v){try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
  const logo=await load('icon-192.png'),qr=await load('qr.png'),out=[];
  for(let p=0;p<L.length;p+=10){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
   L.slice(p,p+10).forEach((k,i)=>{const w=88,h=54,X=(210-2*w-6)/2+(i%2)*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-4;x.save();x.strokeStyle='#d79a1e';x.lineWidth=.35*K;x.beginPath();x.roundRect(X*K,Y*K,w*K,h*K,3*K);x.stroke();
-   if(logo)x.drawImage(logo,(R-11)*K,(Y+3)*K,11*K,11*K);t('تكسي بنات النجف',R-13,Y+6.4,4.6,800);t('كارت تعبئة',R-13,Y+11.8,3.2);t(ar(v),X+5,Y+7,8.5,900,'left','#8a1538','ltr');t('دينار',X+5,Y+13.4,3.2,700,'left','#8a1538');
+   if(logo)x.drawImage(logo,(R-11)*K,(Y+3)*K,11*K,11*K);t('تكسي بنات النجف',R-13,Y+6.4,3.5,800);t('كارت مشوار ورقي',R-13,Y+11.8,3);t(ar(v),X+5,Y+7,6.8,900,'left','#8a1538','ltr');badge(x,'مؤقت',(X+35)*K,(Y+9)*K,6.3*K,false,3.7*K);t('دينار',X+5,Y+13.4,3.2,700,'left','#8a1538');
    x.setLineDash([1.6*K,1*K]);x.strokeStyle='#8a1538';x.strokeRect((X+14)*K,(Y+18)*K,60*K,10*K);x.setLineDash([]);t(k.c.replace(/(\d{4})(?=\d)/g,'$1 '),X+44,Y+23.2,5.6,800,'center','#111','ltr');
-   ['١. افتح التطبيق، وبعدها حسابي','٢. اضغط المحفظة، ثم «تعبئة بالكارت»','٣. اشطب واكتب الـ ١٤ رقم'].forEach((s,j)=>t(s,R,Y+32.6+j*5,3.1));if(qr)x.drawImage(qr,(X+4)*K,(Y+31)*K,16*K,16*K);
-   t('الكارت يشتغل مرة وحدة، وما ينسحب نقداً',R,Y+49.6,2.6,600,'right','#6b4a55');t(k.ser,X+4,Y+50.4,2.8,700,'left','#6b4a55','ltr');x.restore()});
+   ['١. افتح التطبيق، وبعدها حسابي','٢. اضغط «كارت مشوار ورقي مؤقت»','٣. اشطب واكتب الـ ١٤ رقم'].forEach((s,j)=>t(s,R,Y+32.6+j*5,3.1));if(qr)x.drawImage(qr,(X+4)*K,(Y+31)*K,16*K,16*K);
+   t('الكارت يشتغل مرة وحدة بس',R,Y+49.6,2.6,600,'right','#6b4a55');t(k.ser,X+4,Y+50.4,2.8,700,'left','#6b4a55','ltr');x.restore()});
   out.push(new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.9))).arrayBuffer()))}
  return wrap(out)}
 function wrap(out){const enc=new TextEncoder(),o=[],off=[];let len=0;const put=v=>{const b=typeof v==='string'?enc.encode(v):v;o.push(b);len+=b.length},obj=(n,f)=>{off[n]=len;put(n+' 0 obj\n');f();put('\nendobj\n')},A='595.28 841.89';
@@ -22,10 +24,10 @@ export async function ecardPng({c,v,name,ph,ser}){try{await Promise.all(['900 90
  x.save();x.beginPath();x.roundRect(40,40,1000,820,54);x.clip();const g=x.createLinearGradient(40,40,1040,860);g.addColorStop(0,'#a01a45');g.addColorStop(1,'#55082a');x.fillStyle=g;x.fillRect(40,40,1000,820);x.strokeStyle='#ffc44d26';x.lineWidth=70;x.beginPath();x.arc(150,820,280,0,7);x.stroke();x.restore();
  const t=(s,X,Y,z,w,col='#fff',al='right',dir='rtl')=>{x.font=`${w} ${z}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X,Y)};
  if(logo){x.save();x.beginPath();x.roundRect(866,88,126,126,30);x.clip();x.drawImage(logo,866,88,126,126);x.restore()}
- t('تكسي بنات النجف',838,128,50,800);t('كارت تعبئة إلكتروني',838,186,32,600,'#ffdb91');t(ar(v),992,320,132,900,'#ffd270','right','ltr');const w=x.measureText(ar(v)).width;t('دينار',992-w-28,340,46,800);
+ t('تكسي بنات النجف',838,128,50,800);t('كارت مشوار إلكتروني',838,186,32,600,'#ffdb91');badge(x,'مؤقت',165,160,82,false,46);t(ar(v),992,320,132,900,'#ffd270','right','ltr');const w=x.measureText(ar(v)).width;t('دينار',992-w-28,340,46,800);
  x.fillStyle='#fff';x.beginPath();x.roundRect(88,440,904,170,30);x.fill();t('رمز الكارت',W/2,474,28,600,'#7a5260','center');t(c.replace(/(\d{4})(?=\d)/g,'$1 '),W/2,548,76,800,'#35071a','center','ltr');
  t('خاص بـ',992,668,28,600,'#ffdb91');let nm=name;x.font=`800 42px ${F}`;while(nm.length>3&&x.measureText(nm).width>560)nm=nm.slice(0,-1);t(nm,992,716,42,800);t(ph.slice(0,4)+' ••• '+ph.slice(-4),992,768,34,600,'#fff','right','ltr');
- t('رقم الكارت',88,668,28,600,'#ffdb91','left');t(ser,88,716,42,800,'#fff','left','ltr');t('المحفظة، ثم تعبئة بالكارت. يشتغل بحساب هذا الرقم بس، ومرة وحدة.',W/2,824,28,600,'#ffdb91','center');
+ t('رقم الكارت',88,668,28,600,'#ffdb91','left');t(ser,88,716,42,800,'#fff','left','ltr');t('من «حسابي». يشتغل بحساب هذا الرقم بس، ومرة وحدة.',W/2,824,28,600,'#ffdb91','center');
  return new Promise(r=>n.toBlob(r,'image/png'))}
 
 /* بطاقة المشوار: صفحة الوجه (باركود ورقم)، وبعدها صفحة الظهر (الرقم السري تحت الحك) */
@@ -35,8 +37,8 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
   const t=(s,X,Y,z,b=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${b} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)},rr=(X,Y,a,b,r)=>{x.beginPath();x.roundRect(X*K,Y*K,a*K,b*K,r*K)};
   L.slice(p,p+10).forEach((k,i)=>{const col=back?1-i%2:i%2,X=(210-2*w-6)/2+col*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-5;x.save();x.lineWidth=.4*K;x.strokeStyle='#d79a1e';rr(X,Y,w,h,3.2);x.stroke();
    if(!back){x.save();rr(X,Y,w,h,3.2);x.clip();x.strokeStyle='#d79a1e';x.lineWidth=.5*K;for(const r of[15,18,21]){x.beginPath();x.arc((X+w)*K,(Y+h+6)*K,r*K,0,7);x.stroke()}x.restore();
-    if(logo)x.drawImage(logo,(R-12)*K,(Y+4.5)*K,12*K,12*K);t('تكسي بنات النجف',R-13.5,Y+8.2,3.6,900,'right',m);t('التنقل بأمان',R-13.5,Y+13.4,2.9);
-    t('بطاقة المشوار',R,Y+25,5.9,900);t(k.k==='p'?'خاصة':'عامة',R,Y+32.4,3.8,800,'right',m);
+    if(logo)x.drawImage(logo,(R-12)*K,(Y+4.5)*K,12*K,12*K);badge(x,'دائم',(R-21)*K,(Y+10.5)*K,6.6*K,true,4.4*K);
+    t('تكسي بنات النجف',R,Y+22.4,3.9,900,'right',m);t('كارت مشوار',R,Y+30,6.2,900);t(k.k==='p'?'خاص باسم صاحبه':'عام',R,Y+37,3.4,800,'right',m);
     const q=window.qrcode(0,'M');q.addData(url+k.id);q.make();const n=q.getModuleCount(),z=28,u=z*K/n;x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((X+5)*K+b*u,(Y+5)*K+a*u,u+.6,u+.6);
     t(k.id.replace(/(\d{4})(?=\d)/g,'$1 '),X+5,Y+41,6.4,800,'left','#111','ltr');t(k.ser,X+5,Y+48.3,3.2,700,'left','#6b4a55','ltr')}
    else{const g='#6b4a55';t('الرقم السري',R,Y+8.2,3.8,800);x.setLineDash([1.6*K,1*K]);x.strokeStyle=m;x.strokeRect((X+22)*K,(Y+3.8)*K,34*K,9*K);x.setLineDash([]);t(k.c,X+39,Y+8.5,6.2,800,'center','#111','ltr');t('حك هنا',X+19.5,Y+8.4,3,600,'right',g);
@@ -44,7 +46,7 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
     if(k.k==='p'){t('الاسم:',R,Y+36.2,3.3,800);if(k.nm)t(k.nm,R-11,Y+36.2,3.3,700);else{x.strokeStyle=g;x.lineWidth=.25*K;x.beginPath();x.moveTo((X+22)*K,(Y+37.6)*K);x.lineTo((R-11)*K,(Y+37.6)*K);x.stroke()}}
     x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
     if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
-    t(url.replace(/^https:\/\/|\/?#.*$/g,''),X+5,Y+50.6,2.6,600,'left',g,'ltr');t('الرصيد للتكسي بس، وما ينسحب نقداً',R,Y+50.6,2.5,600,'right',g)}
+    t(url.replace(/^https:\/\/|\/?#.*$/g,''),X+5,Y+50.6,2.6,600,'left',g,'ltr');t('ينشحن من الوكيل أو الإدارة',R,Y+50.6,2.5,600,'right',g)}
    x.restore()});
   out.push(new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer()))}
  return wrap(out)}
