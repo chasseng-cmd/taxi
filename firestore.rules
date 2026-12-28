@@ -230,7 +230,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
@@ -582,13 +582,14 @@ service cloud.firestore {
         && now().when > request.time + duration.value(170, 'm') && now().when < request.time + duration.value(15, 'd')
         && now().drv is string && now().drv != uid() && now().who.size() <= 60 && now().note.size() <= 120
         && now().fare is number && now().fare >= rt('near', 3000) - 1000 && now().fare <= 1000000
-        && (now().want == '' || (now().want in ['m', 'f'] && now().custG == 'f'))
+        && (now().want == '' || now().want in ['m', 'f'])
         && (now().com == rt('com', 0));
       // السايق: يقبل، يعتذر، يأكد، يبدي
       allow update: if signed() && same() && me().ok == 1 && b().st == 'new' && b().drv in ['', uid()] && b().cust != uid()
         && ((now().st == 'ok' && now().by == uid() && now().drv == b().drv && now().sure == false && now().nx == b().nx
             && now().dv.name == me().name && now().dv.plate == me().plate && now().dv.car == me().car && now().dv.fem == me().fem
-            && (b().want == '' || (b().want == 'f') == me().fem))
+            && (b().want == '' || (b().want == 'f') == me().fem)
+            && (me().fem != true || b().custG == 'f' || me().get('fw', true) == false))
           || (b().drv == uid() && now().st == 'no' && ch().hasOnly(['st'])));
       allow update: if signed() && b().by == uid() && b().st == 'ok'
         && ((ch().hasOnly(['sure']) && now().sure == true)
@@ -610,6 +611,8 @@ service cloud.firestore {
     }
 
     match /trips/{id} {
+      // السايقة مخيرة: ما تقبل طلب رجل إلا إذا اختارت النساء والرجال
+      function okMan() { return me().fem != true || old().custG == 'f' || me().get('fw', true) == false; }
       function old() { return resource.data; }
       function cust() { return signed() && old().cust == uid(); }
       function drv() { return signed() && old().offer == uid(); }
@@ -647,8 +650,7 @@ service cloud.firestore {
           && (rt('dsM', 100) == 0 || now().get('com', 0) == 0 || now().disc <= math.floor(now().fare * now().com * rt('dsM', 100) / 10000))
           && now().comp == false && getAfter(mine()).data.last == id
           && getAfter(mine()).data.bal == get(mine()).data.bal - now().disc))
-        && (now().want == '' || (now().want in ['m', 'f']
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.g == 'f'))
+        && now().want in ['', 'm', 'f']
         && ((now().pay == 'm' && now().paid == 'no') || (now().pay == 'c' && now().paid == 'cash')
           || (now().pay == 'w' && now().paid == 'ok' && now().wl is int && now().wl > 0
             && now().wl == now().fare - now().get('disc', 0) && getAfter(mine()).data.last == id
@@ -689,7 +691,7 @@ service cloud.firestore {
             && now().drv.plate == me().plate && now().drv.name == me().name
             && now().drv.payTo == me().payTo && now().drv.fem == me().fem
             && now().drv.get('photo', '') == me().get('photo', '')
-            && (old().want == '' || (old().want == 'f') == me().fem))
+            && (old().want == '' || (old().want == 'f') == me().fem) && okMan())
         || (drv() && old().status in ['done', 'closed'] && old().paid in ['no', 'claimed', 'cash']
             && ch().hasOnly(['paid', 'pv']) && now().paid == 'ok' && (!('pv' in ch()) || (now().pv in ['c', 'm', 'w'] && !('wl' in old()))))
         // تغيير طريقة الدفع: الزبون يختار، والأجرة ما تتغير
