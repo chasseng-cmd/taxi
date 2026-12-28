@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=117';
-import {gMake} from './gauth.js?v=117';
-import {bkMake} from './book.js?v=117';
-import {brMake} from './bar.js?v=117';
-import {nvMake} from './nav.js?v=117';
+import {tcMake} from './tcard.js?v=118';
+import {gMake} from './gauth.js?v=118';
+import {bkMake} from './book.js?v=118';
+import {brMake} from './bar.js?v=118';
+import {nvMake} from './nav.js?v=118';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -837,7 +837,7 @@ function hub(){const d=me.role==='d',f=me.g==='f'&&!d,n=newN(),dv=d&&D&&D.ok===1
  :mgrp('رحلاتي',mrow('data-pg="past"','history','رحلاتي السابقة'),mrow('data-pg="places"','map-pin',f?'أماكنج المحفوظة':'أماكني المحفوظة',SP().length?SP().map(q=>esc(q.n)).slice(0,3).join('، '):'البيت، الشغل، الجامعة')))+
  (TZ.ag()?mgrp('الوكيل',mrow('data-pg="tag"','building-store','الوكيل: شحن وشراء رصيد','رصيدك '+iq(TZ.ag().bal))):R8&&!isAdmin?mgrp('الوكيل',mrow('data-pg="tag"','building-store','اشتغل وكيل شحن','عندك محل؟ اشحن للناس واربح')):'')+mgrp('الأرباح والهدايا',netOn()?mrow('data-pg="ad"','user-plus',d?'ادعي سواق وزبائن واربح':f?'ادعي صديقاتج واربحي':'ادعي أصدقاءك واربح','نسب الربح ورابط الدعوة'):mrow('data-a="invite"','user-plus','ارسل رابط الدعوة'),netOn()&&mrow('data-pg="tree"','binary-tree','شجرتي',ty?`${ar(ty)} بجماعتك`.replace('جماعتك',f?'جماعتج':'جماعتك'):''),mrow('data-pg="rew"','ticket','المكافآت',ofs().length?ar(ofs().length)+' مكافأة تستبدلها بنقاطك':'استبدل نقاطك'),myShop()&&mrow('data-pg="shop"','building-store','محلي','التأكد من رموز الزبائن'),mrow('data-pg="treat"','gift',d&&cfg.crOn?'اهدي نقاط أو رصيد لصاحبك':f?'اهدي رحلة لصديقة':'اهدي رحلة لصديق'),win&&mrow('data-pg="win"','award','جوائزي'))+
  (f?mgrp('الخصوصية',mrow('data-pg="num"','phone-off','رقمج لمن يطلع؟','هسه: '+{n:'غير مرئي',f:'للسايقات بس',a:'للكل'}[cHp()])):'')+
- mgrp('التطبيق',!isAdmin&&mrow('data-a="idea"','message-2','اقتراحات ومشاكل'),BR.on()&&mrow('data-tz="br:go|upn"','lock','الرقم السري للدفع',BR.hasP()?'✓ مختار، اضغط حتى تغيره':'٤ أرقام تحمي رصيدك'),BR.on()&&!d&&mrow('data-tz="br:go|pcr"','credit-card','كارت مشوار دائم','ينشحن وتدفع بيه بدون موبايل'),cfg.cards&&mrow('data-pg="card"','ticket','كارت مشوار ورقي مؤقت','مرة وحدة، اكتب الرمز وينشحن رصيدك'),mrow('data-pg="pw"','lock','تغيير كلمة المرور'),GA.on()&&mrow('data-a="glink"','shield-check',GA.linked()?'حسابك مربوط بكوكل ✓':'اربط حسابك بكوكل',GA.linked()?'تدخل بيه إذا نسيت كلمة المرور':'<b>حتى ما يضيع حسابك إذا نسيت كلمة المرور</b>'),mrow('data-a="about"','info-circle','عن التطبيق والتعليمات'),mrow('data-a="out"','logout','تسجيل خروج','','rd'))+(d?mgrp('المساعدة',mrow('data-pg="dtips"','book','تعليمات السايق','وتجربة صوت الطلب'),mrow('data-pg="safe"','shield-check','السلامة'),mrow('data-a="support"','headset','الدعم',SD&&!SD.seen?'<b>عندك رد جديد</b>':'')):'')}
+ mgrp('التطبيق',!isAdmin&&mrow('data-a="idea"','message-2','اقتراحات ومشاكل'),BR.on()&&mrow('data-tz="br:go|upn"','lock','الرقم السري للدفع',BR.hasP()?'✓ مختار، اضغط حتى تغيره':'٤ أرقام تحمي رصيدك'),BR.on()&&mrow('data-tz="br:go|pcr"','credit-card','كارت مشوار دائم','ينشحن وتدفع بيه بدون موبايل'),cfg.cards&&mrow('data-pg="card"','ticket','كارت مشوار ورقي مؤقت','مرة وحدة، اكتب الرمز وينشحن رصيدك'),mrow('data-pg="pw"','lock','تغيير كلمة المرور'),GA.on()&&mrow('data-a="glink"','shield-check',GA.linked()?'حسابك مربوط بكوكل ✓':'اربط حسابك بكوكل',GA.linked()?'تدخل بيه إذا نسيت كلمة المرور':'<b>حتى ما يضيع حسابك إذا نسيت كلمة المرور</b>'),mrow('data-a="about"','info-circle','عن التطبيق والتعليمات'),mrow('data-a="out"','logout','تسجيل خروج','','rd'))+(d?mgrp('المساعدة',mrow('data-pg="dtips"','book','تعليمات السايق','وتجربة صوت الطلب'),mrow('data-pg="safe"','shield-check','السلامة'),mrow('data-a="support"','headset','الدعم',SD&&!SD.seen?'<b>عندك رد جديد</b>':'')):'')}
 /* الإشعارات: ردود الدعم، النقاط، الرصيد والهدايا بمكان واحد */
 let nsK=0,nsOld=0;const nsLoad=()=>{try{const k='ns'+U.uid;if(!localStorage[k])localStorage[k]=Date.now();nsK=+localStorage[k]}catch(e){nsK=Date.now()}};
 const notes=()=>[...(SD?.msgs||[]).filter(m=>m.w==='s').map(m=>({k:m.k,i:/^[🔋💰]/u.test(S(m.t))?'wallet':'headset',t:S(m.t)})),...(Array.isArray(me.log)?me.log:[]).filter(q=>q&&Number.isFinite(q.n)&&Number.isFinite(q.k)).map(q=>({k:q.k,i:'coins',t:`${q.n>0?'+':'−'}${pts(Math.abs(q.n))}: ${S(q.t)}`})),...gin.map(q=>({k:q.at?.toMillis?.()||Date.now(),i:'gift',t:`${S(q.name)} أهداك ${q.k==='cr'?'رصيد '+iq(N(q.amt)):pts(N(q.amt))}. استلمها من فوك.`}))].sort((a,b)=>b.k-a.k).slice(0,60);
@@ -1124,7 +1124,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=117;
+const VER=118;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);

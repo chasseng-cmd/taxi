@@ -42,7 +42,7 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
     const q=window.qrcode(0,'M');q.addData(url+k.id);q.make();const n=q.getModuleCount(),z=28,u=z*K/n;x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((X+5)*K+b*u,(Y+5)*K+a*u,u+.6,u+.6);
     t(k.id.replace(/(\d{4})(?=\d)/g,'$1 '),X+5,Y+45,6.4,800,'left','#111','ltr');t('رقم التسلسل',X+5,Y+38,3.2,700,'left','#6b4a55')}
    else{const g='#6b4a55';t('شلون تستعمله؟',R,Y+7.6,4.2,900,'right',m);
-    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السايق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ اضغط «انطيه لشخص ثاني»'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
+    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السايق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ حرره من التطبيق، وهو يثبته'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
     t(k.ser,X+5,Y+36.4,2.6,600,'left',g,'ltr');
     x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
     if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
