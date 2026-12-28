@@ -4,12 +4,12 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=144';
-import {gMake} from './gauth.js?v=144';
-import {bkMake} from './book.js?v=144';
-import {brMake} from './bar.js?v=144';
-import {nvMake} from './nav.js?v=144';
-import {puMake} from './push.js?v=144';
+import {tcMake} from './tcard.js?v=145';
+import {gMake} from './gauth.js?v=145';
+import {bkMake} from './book.js?v=145';
+import {brMake} from './bar.js?v=145';
+import {nvMake} from './nav.js?v=145';
+import {puMake} from './push.js?v=145';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -440,7 +440,7 @@ const GA=gMake({FA,initializeApp,conf:firebaseConfig,F:{doc,getDoc,setDoc},g:{au
 const TZ=tcMake({F:{doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,increment},g:{db:()=>db,ver:()=>VER,U:()=>U,me:()=>me,D:()=>D,T:()=>T,cfg:()=>cfg,pg:()=>pg,hist:()=>hist,adm:()=>adm(),rv:()=>R8},bar:()=>BR,who:(id,d)=>{A.beOk=null;A.be={id,d};A.sec='bal';draw.w=false;secLoad();draw();setTimeout(()=>$('beb')?.scrollIntoView({block:'center'}),500)},esc,ar,iq,lat0:v=>lat0(v),norm:v=>norm(v),ph,tl:v=>tl(v),toast,halt:()=>halt(),stopB:()=>stopB(),pgH:(a,b)=>pgH(a,b),ptab:(a,b)=>ptab(a,b),redraw:f=>{if(f){document.activeElement?.blur();draw.w=false}draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},saveCfg:x=>saveCfg(x),alarm:()=>alarm(),rows:x=>rows(x),S:v=>S(v),N:v=>N(v),when:t=>when(t),owed:t=>owed(t),dead:e=>fail(e),sup:()=>SD,pend:(t,e)=>pend(t,e),reply:(v,t)=>reply(v,t),pays:()=>PAYU(),sig:t=>sendSup(t),spt:()=>A.support});
 /* الإشعارات والتطبيق مسدود بملف push.js */
 const upOf=async p=>{const n=norm(p);if(!n)return null;if(!A.all)await loadAll();return A.drivers.find(x=>x.phone===n)||A.all.find(x=>x.phone===n)||null};
-const PU=puMake({esc,ar:n=>ar(n),toast,mrow:(...a)=>mrow(...a),pgH:(a,b)=>pgH(a,b),redraw:x=>{if(x){document.activeElement?.blur();draw.w=false}if(U)draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},fail:e=>fail(e),day:k=>dnum(k)+' '+hm(k),find:upOf,tell:async(w,t)=>{await tell(w.id,w.name,w.phone,A.drivers.some(x=>x.id===w.id)?'d':'c',t);PU.ev({a:'sup',to:w.id})},open:k=>{if(!U||!me)return;if(k.startsWith('sup')&&adm()){A.sec='msg';draw.w=false;secLoad();return draw()}if(k==='reg'&&adm()){A.sec='wait';draw.w=false;secLoad();return draw()}if(k==='sup'||k==='cast'||k.startsWith('mv'))goPg('notif');else if(k==='trip'||k==='msg'){pg=null;sup=null;draw.w=false;if(k==='msg')chatOpen=true;draw()}},g:{auth:()=>auth,U:()=>U,me:()=>me}});
+const PU=puMake({esc,ar:n=>ar(n),toast,mrow:(...a)=>mrow(...a),pgH:(a,b)=>pgH(a,b),redraw:x=>{if(x){document.activeElement?.blur();draw.w=false}if(U)draw()},goto:p=>{document.activeElement?.blur();draw.w=false;goPg(p)},fail:e=>fail(e),day:k=>dnum(k)+' '+hm(k),find:upOf,tell:async(w,t)=>{await tell(w.id,w.name,w.phone,A.drivers.some(x=>x.id===w.id)?'d':'c',t);PU.ev({a:'sup',to:w.id})},open:k=>{if(!U||!me)return;if(k.startsWith('sup')&&adm()){A.sec='msg';draw.w=false;secLoad();return draw()}if(k==='reg'&&adm()){A.sec='wait';draw.w=false;secLoad();return draw()}if(k==='sup'||k==='cast'||k.startsWith('mv'))goPg('notif');else if(k==='trip'||k==='msg'){pg=null;sup=null;draw.w=false;if(k==='msg')chatOpen=true;draw()}},slow:i=>SLOW.has(i),g:{auth:()=>auth,U:()=>U,me:()=>me,T:()=>T}});
 const supId=p=>(A.support||[]).find(x=>x.phone===p)?.id||A.all?.find(x=>x.phone===p)?.id;
 /* رصيد مشوار والباركود بملف bar.js */
 const NV=nvMake({ar,esc,car:CAR,T:()=>T,pos:()=>pos,goal:()=>goal(),dr:()=>dr,rest:()=>rest(),unread:()=>unread,fail(){nvBad=true;if(nav)big0()},
@@ -503,7 +503,7 @@ const nbKm=k=>{if(!NB||!pick)return'';const l=NB.filter(d=>kindOf(d.id)===k).map
 async function whyNone(k){const l=rows(await getDocs(query(collection(db,'live'),where('at','>',Timestamp.fromMillis(Date.now()-150000))))).filter(d=>d.id!==U.uid&&(!d.fw||me.g==='f'));if(!l.length)return'ماكو سايق فاتح التطبيق هسه. حاول بعد شوية.';const n=l.filter(d=>hav([d.lat,d.lng],pick)<40);if(!n.length)return'السواق الموجودين هسه بعيدين عنك أكثر من ٤٠ كم.';const w=want(),g=n.filter(d=>!w||(w==='f')===d.fem);if(!g.length)return w==='f'?'ماكو سايقة متاحة هسه. اختاري «الأقرب» أو حاولي بعد شوية.':'ماكو سايق متاح هسه. اختاري «الأقرب» أو حاولي بعد شوية.';const q=g.filter(d=>kindOf(d.id)===k);if(!q.length)return`ماكو سيارة «${KIND[k][0]}» هسه. المتاح: ${[...new Set(g.map(d=>KIND[kindOf(d.id)][0]))].join('، ')}. غيّر نوع السيارة.`;if(sel.pay==='m'&&!q.some(d=>d.card))return'السايق القريب ما عنده حساب للتحويل. غيّر الدفع إلى نقدي.';return'السايق انشغل قبل لحظة. حاول مرة ثانية.'}
 /* توزيع الطلب على أقرب سايق، من موبايل الزبونة */
 async function nearest(from,want,card,tried,kind){const s=await getDocs(query(collection(db,'live'),where('at','>',Timestamp.fromMillis(Date.now()-(PU.ready()?9e5:150000)))));
- const l0=rows(s).filter(d=>!tried.includes(d.id)&&kindOf(d.id)===(kind||'s')&&(!want||(want==='f')===d.fem)&&(!card||d.card)&&(!d.fw||me.g==='f')&&d.id!==U.uid).map(d=>({id:d.id,km:hav([d.lat,d.lng],from)})).filter(d=>d.km<40).sort((a,b)=>a.km-b.km),fr=new Set(rows(s).filter(d=>(d.at?.toMillis?.()||0)>Date.now()-150000).map(d=>d.id)),a=l0.find(d=>fr.has(d.id));if(a)return a;
+ const l0=rows(s).filter(d=>!tried.includes(d.id)&&kindOf(d.id)===(kind||'s')&&(!want||(want==='f')===d.fem)&&(!card||d.card)&&(!d.fw||me.g==='f')&&d.id!==U.uid).map(d=>({id:d.id,km:hav([d.lat,d.lng],from)})).filter(d=>d.km<40).sort((a,b)=>a.km-b.km),fr=new Set(rows(s).filter(d=>(d.at?.toMillis?.()||0)>Date.now()-150000).map(d=>d.id)),a=l0.find(d=>fr.has(d.id));if(a){/* التطبيق المفتوح يحدث مكانه كل دقيقة. إذا تأخر، يعني طالع منه وياخذ دقيقة كاملة */const z=rows(s).find(d=>d.id===a.id);if(PU.ready()&&Date.now()-(z?.at?.toMillis?.()||0)>80000)SLOW.add(a.id);else SLOW.delete(a.id);return a}
  /* ماكو سايق فاتح التطبيق: اللي طلع قبل ١٥ دقيقة أو أقل ومفعل الإشعارات */
  const o=l0.filter(d=>!fr.has(d.id)).slice(0,12);if(!o.length)return;const k=await PU.avail(o.map(d=>d.id)),b=o.find(d=>k.includes(d.id));if(b)SLOW.add(b.id);return b}
 const SLOW=new Set();
@@ -1208,7 +1208,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=144;
+const VER=145;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
