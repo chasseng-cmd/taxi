@@ -4,11 +4,11 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=123';
-import {gMake} from './gauth.js?v=123';
-import {bkMake} from './book.js?v=123';
-import {brMake} from './bar.js?v=123';
-import {nvMake} from './nav.js?v=123';
+import {tcMake} from './tcard.js?v=124';
+import {gMake} from './gauth.js?v=124';
+import {bkMake} from './book.js?v=124';
+import {brMake} from './bar.js?v=124';
+import {nvMake} from './nav.js?v=124';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -367,7 +367,7 @@ const sg=n=>(n<0?'−':'')+iq(Math.abs(n||0));
 /* حركات الرصيد: خصم كل رحلة، وكل تعبئة أكدتها الإدارة */
 const crLog=(m=15)=>[...TZ.paid(),...BR.mov('cr'),...hist.filter(t=>t.com>0||t.wl>0).map(t=>({k:t.created?.toMillis()||0,n:(t.disc||0)+(t.wl||0)+N(t.dp)-cut(t),t:`رحلة إلى ${S(t.to.n)}، أجرتها ${iq(t.fare)}`})),...supMov(),...gAll.filter(q=>q.k==='cr'&&q.status!=='back').map(q=>({k:q.at?.toMillis?.()||0,n:q.fr===U.uid?-N(q.amt):q.status==='ok'?N(q.amt):0,t:q.fr===U.uid?'هدية إلى '+S(q.toP):'هدية من '+S(q.name)})).filter(q=>q.n)].sort((a,b)=>b.k-a.k).slice(0,m);
 /* محفظتي: الرصيد ورقم المحفظة وطرق الشحن بس */
-const sqB=(at,i,n,x)=>`<button class="sq" ${at}>${i}<b>${n}</b><small>${x}</small></button>`,walOn=()=>me.role==='d'?!!(cfg.crOn&&D?.ok===1):cbOn(),walPg=()=>{const d=me.role==='d',C0=BR.on()?BR.code():'';if(!walOn())return pgH('محفظتي','<p>المحفظة تشتغل بعد ما تفعّلها الإدارة.</p>');return pgH('محفظتي',stopB()+`<div class="card"><span>رصيدك</span><div class="big">${sg(myCr0())}</div>${BR.on()?`<span class="wno">رقم محفظتك <b><bdi dir="ltr">${C0?C0.length===8?C0.slice(0,4)+' '+C0.slice(4):C0:'…'}</bdi></b></span>${C0?`<button data-copy="${C0}">نسخ الرقم</button>`:''}`:''}</div>${d?drvDue():''}${BR.walC()}<div class="box wsq"><h3>شحن المحفظة</h3><div class="sqg">${cfg.cards?sqB('data-pg="card"',ic('ticket'),'كارت ورقي مؤقت','اكتب الرمز'):''}${sqB('data-tpc="b"',ic('device-mobile'),'ماستر وزين كاش','حوّل وأكد')}${BR.on()?sqB('data-pg="bar"',ic('building-store'),'من الوكيل','راويه باركودك'):''}${sqB('data-tpc="c"',ic('user-check'),'من الإدارة','نقد مباشرة')}${d&&lnOn()||d&&N(D?.ln)>0?sqB('data-pg="loan"',ic('cash'),'سلفة',N(D.ln)>0?'عليك '+iq(D.ln):lnLeft()?`بعد ${ar(lnLeft())} رحلات`:'متاحة هسه'):''}</div></div>${BR.walS()}<button data-pg="${d?'mov':'stm'}">حركات الرصيد</button>${BR.on()?TZ.agList():''}`)},myCr0=()=>me.role==='d'?D?.cr||0:wMine();
+const sqB=(at,i,n,x)=>`<button class="sq" ${at}>${i}<b>${n}</b><small>${x}</small></button>`,walOn=()=>me.role==='d'?!!(cfg.crOn&&D?.ok===1):cbOn(),walPg=()=>{const d=me.role==='d',C0=BR.on()?BR.code():'';if(!walOn())return pgH('محفظتي','<p>المحفظة تشتغل بعد ما تفعّلها الإدارة.</p>');return pgH('محفظتي',stopB()+`<div class="card"><span>رصيدك</span><div class="big">${sg(myCr0())}</div>${BR.on()?`<span class="wno">رقم محفظتك <b><bdi dir="ltr">${C0?C0.length===8?C0.slice(0,4)+' '+C0.slice(4):C0:'…'}</bdi></b></span>${C0?`<button data-copy="${C0}">نسخ الرقم</button>`:''}`:''}</div>${d?drvDue():''}<div class="box wsq"><h3>شحن المحفظة</h3><div class="sqg">${cfg.cards?sqB('data-pg="card"',ic('ticket'),'كارت ورقي مؤقت','اكتب الرمز'):''}${sqB('data-tpc="b"',ic('device-mobile'),'ماستر وزين كاش','حوّل وأكد')}${BR.on()?sqB('data-pg="bar"',ic('building-store'),'من الوكيل','راويه باركودك'):''}${sqB('data-tpc="c"',ic('user-check'),'من الإدارة','نقد مباشرة')}${d&&lnOn()||d&&N(D?.ln)>0?sqB('data-pg="loan"',ic('cash'),'سلفة',N(D.ln)>0?'عليك '+iq(D.ln):lnLeft()?`بعد ${ar(lnLeft())} رحلات`:'متاحة هسه'):''}${BR.walC(sqB)}</div></div>${BR.walS()}<button data-pg="${d?'mov':'stm'}">حركات الرصيد</button>${BR.on()?TZ.agList():''}`)},myCr0=()=>me.role==='d'?D?.cr||0:wMine();
 /* تحويل رصيد داخل التطبيق */
 const sndPg=()=>pgH('تحويل رصيد',stopB()+(BR.on()?`<div class="card"><span>رصيدك</span><div class="big">${sg(myCr0())}</div></div><div class="box wsq"><h3>أحوّل لغيري</h3><div class="sqg">${sqB('data-tz="br:go|pay2"',ICQ,'أمسح باركوده','بالكاميرا')}${sqB('data-tz="br:go|pay2"',ic('wallet'),'رقم محفظته','٤ أرقام')}</div><h3>أستلم من غيري</h3><div class="sqg">${sqB('data-pg="bar"',ICQ,'باركودي','راويه إله')}${sqB('data-pg="stm"',ic('receipt'),'كشف حسابي','كل تحويل')}</div></div><div class="box"><h3>منو يحوّل لمنو؟</h3>${ul([...(R10?['أي شخص لأي شخص، زبون لو سايق']:me.role==='d'?['سايق لسايق','سايق لزبون']:['زبون لزبون','سايق لزبون']),'التحويل بدون عمولة','الوكيل يشحنلك من باركودك',...(me.role==='c'?['أجرة السايق تندفع من «دفع الأجرة»']:[]),'النقاط مو رصيد، تهديها من «نقاطي»'])}<p class="m">يطلعلك الاسم قبل ما توافق، وتكتب رقمك السري.</p></div>`:'<p>التحويل يشتغل بعد ما تفعّله الإدارة.</p>'));
 const ptsPg=()=>pgH('نقاطي',stopB()+`<div class="card pcd"><span>نقاطك</span><div class="big">${pts(me.bal||0)}</div><span>كل نقطة بدينار داخل التطبيق.</span>${me.earn?`<span>مجموع أرباحك من الدعوات: ${pts(me.earn)}</span>`:''}</div>${cashBox()}${me.role==='d'&&cfg.crOn&&R10?`<div class="box"><div class="prm"><button data-a="dpo" role="switch" aria-checked="${dpOn()}"><span><b>نقاطي تسدد نسبة رحلاتي</b></span><i></i></button></div><p class="m">${dpOn()?'بنهاية كل رحلة تنخصم النسبة من نقاطك أول، وبعدها من رصيدك.':'مطفي: نقاطك تتجمع، والنسبة تنخصم من رصيدك.'}</p></div>`:''}<button data-pg="log">سجل النقاط</button>${isAdmin||me.role==='d'?'':rideBox()}`);
@@ -1124,7 +1124,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=123;
+const VER=124;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
