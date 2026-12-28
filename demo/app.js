@@ -4,12 +4,12 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=141';
-import {gMake} from './gauth.js?v=141';
-import {bkMake} from './book.js?v=141';
-import {brMake} from './bar.js?v=141';
-import {nvMake} from './nav.js?v=141';
-import {puMake} from './push.js?v=141';
+import {tcMake} from './tcard.js?v=142';
+import {gMake} from './gauth.js?v=142';
+import {bkMake} from './book.js?v=142';
+import {brMake} from './bar.js?v=142';
+import {nvMake} from './nav.js?v=142';
+import {puMake} from './push.js?v=142';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -1199,11 +1199,11 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=141;
+const VER=142;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);
 
 if(!firebaseConfig.apiKey)$('v').innerHTML='<h2>بعد باقي ربط Firebase</h2><p>الصق إعدادات المشروع بملف config.js.</p>';
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
- onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(fail);else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=isFull=isH=false;mode='a';clearTimeout(offerTimer);draw()}})}
+ onAuthStateChanged(auth,u=>{if(booting)return;if(u)start(u).catch(e=>{fail(e);window.__slow?.('ما كملنا الفتح','الاتصال ضعيف وما وصلت معلومات حسابك. اضغط الزر وحاول مرة ثانية.')});else{subs.forEach(f=>f());subs=[];U=me=T=D=null;isAdmin=isFull=isH=false;mode='a';clearTimeout(offerTimer);draw()}})}
