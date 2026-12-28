@@ -84,7 +84,9 @@ service cloud.firestore {
         || (ch().hasOnly(['np']) && now().np is bool)));
       // الكارت عام: الزبون اللي يمسحه يثبته بحسابه، ولازم يحط رقم سري جديد للكارت بنفس اللحظة
       allow update: if signed() && resource.data.u == '' && resource.data.st == 'on' && ch().hasOnly(['u', 'np', 'd', 'dn'])
-        && now().u == uid() && now().np == false && now().d == (get(usr(uid())).data.role == 'd') && get(tcm(id)).data.bal == 0
+        && now().u == uid() && now().np == false && now().d == (get(usr(uid())).data.role == 'd')
+        && (get(tcm(id)).data.bal == 0 || (now().d == false && get(tcp(id)).data.g == get(tcp(id)).data.c && get(tcp(id)).data.by == uid()
+          && get(tcp(id)).data.at > request.time - duration.value(3, 'm')))
         && now().dn == get(usr(uid())).data.name.split(' ')[0]
         && getAfter(tcp(id)).data.by == uid() && getAfter(tcp(id)).data.at == request.time
         && getAfter(tcp(id)).data.n == 0 && getAfter(tcp(id)).data.g == '';
@@ -110,7 +112,10 @@ service cloud.firestore {
           || (now().bal < resource.data.bal && !exists(tcx(now().lx)) && getAfter(tcx(now().lx)).data.card == id
             && getAfter(tcx(now().lx)).data.st == 'ok' && getAfter(tcx(now().lx)).data.u == uid()
             && getAfter(tcx(now().lx)).data.v == resource.data.bal - now().bal)
-          || (now().bal > resource.data.bal && now().bal <= 50000 && (now().bal <= 10000 || get(tcd(id)).data.k == 'p')
+          || (now().bal < resource.data.bal && !exists(tcx(now().lx)) && getAfter(tcx(now().lx)).data.card == id
+            && getAfter(tcx(now().lx)).data.m == 'c' && getAfter(tcx(now().lx)).data.u == '' && getAfter(tcx(now().lx)).data.drv == uid()
+            && now().bal == resource.data.bal - getAfter(tcx(now().lx)).data.v)
+          || (now().bal > resource.data.bal && now().bal <= rt('cbM', 50000)
             && !exists(tcc(now().lx)) && getAfter(tcc(now().lx)).data.card == id && getAfter(tcc(now().lx)).data.by == uid()
             && getAfter(tcc(now().lx)).data.v == now().bal - resource.data.bal));
       allow update: if admin();
@@ -155,6 +160,13 @@ service cloud.firestore {
       allow update: if signed() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
         && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
         && me().ok == 1 && open() && get(tcd(id)).data.st == 'on' && get(tcd(id)).data.get('np', false) != true;
+      // كارت مشحون بعده بدون صاحب: اللي يثبته لازم يعرف رقمه السري
+      allow update: if signed() && open() && ch().hasOnly(['n', 'g', 'by', 'at']) && now().n == resource.data.n + 1 && now().n <= 5
+        && now().g is string && now().g.matches('[0-9]{4}') && now().by == uid() && now().at == request.time
+        && get(tcd(id)).data.st == 'on' && get(tcd(id)).data.u == '' && get(tcm(id)).data.bal > 0;
+      // الوكيل: الزبون يختار رقم الكارت من أول شحن
+      allow update: if signed() && ch().hasOnly(['c', 'n', 'g']) && now().c is string && now().c.matches('[0-9]{4}') && now().n == 0 && now().g == ''
+        && get(agent()).data.on == true && get(tcd(id)).data.u == '' && get(tcm(id)).data.bal == 0 && getAfter(tcm(id)).data.bal > 0;
       // رقم سري جديد وقت التثبيت، واللي قبله ما يبقى يشتغل
       allow update: if signed() && ch().hasOnly(['c', 'n', 'g', 'by', 'at']) && now().c is string && now().c.matches('[0-9]{4}')
         && now().n == 0 && now().g == '' && now().by == uid() && now().at == request.time
@@ -200,7 +212,7 @@ service cloud.firestore {
       // كارت مشوار: أي شخص بيده الكارت ويعرف رقمه السري يدفع أجرة رحلة خالصة، والمبلغ من رصيد صاحب الكارت
       allow create: if signed() && open() && now().keys().hasOnly(['card', 'ser', 'drv', 'dn', 'v', 'com', 'st', 'm', 'at', 'u'])
         && now().drv == uid() && now().st == 'paid' && now().m == 'c' && now().com == 0 && now().at == request.time
-        && now().card is string && now().card.size() > 0 && now().u is string && now().u != '' && now().u != uid()
+        && now().card is string && now().card.size() > 0 && now().u is string && now().u != uid()
         && get(tcd(now().card)).data.u == now().u && get(tcd(now().card)).data.st == 'on'
         && get(tcd(now().card)).data.get('np', false) != true && now().ser == get(tcd(now().card)).data.ser
         && get(trip()).data.offer == uid() && get(trip()).data.status == 'done' && get(trip()).data.paid in ['no', 'claimed', 'cash']
@@ -208,8 +220,9 @@ service cloud.firestore {
         && get(tcp(now().card)).data.g == get(tcp(now().card)).data.c && get(tcp(now().card)).data.by == uid()
         && get(tcp(now().card)).data.at > request.time - duration.value(3, 'm') && getAfter(tcp(now().card)).data.g == ''
         && getAfter(/databases/$(database)/documents/tcs/$(request.resource.data.card + '_' + string(day()))).data.lx == id
-        && ((get(tcd(now().card)).data.d == true && getAfter(drvd(now().u)).data.get('mx', '') == id)
-          || (get(tcd(now().card)).data.d != true && getAfter(usr(now().u)).data.get('mx', '') == id))
+        && ((now().u == '' && getAfter(tcm(now().card)).data.lx == id && getAfter(tcm(now().card)).data.bal == get(tcm(now().card)).data.bal - now().v)
+          || (now().u != '' && get(tcd(now().card)).data.d == true && getAfter(drvd(now().u)).data.get('mx', '') == id)
+          || (now().u != '' && get(tcd(now().card)).data.d != true && getAfter(usr(now().u)).data.get('mx', '') == id))
         && getAfter(drvd(uid())).data.get('tx', '') == id;
       allow update: if signed() && ch().hasOnly(['st']) && resource.data.st == 'new'
         && ((now().st == 'no' && resource.data.u == uid())
@@ -258,7 +271,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
