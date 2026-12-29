@@ -1,4 +1,4 @@
-/*v164*//* فهرس أماكن النجف: ملف جاهز وية التطبيق، حتى يطلع المكان بنص الاسم وبسرعة. الأسماء من OpenStreetMap */
+/*v165*//* فهرس أماكن النجف: ملف جاهز وية التطبيق، حتى يطلع المكان بنص الاسم وبسرعة. الأسماء من OpenStreetMap */
 export const norm=s=>String(s||'').replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/[ىی]/g,'ي').replace(/ک|گ/g,'ك').replace(/چ/g,'ج').replace(/پ/g,'ب').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064aa-zA-Z0-9٠-٩ ]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
 let D=null,W=null;
 export const ready=()=>!!D;
