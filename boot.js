@@ -1,4 +1,4 @@
-/*v163*//* إذا طول الفتح: نگول للشخص السبب ونطلع زر إعادة، بدل ما تبقى الشاشة واگفة */
+/*v164*//* إذا طول الفتح: نگول للشخص السبب ونطلع زر إعادة، بدل ما تبقى الشاشة واگفة */
 document.querySelectorAll('link[data-f]').forEach(function(l){var f=function(){l.media='all'};l.sheet?f():l.addEventListener('load',f)});
 /* حفظ ملفات التطبيق بالموبايل حتى يفتح بسرعة بالنت الضعيف */
 if('serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){g.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})}).catch(function(){})},2500)});
