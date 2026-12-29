@@ -1,9 +1,9 @@
-/*v148*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
+/*v149*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* دائرة نوع الكارت: دائم أو مؤقت */
 const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};
 export async function cardsPdf(L,v){try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
- const logo=await load('icon-192.png?v=2'),qr=await load('qr.png'),out=[];
+ const logo=await load('icon-192.png?v=3'),qr=await load('qr.png'),out=[];
  for(let p=0;p<L.length;p+=10){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
   L.slice(p,p+10).forEach((k,i)=>{const w=88,h=54,X=(210-2*w-6)/2+(i%2)*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-4;x.save();x.strokeStyle='#d79a1e';x.lineWidth=.35*K;x.beginPath();x.roundRect(X*K,Y*K,w*K,h*K,3*K);x.stroke();
@@ -20,7 +20,7 @@ function wrap(out){const enc=new TextEncoder(),o=[],off=[];let len=0;const put=v
 
 /* صورة الكارت الإلكتروني: تنرسل بالواتساب وبيها الرمز */
 export async function ecardPng({c,v,name,ph,ser}){try{await Promise.all(['900 90px','800 40px','600 30px'].map(f=>document.fonts.load(f+' Cairo','نص ١')))}catch(e){}
- const logo=await load('icon-192.png?v=2'),W=1080,H=900,n=document.createElement('canvas');n.width=W;n.height=H;const x=n.getContext('2d');x.fillStyle='#faf4f5';x.fillRect(0,0,W,H);
+ const logo=await load('icon-192.png?v=3'),W=1080,H=900,n=document.createElement('canvas');n.width=W;n.height=H;const x=n.getContext('2d');x.fillStyle='#faf4f5';x.fillRect(0,0,W,H);
  x.save();x.beginPath();x.roundRect(40,40,1000,820,54);x.clip();const g=x.createLinearGradient(40,40,1040,860);g.addColorStop(0,'#a01a45');g.addColorStop(1,'#55082a');x.fillStyle=g;x.fillRect(40,40,1000,820);x.strokeStyle='#ffc44d26';x.lineWidth=70;x.beginPath();x.arc(150,820,280,0,7);x.stroke();x.restore();
  const t=(s,X,Y,z,w,col='#fff',al='right',dir='rtl')=>{x.font=`${w} ${z}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X,Y)};
  if(logo){x.save();x.beginPath();x.roundRect(866,88,126,126,30);x.clip();x.drawImage(logo,866,88,126,126);x.restore()}
@@ -32,7 +32,7 @@ export async function ecardPng({c,v,name,ph,ser}){try{await Promise.all(['900 90
 
 /* بطاقة المشوار: صفحة الوجه (باركود ورقم)، وبعدها صفحة الظهر (الرقم السري تحت الحك) */
 export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','800 40px','600 20px'].map(f=>document.fonts.load(f+' Cairo','نص')))}catch(e){}
- const logo=await load('icon-192.png?v=2'),out=[],w=86,h=54,m='#8a1538',P='#fff';
+ const logo=await load('icon-192.png?v=3'),out=[],w=86,h=54,m='#8a1538',P='#fff';
  for(let p=0;p<L.length;p+=10)for(const back of[false,true]){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=P;x.fillRect(0,0,W,H);
   const t=(s,X,Y,z,b=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${b} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)},rr=(X,Y,a,b,r)=>{x.beginPath();x.roundRect(X*K,Y*K,a*K,b*K,r*K)};
   L.slice(p,p+10).forEach((k,i)=>{const col=back?1-i%2:i%2,X=(210-2*w-6)/2+col*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-5;x.save();x.lineWidth=.4*K;x.strokeStyle='#d79a1e';rr(X,Y,w,h,3.2);x.stroke();
