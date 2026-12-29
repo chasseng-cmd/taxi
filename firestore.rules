@@ -280,7 +280,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
@@ -404,9 +404,15 @@ service cloud.firestore {
       function card() { return /databases/$(database)/documents/cards/$(request.resource.data.gl); }
       function ow() { return resource.data.get('ln', 0); }
       function nt() { return resource.data.get('nt', 0); }
+      function rs() { return /databases/$(database)/documents/trips/$(request.resource.data.sx); }
       allow get: if signed() && (uid() == id || admin() || helper());
       allow list: if admin() || helper();
       allow delete: if admin();
+      // نسبة الرحلة: تنخصم وية بدايتها، وترجع إذا الزبون گال مو بالسيارة
+      allow update: if signed() && uid() == id && ch().hasOnly(['cr', 'sx']) && now().sx is string && get(rs()).data.offer == id
+        && now().cr == resource.data.get('cr', 0) + get(rs()).data.get('cp', 0) - getAfter(rs()).data.get('cp', 0)
+        && ((get(rs()).data.status == 'here' && getAfter(rs()).data.status == 'ride' && getAfter(rs()).data.get('cp', 0) > 0)
+          || (get(rs()).data.get('cp', 0) > 0 && getAfter(rs()).data.cp == 0 && getAfter(rs()).data.status in ['here', 'cancel', 'none']));
       // الوكيل يشحن رصيد السايق
       allow update: if signed() && uid() != id && ch().hasOnly(['cr', 'tp']) && now().tp is string && resource.data.ok == 1
         && !exists(tcc(now().tp)) && getAfter(tcc(now().tp)).data.k == 'dr' && getAfter(tcc(now().tp)).data.drv == id
@@ -460,7 +466,7 @@ service cloud.firestore {
         && (now().claim == true || !('claim' in ch())) && now().payTo is string && now().payTo.size() <= 200)
         || (signed() && uid() == id && ch().hasOnly(['cr', 'lt', 'nt']) && now().lt is string && now().get('nt', 0) in [nt(), nt() + 1]
         && get(ride()).data.offer == id && get(ride()).data.status == 'ride' && getAfter(ride()).data.status == 'done'
-        && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('disc', 0) + get(ride()).data.get('wl', 0) + getAfter(ride()).data.get('dp', 0))
+        && now().cr == resource.data.get('cr', 0) - cut() + get(ride()).data.get('cp', 0) + get(ride()).data.get('disc', 0) + get(ride()).data.get('wl', 0) + getAfter(ride()).data.get('dp', 0))
         || (signed() && uid() == id && ch().hasOnly(['cr', 'gl']) && now().gl is string && resource.data.ok == 1
         && ((!exists(gf()) && getAfter(gf()).data.fr == id && getAfter(gf()).data.k == 'cr' && getAfter(gf()).data.amt > 0 && ow() == 0
             && now().cr == resource.data.cr - getAfter(gf()).data.amt
@@ -622,7 +628,7 @@ service cloud.firestore {
       function tr() { return get(/databases/$(database)/documents/trips/$(request.resource.data.t)).data; }
       allow read, update, delete: if admin();
       allow create: if signed() && now().keys().hasOnly(['t', 'k', 'i', 'u', 'w', 'at', 'm', 'a', 'p', 'km'])
-        && now().k in ['off', 'ans', 'lost', 'back', 'dst', 'can', 'sus', 'km', 'dcx', 'ns', 'np'] && now().i is int && now().i >= 0 && now().i <= 9
+        && now().k in ['off', 'ans', 'lost', 'back', 'dst', 'can', 'sus', 'km', 'dcx', 'ns', 'np', 'nin'] && now().i is int && now().i >= 0 && now().i <= 9
         && id == now().t + '_' + now().k + '_' + string(now().i) && now().u == uid() && now().at == request.time
         && now().get('a', '') is string && now().get('a', '').size() <= 160 && now().get('m', 0) is int && now().get('m', 0) >= 0
         && now().get('m', 0) <= 1000 && now().get('km', 0) is number && now().get('p', []) is list && now().get('p', []).size() <= 2
@@ -743,7 +749,7 @@ service cloud.firestore {
         && now().drv.fem == me().fem && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true));
 
       allow update: if
-        (admin() && ch().hasOnly(['paid', 'status', 'comp', 'msgs']))
+        (admin() && ch().hasOnly(['paid', 'status', 'comp', 'msgs', 'cpb']))
         || (cust() && old().status in ['search', 'rejected', 'none'] && ch().hasOnly(['offer', 'tried', 'status', 'ns'])
             && now().get('ns', false) in [false, old().get('ns', false)]
             && now().status in ['search', 'none', 'cancel'] && now().offer != uid())
@@ -780,12 +786,21 @@ service cloud.firestore {
             && now().get('ak', false) == false && 'hr' in old() && old().hr < request.time - duration.value(5, 'm'))
         // الزبون شاف إشعار الوصول: استلمت، جاي
         || (cust() && old().status == 'here' && ch().hasOnly(['ak']) && now().ak == true)
-        // بدت الرحلة والزبون مو بالسيارة: ترجع لـ وصلت، خلال ٣ دقايق بس
+        // بدت الرحلة والزبون مو بالسيارة: ترجع لـ وصلت، خلال ١٠ دقايق بس
         || (cust() && old().status == 'ride' && to('here') && ch().hasOnly(['status', 'ak', 'nb']) && now().ak == false && now().nb == true
-            && 'sr' in old() && old().sr > request.time - duration.value(3, 'm'))
-        || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status', 'pin', 'sr'])
-            && (!('sr' in ch()) || now().sr == request.time)
+            && old().get('inn', false) != true && 'sr' in old() && old().sr > request.time - duration.value(10, 'm'))
+        // سؤال «أنت بالسيارة؟»: جواب واحد وما يتغير
+        || (cust() && old().status == 'ride' && ch().hasOnly(['inn']) && !('inn' in old()) && now().inn is bool)
+        || (drv() && old().status == 'here' && to('ride') && ch().hasOnly(['status', 'pin', 'sr', 'cp', 'nb'])
+            && (!('sr' in ch()) || now().sr == request.time) && (!('nb' in ch()) || now().nb == false)
+            // نسبة التطبيق تنخصم أول ما تبدي الرحلة
+            && (!('cp' in ch()) || (now().cp is int && now().cp > 0
+              && now().cp <= math.floor(old().fare * old().get('com', 0) / 100)
+              && getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('sx', '') == id))
             && (!paidUp(old()) || !exists(pin()) || old().get('ak', false) == true || now().get('pin', '') == get(pin()).data.c))
+        // الزبون مو بالسيارة: ترجع النسبة لرصيد السايق مرة وحدة
+        || (drv() && old().get('nb', false) == true && old().status in ['here', 'cancel', 'none'] && ch().hasOnly(['cp']) && now().cp == 0
+            && old().get('cp', 0) > 0 && getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('sx', '') == id)
         || (drv() && old().status == 'ride' && to('done') && ch().hasOnly(['status', 'dp'])
             // نقاط السايق تسدد النسبة، بعد نقاط الزبون، وتنخصم من نقاطه بنفس اللحظة
             && (!('dp' in ch()) || (now().dp is int && now().dp > 0

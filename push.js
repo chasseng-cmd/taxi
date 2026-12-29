@@ -1,4 +1,4 @@
-/*v162*//* الإشعارات والتطبيق مسدود: تسجيل الموبايل، وتبليغ الخدمة بالحدث، وصفحة إرسال الإدارة */
+/*v163*//* الإشعارات والتطبيق مسدود: تسجيل الموبايل، وتبليغ الخدمة بالحدث، وصفحة إرسال الإدارة */
 export function puMake(q){const{esc,ar,toast,mrow,pgH,redraw,g}=q,API='api/push',S=v=>String(v??'');
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 let TS='',K='',st='',L=[],reg=null,C=null,busy=0,done=new Set();try{done=new Set(JSON.parse(localStorage.puD||'[]'))}catch(e){}
@@ -18,7 +18,7 @@ async function on(){if(st==='home'||st==='no'||st==='den')return q.goto('ntf');i
 /* مسح هذا الموبايل، بالإطفاء أو بتسجيل الخروج، حتى ما توصل إشعارات شخص لغيره */
 async function drop(out){try{const s=await reg?.pushManager.getSubscription();if(s){await post({a:'unsub',e:s.endpoint});if(!out)try{localStorage.puX=g.U().uid}catch(e){}await s.unsubscribe()}}catch(e){if(!out)throw e}try{delete localStorage.pu}catch(e){}st='off';L=[];if(!out){toast('طفت الإشعارات بهذا الموبايل.');redraw()}}
 /* الرحلة تغيرت: اللي سوى التغيير هو اللي يبلغ الثاني، مرة وحدة */
-function trip(t,me){if(!K||!t||!me)return;const c=me.role==='c'||t.cust===g.U().uid&&t.offer!==g.U().uid,e=c?(t.status==='search'?'new':''):({acc:'acc',here:'here'})[t.status];if(!e)return;const k=`${t.id}.${e}.${c?t.offer:''}`;if(done.has(k))return;done.add(k);try{localStorage.puD=JSON.stringify([...done].slice(-30))}catch(x){}ev({a:'trip',id:t.id,ev:e});
+function trip(t,me){if(!K||!t||!me)return;const c=me.role==='c'||t.cust===g.U().uid&&t.offer!==g.U().uid,e=c?(t.status==='search'?'new':''):({acc:'acc',here:'here',ride:'ride'})[t.status];if(!e)return;const k=`${t.id}.${e}.${c?t.offer:''}`;if(done.has(k))return;done.add(k);try{localStorage.puD=JSON.stringify([...done].slice(-30))}catch(x){}ev({a:'trip',id:t.id,ev:e});
  /* ٤ رنات من الخدمة، وبعدها ٤ ثانية إذا السايق طالع من التطبيق وبعده ما رد */
  if(e==='new')setTimeout(()=>{const n=g.T();if(n?.id===t.id&&n.status==='search'&&n.offer===t.offer&&q.slow(t.offer))ev({a:'trip',id:t.id,ev:'new'})},window.__rg||28000)}
 const line=()=>!K?'':st==='on'?mrow('data-pg="ntf"','bell','الإشعارات بهذا الموبايل','✓ شغالة، توصلك والتطبيق مسدود'):mrow('data-pg="ntf"','bell','فعّل الإشعارات',st==='den'?'ممنوعة من إعدادات الموبايل':'<b>حتى توصلك والتطبيق مسدود</b>');
