@@ -1,4 +1,4 @@
-/*v156*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
+/*v157*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* دائرة نوع الكارت: دائم أو مؤقت */
 const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};

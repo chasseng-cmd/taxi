@@ -1,4 +1,4 @@
-/*v156*//* الإشعارات والتطبيق مسدود: تسجيل الموبايل، وتبليغ الخدمة بالحدث، وصفحة إرسال الإدارة */
+/*v157*//* الإشعارات والتطبيق مسدود: تسجيل الموبايل، وتبليغ الخدمة بالحدث، وصفحة إرسال الإدارة */
 export function puMake(q){const{esc,ar,toast,mrow,pgH,redraw,g}=q,API='api/push',S=v=>String(v??'');
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 let TS='',K='',st='',L=[],reg=null,C=null,busy=0,done=new Set();try{done=new Set(JSON.parse(localStorage.puD||'[]'))}catch(e){}

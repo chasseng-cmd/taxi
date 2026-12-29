@@ -4,12 +4,12 @@ import {initializeApp} from './demo-db.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from './demo-db.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from './demo-db.js';
 
-import {tcMake} from './tcard.js?v=156';
-import {gMake} from './gauth.js?v=156';
-import {bkMake} from './book.js?v=156';
-import {brMake} from './bar.js?v=156';
-import {nvMake} from './nav.js?v=156';
-import {puMake} from './push.js?v=156';
+import {tcMake} from './tcard.js?v=157';
+import {gMake} from './gauth.js?v=157';
+import {bkMake} from './book.js?v=157';
+import {brMake} from './bar.js?v=157';
+import {nvMake} from './nav.js?v=157';
+import {puMake} from './push.js?v=157';
 import * as FA from './demo-db.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -1139,7 +1139,7 @@ function admin(){if(A.tc)return tcPage();const pl=d=>d.plate.replace(/[٠-٩]/g,
 function arv(){const on=me?.role==='c'&&!adm()&&T?.status==='here'&&noPin()&&!akOf(T);let n=$('arv');if(!on){n?.remove();return}if(n?.dataset.t===T.id)return;n?.remove();n=document.createElement('div');n.id='arv';n.dataset.t=T.id;n.innerHTML=`<div class="box"><h2>🚕 وصل التكسي</h2><div class="who">${face(T.drv.photo,T.drv.fem)}<div><h3>${esc(T.drv.name)}</h3><span>${esc(T.drv.car)}</span></div></div><div class="plate">${pl8(T.drv.plate)}</div><p>${me.g==='f'?'طابقي':'طابق'} رقم السيارة والصورة قبل الصعود.</p><button class="main" data-a="ak">✅ استلمت، ${me.g==='f'?'جاية':'جاي'}</button></div>`;document.body.append(n)}
 const nbBox=()=>{const s=T.sr?.toMillis?.();if(!noPin()||T.status!=='ride'||!s||Date.now()-s>175e3)return'';clearTimeout(nbBox.t);nbBox.t=setTimeout(draw,Math.max(1000,176e3-(Date.now()-s)));return`<div class="box hi"><h3>بدت رحلتك</h3><p>${me.g==='f'?'إنتي':'إنت'} بالسيارة؟ إذا لا، ${me.g==='f'?'اضغطي':'اضغط'} حتى نوقف الرحلة.</p><button class="cancel" data-a="nb">أنا مو بالسيارة</button></div>`};
 function draw(){NV.hud();arv();if(wsp||pg==='pw'&&!sup&&$('pw0')?.value||PF&&adm()&&$('prf')&&!draw.f)return;draw.f=false;document.documentElement.dataset.r=adm()?'a':me?.role||'c';{const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--d').trim()||'#760D37'}const a=document.activeElement;if(a&&['stext','ttext'].includes(a.id)){const l=$('mlist');if(l){l.innerHTML=mlist();l.scrollTop=1e6;draw.w=true;return}}if(a?.matches?.('#puf input,#puf textarea')){draw.w=true;return}if(a?.matches?.('#v input')&&(view==='admin'||a.id.startsWith('tz')||/^br[ncspd]/.test(a.id)||['gwp','gn1','gn2'].includes(a.id)||['note','crn','cdn','gn','pq','cn','ca','cm','fam','tp','tv','wgp','pinv'].includes(a.id)||a.closest('#mycar')||a.closest('#delf')||'px'in a.dataset||'mypay'in a.dataset||'myaddr'in a.dataset||['wal','itext'].includes(a.id))){draw.w=true;return}
- navBar();banner();$('adb').hidden=!((isFull||isH)&&!adm());$('adb').textContent=isH?'رجوع لشاشة المساعد':'رجوع للوحة الإدارة';$('hero').hidden=!!me;$('bar').hidden=!me||!sup&&!hi&&(['acc','rew'].includes(pg)||adm()&&!A.sec&&!A.tc);$('map').hidden=!me||adm()||!!sup||hi||!!pg;{const q=!T&&!nav;if($('map').classList.contains('idle')!==q){$('map').classList.toggle('idle',q);setTimeout(()=>map?.invalidateSize(),40)}}{const q=!!me&&!T&&!nav&&!adm()&&!sup&&!hi&&!pg&&view!=='broken';document.body.classList.toggle('hom',q);$('hb').hidden=!q;$('hb').className='hdb '+(me?.role==='d'?'hbd':'hbc');$('hb').innerHTML=q?homeHd():''}$('accb').hidden=!me||adm()||!$('nav').hidden;$('outb').hidden=true;$('supb').hidden=!me||isAdmin;$('supb').classList.toggle('new',!!SD&&!SD.seen);
+ navBar();banner();$('adb').hidden=!((isFull||isH)&&!adm());$('adb').textContent=isH?'رجوع لشاشة المساعد':'رجوع للوحة الإدارة';$('hero').hidden=!!me;$('bar').hidden=!me||!sup&&!hi&&(['acc','rew'].includes(pg)||adm()&&!A.sec&&!A.tc);$('map').hidden=!me||adm()||!!sup||hi||!!pg;{const q=!T&&!nav;if($('map').classList.contains('idle')!==q){$('map').classList.toggle('idle',q);setTimeout(()=>map?.invalidateSize(),40)}}{const q=!!me&&!T&&!nav&&!adm()&&!sup&&!hi&&!pg&&view!=='broken';document.body.classList.toggle('hom',q);$('hb').hidden=!q;const bw=q?$('v'):$('hb');if($('ban').previousElementSibling!==bw)bw.after($('ban'));$('hb').className='hdb '+(me?.role==='d'?'hbd':'hbc');$('hb').innerHTML=q?homeHd():''}$('accb').hidden=!me||adm()||!$('nav').hidden;$('outb').hidden=true;$('supb').hidden=!me||isAdmin;$('supb').classList.toggle('new',!!SD&&!SD.seen);
  $('v').innerHTML=!U?(pg==='about'?about():pg==='fpw'?GA.fpg():login()):view==='broken'?'<h2>ما عندك حساب بهذا الرقم</h2><p>الحساب انحذف أو ما اكتمل. تكدر تسجل من جديد بنفس الرقم ونفس كلمة المرور.</p><button class="main" data-a="again2">تسجيل من جديد</button>':hi?greet():pg&&!sup?({about,sos,idea,wheel:wheelPage,treat,log:logPage,past:pastPage,ad:adPage,...PGS}[pg]||account)():(isAdmin&&!sup&&!adm()?tabs():'')+(sup?support():adm()?admin():(T?'':nbox())+(me.role==='c'?cust():driver())+(sup?'':`<p class="m">رمز الحساب: <bdi>${esc(U.uid)}</bdi></p>`));const l=$('mlist');if(l)l.scrollTop=1e6;if(map&&me?.role==='c')drawMap()}
 document.addEventListener('click',e=>{const z=$('zoom');if(!z.hidden){z.hidden=true;z.innerHTML=''}else if(e.target.matches?.('[data-zoom]')){z.innerHTML='';const i=new Image();i.src=e.target.src;z.append(i);z.hidden=false}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.w){draw.w=false;draw()}},400));
@@ -1216,7 +1216,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=156;
+const VER=157;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);

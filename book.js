@@ -1,4 +1,4 @@
-/*v156*//* الحجز المسبق: الزبون يحدد المكان والوقت والسايق، والسايق يقبل ويأكد ويبدي الرحلة */
+/*v157*//* الحجز المسبق: الزبون يحدد المكان والوقت والسايق، والسايق يقبل ويأكد ويبدي الرحلة */
 export function bkMake(q){
 const{F,g,esc,ar,iq,ph,toast,redraw,face,ic,alarm,rows,S,N,pt,hm,dlong,norm,halt}=q,$=i=>document.getElementById(i);
 const{doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp}=F;
