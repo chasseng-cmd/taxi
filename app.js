@@ -1,15 +1,15 @@
-/*v165*/import * as conf from './config.js?v=165';
+/*v166*/import * as conf from './config.js?v=166';
 const {firebaseConfig}=conf,WA=(conf.whatsapp||'').replace(/\D/g,'');
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,Timestamp,arrayUnion,increment} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
-import {tcMake} from './tcard.js?v=165';
-import {gMake} from './gauth.js?v=165';
-import {bkMake} from './book.js?v=165';
-import {brMake} from './bar.js?v=165';
-import {nvMake} from './nav.js?v=165';
-import {puMake} from './push.js?v=165';
+import {tcMake} from './tcard.js?v=166';
+import {gMake} from './gauth.js?v=166';
+import {bkMake} from './book.js?v=166';
+import {brMake} from './bar.js?v=166';
+import {nvMake} from './nav.js?v=166';
+import {puMake} from './push.js?v=166';
 import * as FA from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 
 const $=i=>document.getElementById(i),L=window.L;
@@ -996,10 +996,10 @@ async function settle(t){if(N(A.drivers.find(d=>d.id===t.offer)?.ln)>0)return;co
 /* الشجرة: منو دعا منو، بلا حد للعدد ولا للعمق */
 const kidsMap=()=>{const l=A.all||[],by={},ph0=Object.fromEntries(l.map(u=>[u.phone,u.id])),ids=new Set(l.map(u=>u.id)),par={};for(const u of l){const p=!u.ref?'':ids.has(u.ref)?u.ref:ph0[u.ref]||'';if(p&&p!==u.id){par[u.id]=p;(by[p]??=[]).push(u)}}return{by,par}};
 const under=(by,id,max=400)=>{const out=[],seen=new Set([id]);let q=[id];while(q.length&&out.length<max){const n=[];for(const p of q)for(const u of by[p]||[])if(!seen.has(u.id)&&out.length<max){seen.add(u.id);out.push([u,p]);n.push(u.id)}q=n}return out};
-async function syncTeams(){if(!A.all||!A.team||!adm()||!cfg.crOn||syncTeams.b)return;syncTeams.b=true;try{const{by}=kidsMap();for(const id in by){const l=under(by,id).map(([u,p])=>({i:u.id,b:p,n:nm1(u.name),k:u.role==='d'?'d':u.g==='f'?'f':'m',r:u.rn||0})),t=A.team[id];if(t&&JSON.stringify(t.l.map(q=>[q.i,q.b,q.n,q.k,q.r]))===JSON.stringify(l.map(q=>[q.i,q.b,q.n,q.k,q.r])))continue;const r=doc(db,'team',id);await(t?updateDoc(r,{l}):setDoc(r,{l,p:{}}))}}catch(e){console.error(e)}finally{syncTeams.b=false}}
+async function syncTeams(){if(!A.all||!A.team||!adm()||!cfg.crOn||syncTeams.b)return;syncTeams.b=true;try{const{by}=kidsMap();for(const id in by){const l=under(by,id).map(([u,p])=>({i:u.id,b:p,n:nmF(u.name),k:u.role==='d'?'d':u.g==='f'?'f':'m',r:u.rn||0})),t=A.team[id];if(t&&JSON.stringify(t.l.map(q=>[q.i,q.b,q.n,q.k,q.r]))===JSON.stringify(l.map(q=>[q.i,q.b,q.n,q.k,q.r])))continue;const r=doc(db,'team',id);await(t?updateDoc(r,{l}):setDoc(r,{l,p:{}}))}}catch(e){console.error(e)}finally{syncTeams.b=false}}
 /* الشجرة مربعات: تضغط الشخص وتطلع جماعته تحته، لحد عدد المستويات بالإعدادات */
 const moK=()=>new Date(Date.now()+108e5).toISOString().slice(0,7);let TSQ=[];
-const sqPl=()=>cfg.crOn&&cfg.net?.on?cfg.net.p.filter(x=>x>0):[],sqT=(k,x)=>`<button class="sqt ${x.c||''}" data-sq="${esc(k)}" aria-expanded="${!!x.o}" ${x.dis?'disabled':''}><i>${ic(x.i)}</i><b>${esc(x.n)}</b>${x.p?`<u>${ar(x.p)}٪</u>`:''}<span>${x.v}</span>${x.s?`<small>${x.s}</small>`:''}${x.k?`<em>${ar(x.k)}</em>`:''}</button>`,
+const nmF=n=>S(n).trim().replace(/\s+/g,' ').slice(0,40),sqPl=()=>cfg.crOn&&cfg.net?.on?cfg.net.p.filter(x=>x>0):[],sqT=(k,x)=>{const m=/\bme\b/.test(x.c||''),nm=`<b>${esc(x.n)}</b>`,q=`<i>${ic(x.i)}</i>${m?nm:''}${x.p?`<u>${ar(x.p)}٪</u>`:''}<span>${x.v}</span>${x.s?`<small>${x.s}</small>`:''}${x.k?`<em>${ar(x.k)}</em>`:''}`;return`<button class="sqt ${m?'':'sqn '}${x.c||''}" data-sq="${esc(k)}" aria-expanded="${!!x.o}" ${x.dis?'disabled':''}>${m?q:`<div class="sqx">${q}</div>${nm}`}</button>`},
 sqNm=q=>esc(S(q.n))?S(q.n):'زبونة',sqIc=k=>k==='d'?'steering-wheel':'user';
 /* w: 'u' شجرة الشخص نفسه، أو 'a' من شاشة الإدارة. path[0] صاحب الشجرة */
 function sqLv(w,path,l,m){const P=sqPl(),n=P.length||5,mp=m?.k===moK()?m.p||{}:{},kids=i=>l.filter(y=>y.b===i),O=[];
@@ -1013,7 +1013,7 @@ setInterval(()=>{if(pg==='tree'&&!document.hidden)tnLoad()},25e3);
 function treeBox(){setTimeout(tnLoad,0);const l=tml(),m=TM?.m?.k===moK()?TM.m:{},all=Object.values(TM?.p||{}).reduce((a,n)=>a+N(n),0),o=TSQ[0]===U.uid,cn=(()=>{let q=[U.uid],n=0;const z=new Set(q);for(let d=0;d<(sqPl().length||5)&&q.length;d++){const c=l.filter(y=>q.includes(y.b)&&!z.has(y.i));c.forEach(y=>z.add(y.i));n+=c.length;q=c.map(y=>y.i)}return n})();return`<div class="sqb"><h3>شجرتي</h3><div class="sqr">${sqT('u|0|'+U.uid,{i:sqIc(me.role==='d'?'d':'c'),n:me.g==='f'?'إنتي':'إنت',v:pts(N(m.n)),s:me.g==='f'?'أرباحج هذا الشهر':'أرباحك هذا الشهر',k:cn,o,c:'me '+(o?'on':'')})}</div>${l.length?o?sqLv('u',TSQ,l,m):`<p>اضغط${me.g==='f'?'ي':''} على ${me.g==='f'?'مربعج':'مربعك'} حتى تطلع ${me.g==='f'?'جماعتج':'جماعتك'}.</p>`:'<p>بعد ماكو أحد بالشجرة. ارسل رابط الدعوة، واللي يسجل منه يطلع هنا مربع.</p>'}<p class="sqf">الأرباح من البداية: <b>${pts(all)}</b><br>النسبة من عمولة التطبيق، مو من أجرة السايق.<br>تك <bdi>(TK Point)</bdi>: كل تك = دينار برحلاتك.</p></div>`}
 /* الإدارة: شجرة السواق وحدها وشجرة الزبائن وحدها. الشجرة تنحسب على أول واحد بيها */
 function treeAdm(){if(!A.all)return'<div class="box"><p>جاري الفتح…</p></div>';const{by,par}=kidsMap(),k=A.tk||'',sz=i=>under(by,i,1e4).length,rt=d=>A.all.filter(u=>!par[u.id]&&by[u.id]?.length&&(u.role==='d')===d).map(u=>({u,c:sz(u.id)})).sort((a,b)=>b.c-a.c),T0=u=>A.team?.[u.id]||{},mm=u=>T0(u).m?.k===moK()?T0(u).m:{},R={d:rt(true),c:rt(false)},big=(q,n,i)=>{const l=R[q];return`<button class="sqt me ${k===q?'on':''}" data-tk="${q}" aria-pressed="${k===q}"><i>${ic(i)}</i><b>${n}</b><span>${ar(l.reduce((a,x)=>a+x.c+1,0))} شخص</span><small>هذا الشهر ${pts(l.reduce((a,x)=>a+N(mm(x.u).n),0))}</small></button>`},l=k?R[k]:[],ap=A.tq||[],h=ap[0]&&l.find(x=>x.u.id===ap[0]);
- return`<div class="sqb"><div class="sqr two">${big('d','شجرة السواق','steering-wheel')}${big('c','شجرة الزبائن','users')}</div>${!k?'<p>اضغط على الشجرة حتى تطلع.</p>':l.length?`<div class="sqc" aria-hidden="true"></div><div class="sqh"><b>أصحاب الشجر</b><small>${ar(l.length)}، الرقم ربحه هذا الشهر. اضغطه وتطلع جماعته</small></div><div class="sqg2 l0">${(h?[h]:l.slice(0,60)).map(x=>sqT('a|0|'+x.u.id,{i:sqIc(x.u.role==='d'?'d':'c'),n:nm1(x.u.name),v:ar(sep0(N(mm(x.u).n)))+TKI,k:x.c,o:h===x,c:h===x?'on':''})).join('')}</div>${h?sqLv('a',ap,under(by,h.u.id,1e4).map(([u,b])=>({i:u.id,b,n:nm1(u.name),k:u.role==='d'?'d':'c',r:u.rn||0})),T0(h.u).m):''}`:'<p>بعد ماكو دعوات بهاي الشجرة.</p>'}<p class="sqf">نقاط بحسابات الناس: <b>${pts(A.all.reduce((a,u)=>a+(u.bal||0),0))}</b>، وهاي دين عليك.</p></div><button data-a="users">تحديث</button>${isFull?'<div class="box"><h3>واحد ما طلع بالشجرة؟</h3><p>إذا سجل بدون رابط الدعوة، اربطه باللي دعاه.</p><button class="gold" data-a="refset">ربط شخص بصاحب دعوته</button></div>':''}`}
+ return`<div class="sqb"><div class="sqr two">${big('d','شجرة السواق','steering-wheel')}${big('c','شجرة الزبائن','users')}</div>${!k?'<p>اضغط على الشجرة حتى تطلع.</p>':l.length?`<div class="sqc" aria-hidden="true"></div><div class="sqh"><b>أصحاب الشجر</b><small>${ar(l.length)}، الرقم ربحه هذا الشهر. اضغطه وتطلع جماعته</small></div><div class="sqg2 l0">${(h?[h]:l.slice(0,60)).map(x=>sqT('a|0|'+x.u.id,{i:sqIc(x.u.role==='d'?'d':'c'),n:nmF(x.u.name),v:ar(sep0(N(mm(x.u).n)))+TKI,k:x.c,o:h===x,c:h===x?'on':''})).join('')}</div>${h?sqLv('a',ap,under(by,h.u.id,1e4).map(([u,b])=>({i:u.id,b,n:nmF(u.name),k:u.role==='d'?'d':'c',r:u.rn||0})),T0(h.u).m):''}`:'<p>بعد ماكو دعوات بهاي الشجرة.</p>'}<p class="sqf">نقاط بحسابات الناس: <b>${pts(A.all.reduce((a,u)=>a+(u.bal||0),0))}</b>، وهاي دين عليك.</p></div><button data-a="users">تحديث</button>${isFull?'<div class="box"><h3>واحد ما طلع بالشجرة؟</h3><p>إذا سجل بدون رابط الدعوة، اربطه باللي دعاه.</p><button class="gold" data-a="refset">ربط شخص بصاحب دعوته</button></div>':''}`}
 /* تشغيل نظام الرصيد: يتأكد أول إن القواعد الجديدة منشورة */
 async function crStart(){try{await getDocs(collection(db,'team'))}catch(e){return toast('انشر القواعد الجديدة بـ Firebase أول، وارجع اضغط.')}if(!confirm('تشغيل نظام الرصيد؟ النسبة ١٥٪ من كل رحلة بدل الاشتراك، ونقاط لشجرة الزبون وشجرة السايق. '+(cfg.rate.crG>0?'السواق المقبولين يجيهم رصيد هدية '+iq(cfg.rate.crG)+'.':'بدون رصيد هدية، فالسواق ما توصلهم طلبات لحد ما يعبّون.')))return;
  for(const d of A.drivers.filter(d=>d.ok))await txL(async t=>{if(d.cr===undefined)lgPut(t,d.id,d.name,'free','cr',cfg.rate.crG);t.update(drvRef(d.id),{sub:Timestamp.fromMillis(0),claim:false,...(d.cr===undefined?{cr:cfg.rate.crG}:{})})});await saveCfg({crOn:true,rate:{...cfg.rate,com:15,ref:500,refN:3},net:{on:true,p:[5,4,3,2,1]}});toast('اشتغل نظام الرصيد.');await start(U)}
@@ -1298,7 +1298,7 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;try{if
  else if('pay'in d){const v=t.value.trim();if(isCard(v))return toast(CARDMSG);await saveCfg({payTo:v});toast('انحفظ.')}}catch(err){fail(err)}});
 
 /* تحديث تلقائي: يقارن رقم النسخة بالمنشور، ولا يقاطع رحلة أو كتابة */
-const VER=165;
+const VER=166;
 async function checkUpdate(){try{if(T||document.activeElement?.matches?.('input'))return;const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=parseInt(await r.text(),10);if(!(v>VER))return;if(online||sup||pg){const n=$('upb');n.hidden=false;n.onclick=()=>location.replace('./?v='+v);return}
  const k='upd'+v,n=+(sessionStorage.getItem(k)||0);if(n>=3)return;sessionStorage.setItem(k,n+1);location.replace('./?v='+v+'.'+n)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,3e5);setTimeout(checkUpdate,1500);

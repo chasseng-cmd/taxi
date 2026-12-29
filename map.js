@@ -1,4 +1,4 @@
-/*v165*//* خريطة واضحة: بيانات OpenFreeMap مرسومة بخط عربي كبير. إذا ما اشتغلت، تبقى خريطة OpenStreetMap العادية */
+/*v166*//* خريطة واضحة: بيانات OpenFreeMap مرسومة بخط عربي كبير. إذا ما اشتغلت، تبقى خريطة OpenStreetMap العادية */
 const LIB='https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js',SRI='sha384-pAKrddYWxjFAIJwatOtmmtq9ebz3ZwluHCEg3pqOMpOporUofLqz/l5hs+0LAWaH';
 const lib=()=>new Promise((ok,no)=>{if(window.protomapsL)return ok();const e=document.createElement('script');e.src=LIB;e.integrity=SRI;e.crossOrigin='anonymous';e.onload=ok;e.onerror=no;document.head.append(e)});
 /* الأحياء بمواقعها، من بيانات OpenStreetMap. تطلع من بعيد، ويندمج وياها اللي تضيفه الإدارة */
