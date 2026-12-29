@@ -1,16 +1,16 @@
-/*v161*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
+/*v162*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* دائرة نوع الكارت: دائم أو مؤقت */
 const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};
-export async function cardsPdf(L,v){try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
+export async function cardsPdf(L,v,kd){const M=kd==='d'?'#142F59':'#8a1538',NM=kd==='d'?'كارت السايق':kd==='c'?'كارت الزبون':'كارت مشوار ورقي';try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
  const logo=await load('icon-192.png?v=4'),qr=await load('qr.png'),out=[];
  for(let p=0;p<L.length;p+=10){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
-  L.slice(p,p+10).forEach((k,i)=>{const w=88,h=54,X=(210-2*w-6)/2+(i%2)*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-4;x.save();x.strokeStyle='#d79a1e';x.lineWidth=.35*K;x.beginPath();x.roundRect(X*K,Y*K,w*K,h*K,3*K);x.stroke();
-   if(logo)x.drawImage(logo,(R-11)*K,(Y+3)*K,11*K,11*K);t('تكسي مشوار بنات',R-13,Y+6.4,3.5,800);t('كارت مشوار ورقي',R-13,Y+11.8,3);t(ar(v),X+5,Y+7,6.8,900,'left','#8a1538','ltr');badge(x,'مؤقت',(X+35)*K,(Y+9)*K,6.3*K,false,3.7*K);t('دينار',X+5,Y+13.4,3.2,700,'left','#8a1538');
-   x.setLineDash([1.6*K,1*K]);x.strokeStyle='#8a1538';x.strokeRect((X+14)*K,(Y+18)*K,60*K,10*K);x.setLineDash([]);t(k.c.replace(/(\d{4})(?=\d)/g,'$1 '),X+44,Y+23.2,5.6,800,'center','#111','ltr');
-   ['١. افتح التطبيق، وبعدها حسابي','٢. اضغط «كارت مشوار ورقي مؤقت»','٣. اشطب واكتب الـ ١٤ رقم'].forEach((s,j)=>t(s,R,Y+32.6+j*5,3.1));if(qr)x.drawImage(qr,(X+4)*K,(Y+31)*K,16*K,16*K);
-   t('الكارت يشتغل مرة وحدة بس',R,Y+49.6,2.6,600,'right','#6b4a55');t(k.ser,X+4,Y+50.4,2.8,700,'left','#6b4a55','ltr');x.restore()});
+  L.slice(p,p+10).forEach((k,i)=>{const w=88,h=54,X=(210-2*w-6)/2+(i%2)*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-4;x.save();x.strokeStyle=kd?M:'#d79a1e';x.lineWidth=(kd?.6:.35)*K;x.beginPath();x.roundRect(X*K,Y*K,w*K,h*K,3*K);x.stroke();
+   if(logo)x.drawImage(logo,(R-11)*K,(Y+3)*K,11*K,11*K);t('تكسي مشوار بنات',R-13,Y+6.4,3.5,800);t(NM,R-13,Y+12,kd?4.6:3,kd?900:600,'right',kd?M:'#2b0b17');t(ar(v),X+5,Y+7,6.8,900,'left',M,'ltr');badge(x,'مؤقت',(X+35)*K,(Y+9)*K,6.3*K,false,3.7*K);t('دينار',X+5,Y+13.4,3.2,700,'left',M);
+   x.setLineDash([1.6*K,1*K]);x.strokeStyle=M;x.strokeRect((X+14)*K,(Y+18)*K,60*K,10*K);x.setLineDash([]);t(k.c.replace(/(\d{4})(?=\d)/g,'$1 '),X+44,Y+23.2,5.6,800,'center','#111','ltr');
+   ['١. افتح التطبيق، وبعدها حسابي',kd==='d'?'٢. محفظتي، وبعدها «كارت ورقي مؤقت»':'٢. اضغط «كارت مشوار ورقي مؤقت»','٣. اشطب واكتب الـ ١٤ رقم'].forEach((s,j)=>t(s,R,Y+32.6+j*5,3.1));if(qr)x.drawImage(qr,(X+4)*K,(Y+31)*K,16*K,16*K);
+   t(kd==='d'?'للسواق بس، ومرة وحدة':kd==='c'?'للزبائن بس، ومرة وحدة. لا تنطي الرمز لأحد':'الكارت يشتغل مرة وحدة بس',R,Y+49.6,2.6,600,'right','#6b4a55');t(k.ser,X+4,Y+50.4,2.8,700,'left','#6b4a55','ltr');x.restore()});
   out.push(new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.9))).arrayBuffer()))}
  return wrap(out)}
 function wrap(out){const enc=new TextEncoder(),o=[],off=[];let len=0;const put=v=>{const b=typeof v==='string'?enc.encode(v):v;o.push(b);len+=b.length},obj=(n,f)=>{off[n]=len;put(n+' 0 obj\n');f();put('\nendobj\n')},A='595.28 841.89';

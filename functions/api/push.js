@@ -51,6 +51,8 @@ export async function onRequest({request:q,env,waitUntil}){
    if(b.ev==='new'&&c&&t.status==='search'){const x={t:P?'طلب توصيل غراض':'طلب تكسي جديد',b:`من ${tx(t.from?.n,40)} إلى ${tx(t.to?.n,40)}، ${iq(t.fare)}. افتحه حتى تقبل.`,g:'trip',s:1},n=await S(t.offer,x,60),o=t.offer;if(n)again(o,x,30,3,q=>q.status==='search'&&q.offer===o);return J({n})}
    if(b.ev==='acc'&&d&&t.status==='acc')return J({n:await S(t.cust,{t:'السايق قبل طلبك',b:`${fst(t.drv?.name)} بالطريق إلك. ${tx(t.drv?.car,40)}`,g:'trip',s:1},600)});
    if(b.ev==='here'&&d&&t.status==='here'){const x={t:'وصل التكسي',b:'السايق بالباب. طابق رقم السيارة قبل ما تصعد.',g:'trip',s:1},n=await S(t.cust,x,600);if(n)again(t.cust,x,60,2,q=>q.status==='here'&&q.ak!==true);return J({n})}
+   if(b.ev==='dcx'&&d&&['acc','rejected'].includes(t.status))return J({n:await S(t.cust,{t:'السايق اعتذر',b:'ندورلك سايق ثاني. خلي التطبيق مفتوح.',g:'trip',s:1},600)});
+   if(b.ev==='ns'&&d&&t.status==='none'&&t.ns===true)return J({n:await S(t.cust,{t:'السايق انتظر ومشى',b:'ما طلعت خلال ٥ دقايق. افتح التطبيق حتى تطلب مرة ثانية.',g:'trip',s:1},600)});
    if(b.ev==='done'&&d&&t.status==='done')return J({n:await S(t.cust,{t:'خلصت الرحلة',b:`الأجرة ${iq(t.fare)}. قيّم السايق.`,g:'trip'},3600)});
    if(b.ev==='cancel'&&c&&t.status==='cancel')return J({n:await S(t.offer,{t:'الزبون لغى الطلب',b:`من ${tx(t.from?.n,40)} إلى ${tx(t.to?.n,40)}`,g:'trip'},600)});
    if(b.ev==='msg'&&(c||d)&&['acc','here'].includes(t.status)){const l=t.msgs?.at(-1);if(l?.w!==(c?'c':'d'))return J({n:0});return J({n:await S(c?t.offer:t.cust,{t:c?'رسالة من الزبون':'رسالة من السايق',b:'افتح التطبيق حتى تقراها.',g:'msg',s:1},600)})}
