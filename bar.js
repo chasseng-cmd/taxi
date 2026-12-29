@@ -1,4 +1,4 @@
-/*v159*//* رصيد مشوار: باركود لكل شخص يستلم بيه، ومسح ودفع بالرقم السري */
+/*v160*//* رصيد مشوار: باركود لكل شخص يستلم بيه، ومسح ودفع بالرقم السري */
 export function brMake(q){
 const{F,g,esc,ar,iq,pts,lat0,norm,toast,halt,stopB,pgH,redraw,goto,saveCfg,alarm,rows,S,N,when,dead,sig,Z}=q,$=i=>document.getElementById(i);
 const{doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,runTransaction,serverTimestamp,increment}=F;
