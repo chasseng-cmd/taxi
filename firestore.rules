@@ -11,6 +11,8 @@ service cloud.firestore {
     function active() { return me().ok == 1 && (me().sub > request.time || me().get('cr', 0) > 0 || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('bal', 0) >= 1000); }
     function now() { return request.resource.data; }
     function ch() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // اسم مستخدم واتساب، بدون @. الفارغ يعني انمسح
+    function wuOk(v) { return v is string && (v == '' || v.matches('[a-z0-9._]{3,35}')); }
     function myPhone(p) { return request.auth.token.email == p + '@phone.banat-taxi.app'; }
 
     // بطاقة المشوار
@@ -311,7 +313,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168', '169', '171']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168', '169', '171', '175']; }
 
     // عداد البحث: محاولة وحدة لكل رقم، ٦٠ باليوم، وللوكيل ٤٠٠
     match /dq/{id} {
@@ -386,6 +388,7 @@ service cloud.firestore {
         (k.hasOnly(['wallet'])
           && n.wallet is string && n.wallet.size() <= 120)
         || (k.hasOnly(['hp']) && n.hp in ['f', 'a', 'n'])
+        || (k.hasOnly(['wu', 'wh']) && wuOk(n.get('wu', '')) && n.get('wh', 'n') in ['f', 'a', 'n'])
         || (k.hasOnly(['spun']) && n.spun == r.get('spun', 0) + 1)
         || (n.bal is int && n.bal >= 0
         && ((k.hasOnly(['bal', 'last']) && n.bal < bal())
@@ -792,7 +795,7 @@ service cloud.firestore {
     match /bkp/{id} {
       function bk() { return /databases/$(database)/documents/bk/$(id); }
       allow get: if signed() && (get(bk()).data.cust == uid() || (get(bk()).data.by == uid() && get(bk()).data.st in ['ok', 'done']) || admin());
-      allow create: if signed() && now().keys().hasOnly(['p']) && now().p.matches('07[0-9]{9}') && !exists(bk()) && getAfter(bk()).data.cust == uid();
+      allow create: if signed() && now().keys().hasOnly(['p']) && now().p.matches('07[0-9]{9}|[a-z0-9._]{3,35}') && !exists(bk()) && getAfter(bk()).data.cust == uid();
       allow list, delete: if admin();
     }
 
@@ -842,7 +845,7 @@ service cloud.firestore {
         && now().from == get(bk()).data.from && now().to == get(bk()).data.to && now().fare == get(bk()).data.fare
         && now().com == get(bk()).data.com && now().comp == false && now().bk == true && now().pay == 'c' && now().paid == 'cash'
         && now().rate == 0 && now().msgs.size() == 0 && now().drv.name == me().name && now().drv.plate == me().plate
-        && now().drv.fem == me().fem && (now().drv.phone == me().phone || (now().drv.phone == '' && me().fem == true));
+        && now().drv.fem == me().fem && (now().drv.phone == me().phone || (now().drv.phone == '' && (me().fem == true || cf().get('numD', '') == 'o')));
 
       allow update: if admin() && ch().hasOnly(['paid', 'status', 'comp', 'msgs', 'cpb']);
       // الزبون. كل حالة تبدي بشرط رخيص، لأن المحرك يوقف بعد ألف خطوة
@@ -866,6 +869,7 @@ service cloud.firestore {
         || chat('c', o, n, k)
         || (k.hasOnly(['custPhone']) && o.custG == 'f'
             && (n.custPhone == '' || (o.status in ['acc', 'here'] && myPhone(n.custPhone))))
+        || (k.hasOnly(['custWu']) && (n.custWu == '' || (o.status in ['acc', 'here'] && wuOk(n.custWu))))
         // تغيير طريقة الدفع: الزبون يختار، والأجرة ما تتغير
         || (k.hasOnly(['pv']) && o.status in ['acc', 'here', 'ride', 'done'] && n.pv in ['c', 'm', 'w']
             && !('wl' in o) && o.paid in ['no', 'claimed', 'cash'])
@@ -910,7 +914,7 @@ service cloud.firestore {
               && getAfter(mine()).data.get('last', '') == id && getAfter(mine()).data.bal == get(mine()).data.bal - n.dp))
             && ((o.get('com', 0) == 0 && o.get('wl', 0) == 0)
               || getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('lt', '') == id))); }
-      function acc(o, v, m) { return (v.phone == m.phone || (v.phone == '' && m.fem == true)) && v.plate == m.plate && v.name == m.name
+      function acc(o, v, m) { return (v.phone == m.phone || (v.phone == '' && (m.fem == true || cf().get('numD', '') == 'o'))) && v.plate == m.plate && v.name == m.name
         && v.payTo == m.payTo && v.fem == m.fem && v.get('photo', '') == m.get('photo', '')
         && (o.want == '' || (o.want == 'f') == m.fem) && (m.fem != true || o.custG == 'f' || m.get('fw', true) == false); }
       allow update: if resource.data.offer == request.auth.uid && byD(resource.data, request.resource.data, ch());
