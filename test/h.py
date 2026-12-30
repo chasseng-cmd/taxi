@@ -1,0 +1,69 @@
+# فحص سريع بحسابات جاهزة
+from playwright.sync_api import sync_playwright as P
+import json,time,sys
+APP='/home/claude/real/app/';T='/home/claude/real/test/'
+import os
+RULES=os.environ.get('RULES',APP+'firestore.rules');er=[];NOM={'sub':'حي الأمير'};CF='/home/claude/pdf/cairo/files/cairo-arabic-700-normal.woff2';GEO=[];SEEN=[];STEPS=[]
+def serve(r):
+    u=r.request.url;h=lambda t:{'access-control-allow-origin':'*','content-type':t}
+    if 'config.js' in u:return r.fulfill(content_type='text/javascript',body='export const firebaseConfig={apiKey:"x"}')
+    if 'firebasejs' in u:return r.fulfill(path=T+'mockr.js',headers=h('text/javascript'))
+    if 'rules.mjs' in u:return r.fulfill(path='/home/claude/real/rules/rules.mjs',headers=h('text/javascript'))
+    if 'rules.txt' in u:return r.fulfill(path=RULES,headers=h('text/plain'))
+    if 'leaflet.min.js' in u:return r.fulfill(path='/tmp/leaflet.min.js',headers=h('text/javascript'))
+    if 'maplibre-gl@' in u:return r.fulfill(path='/home/claude/nv/x_maplibre-gl-5.24.2.tgz/package/dist/'+u.split('/')[-1],headers=h('text/css' if u.endswith('css') else 'text/javascript'))
+    if 'rtl-text' in u:return r.fulfill(path='/home/claude/nv/x_mapbox-mapbox-gl-rtl-text-0.3.0.tgz/package/dist/mapbox-gl-rtl-text.js',headers=h('text/javascript'))
+    if u.endswith('openfreemap.org/planet') and GEO:return r.fulfill(json={'tilejson':'3.0.0','tiles':['https://tiles.openfreemap.org/t/{z}/{x}/{y}.pbf'],'minzoom':0,'maxzoom':14},headers=h('application/json'))
+    if 'openfreemap.org/t/' in u:
+        import tiles;z,x,y=[int(q) for q in u.split('/t/')[1].split('.')[0].split('/')];import time as _t;(_t.sleep(0) if not os.environ.get('SLOW') else r.abort());return None if os.environ.get('SLOW') else r.fulfill(body=tiles.tile(z,x,y),headers=h('application/x-protobuf'))
+    if 'fonts.googleapis' in u:return r.fulfill(body='@font-face{font-family:Cairo;font-weight:200 1000;src:url(https://fonts.gstatic.com/a.woff2)}',headers=h('text/css'))
+    if 'fonts.gstatic' in u:return r.fulfill(path=CF,headers=h('font/woff2'))
+    if 'leaflet.min.css' in u:return r.fulfill(path='/tmp/leaflet.min.css',headers=h('text/css'))
+    if 'app.test/api/push' in u:return r.fulfill(json=PUSH(r.request)) if PUSH else r.fulfill(status=404)
+    if 'app.test' in u:
+        n=u.split('/')[-1].split('?')[0] or 'index.html';return r.fulfill(path=APP+n,**({'headers':{'content-type':'text/html','content-security-policy':CSP}} if n=='index.html' else {})) if os.path.exists(APP+n) and n!='version.txt' else r.fulfill(status=404)
+    if 'nominatim' in u and 'reverse' in u:return r.fulfill(json={'name':'شارع','address':{'suburb':NOM['sub']}})
+    if 'nominatim' in u:SEEN.append(u);return r.fulfill(json=NOM['l'] if NOM.get('l') else [{'display_name':'مكان، النجف','lat':'31.90','lon':'44.45',**NOM.get('hit',{})}])
+    if 'router.project' in u:
+        a,b=[tuple(map(float,q.split(','))) for q in u.split('/')[-1].split('?')[0].split(';')];pts=[[a[0]+(b[0]-a[0])*i/20,a[1]+(b[1]-a[1])*i/20] for i in range(21)]
+        return r.fulfill(json={'routes':[{'distance':5000,'duration':600,'geometry':{'coordinates':pts},'legs':[{'steps':STEPS}]}]})
+    r.abort()
+CSP=[l.split(':',1)[1].strip() for l in open(APP+'_headers') if 'Content-Security' in l][0].replace("script-src 'self'","script-src 'self' https://app.test")
+PUSH=None
+TS=lambda ms:{'__t':ms}
+now=lambda:int(time.time()*1000)
+ph={'a':'07705550100','d':'07705550101','c':'07705550103','m':'07705550104','d2':'07705550102','g':'07705550105'}
+def seed(**cfg):
+    U=lambda k,n,r,g,**x:{'name':n,'phone':ph[k],'role':r,'g':g,'ver':ph[k],'bal':0,**x}
+    D=lambda k,n,**x:{'name':n,'phone':ph[k],'car':'كورولا صفراء','plate':'نجف ١١١٢٢','fem':False,'ok':1,'sub':TS(0),'claim':False,'payTo':'زين كاش: 07705550101','photo':'','cr':20000,'addr':'حي الأمير','carPic':'data:image/jpeg;base64,AAAA',**x}
+    rate={'near':3000,'far':4000,'man':6000,'km':250,'sub':25000,'free':30,'off':0,'ref':500,'com':15,'wd':5000,'loyN':0,'loyV':3000,'whN':5,'crG':5000,'cbM':50000,'refN':3,'whV':100,'whK':30,'whR':2,'whG':2,'vipP':0,'tcA':2}
+    rate.update(cfg.pop('rate',{}))
+    return {'admins/u'+ph['a']:{},'users/u'+ph['a']:U('a','غسان','c','m'),'users/u'+ph['d']:U('d','أبو علي','d','m'),'users/u'+ph['d2']:U('d2','أبو حسن','d','m'),
+     'users/u'+ph['c']:U('c','نور حسين','c','f'),'users/u'+ph['m']:U('m','مهند','c','m'),'users/u'+ph['g']:U('g','أبو الدكان','c','m'),
+     'drivers/u'+ph['d']:D('d','أبو علي'),'drivers/u'+ph['d2']:D('d2','أبو حسن'),
+     'config/main':{'crOn':True,'cbOn':True,'verOn':True,'pinOn':True,'pin2':True,'net':{'on':True,'p':[5,4,3,2,1]},'payTo':'wallet-admin','rate':rate,**cfg}}
+class H:
+    ask=False
+    def __init__(s,p,db,geo=(32.0305,44.3655)):
+        s.b=p.chromium.launch();s.x=s.b.new_context(viewport={'width':390,'height':844},permissions=['geolocation','clipboard-read','clipboard-write'],geolocation={'latitude':geo[0],'longitude':geo[1]});s.x.route('**/*',serve)
+        g=s.x.new_page();g.goto('https://app.test/');g.evaluate("([d,p])=>{localStorage.db=JSON.stringify(d);localStorage.pw=JSON.stringify(p)}",[db,{v+'@phone.banat-taxi.app':'secret1' for v in ph.values()}]);g.close()
+    def page(s,k,wait='#v h2,#v .bnd,#v .main'):
+        g=s.x.new_page();g.on('pageerror',lambda e:er.append(k+' '+str(e)));g.on('console',lambda m:er.append(k+' '+m.text[:300]) if m.type=='error' and 'net::' not in m.text and '404' not in m.text else None);g.on('dialog',lambda d:d.accept())
+        g.add_init_script(f"sessionStorage.u='u{ph[k]}'")
+        if k=='a' and not getattr(s,'fold',False):g.add_init_script("setInterval(()=>document.querySelectorAll('details.fold:not([open])').forEach(e=>e.open=true),100)")
+        if not getattr(s,'keep',False):g.add_init_script("setInterval(()=>{document.querySelectorAll('details.tmo:not([open])').forEach(e=>e.open=true);},100)")
+        if not s.ask:g.add_init_script("setInterval(()=>{document.querySelector('#pkl [data-i=m]')?.click();const p=document.getElementById('pk'),b=document.getElementById('pks');if(p&&!p.hidden&&b&&!b.hidden)b.click();const n=document.querySelector('#nv:not([hidden]) [data-a=nav]');if(n&&!n.disabled)n.click()},50)")
+
+        g.goto('https://app.test/');g.wait_for_selector(wait);g.wait_for_timeout(500);return g
+    def db(s,g,k=None):
+        d=json.loads(g.evaluate('localStorage.db'));return d if k is None else d.get(k)
+    def put(s,g,k,v):g.evaluate("([k,v])=>{const d=JSON.parse(localStorage.db);d[k]={...d[k],...v};localStorage.db=JSON.stringify(d);dispatchEvent(new Event('storage'))}",[k,v])
+    def trips(s,g):return {k:v for k,v in s.db(g).items() if k.startswith('trips/')}
+def w(g,t,ms=7000):g.wait_for_function('t=>document.querySelector("#v").innerText.includes(t)',arg=t,timeout=ms)
+def toast(g):return g.inner_text('#toast')
+import atexit;atexit.register(lambda:print('ER',er[-4:]))
+def wide(g):return g.evaluate('document.documentElement.scrollWidth')
+OK=[0,0]
+def ck(n,c,x=''):
+    OK[0 if c else 1]+=1;print('✓' if c else '❌',n,x if not c else '')
+def end():print('أخطاء الصفحة:',er);print('ناجح',OK[0],'فاشل',OK[1])

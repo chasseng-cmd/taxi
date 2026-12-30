@@ -1,0 +1,10 @@
+from h import *
+N=lambda k:'u'+ph[k]
+with P() as p:
+    db=seed(plan=85,cls={N('d'):'v'});h=H(p,db);d=h.page('d');d.click('[data-a=on]');d.wait_for_timeout(500);e=h.page('d2');e.click('[data-a=on]');e.wait_for_timeout(500);c=h.page('c');c.wait_for_timeout(700)
+    ck('ثلاث فئات',c.locator('.kind').count()==3,c.locator('.kind').count());c.select_option('[data-s=to]','الحيرة');c.wait_for_timeout(1300);t=c.inner_text('.kl');ck('أسعارهن','٩٬٥٠٠' in t and '١٠٬٠٠٠' in t and '١١٬٠٠٠' in t,t);c.click('[data-a=rt1]');c.wait_for_timeout(200);t=c.inner_text('.kl');ck('ذهاب وإياب ضعف','٢٠٬٠٠٠' in t and '٢٢٬٠٠٠' in t,t);c.click('[data-kind=v]');c.wait_for_timeout(200);c.screenshot(path='/tmp/r1.png',full_page=True)
+    c.click('[data-a=order]');d.wait_for_selector('[data-a=accept]');ck('راح للمميز','٢٢٬٠٠٠' in d.inner_text('#v') and 'تنتظر لحد ١٥' in d.inner_text('#v'),d.inner_text('#v')[:300]);d.screenshot(path='/tmp/r2.png',full_page=True);d.click('[data-a=accept]');d.click('[data-step=here]');w(c,'رمز بدء');d.fill('#pinv',c.inner_text('.pinb b'));d.click('#pinf .main');d.wait_for_timeout(700);k=[*h.trips(c)][0];ck('هسه الذهاب','هسه: الذهاب' in d.inner_text('#v'))
+    h.put(d,k,{'to':{**h.db(d,k)['to'],'at':[32.031,44.366],'n':'الحيرة'}});d.wait_for_timeout(900);d.evaluate("dispatchEvent(new Event('storage'))");d.wait_for_timeout(700);ck('انقلب للرجعة','هسه: الرجعة' in d.inner_text('#v'),d.inner_text('#v')[:500]);d.click('[data-step=done]');d.wait_for_timeout(500);ck('خلصت',h.db(d,k)['status']=='done' and h.db(d,'drivers/'+N('d'))['cr']==20000-3300,h.db(d,'drivers/'+N('d'))['cr'])
+    a=h.page('a');a.locator('.mg [data-sec=price]').click();a.wait_for_timeout(300);a.fill('[data-rate=rtD]','10');a.press('[data-rate=rtD]','Tab');a.wait_for_timeout(300);m=h.page('m');m.wait_for_timeout(500);m.select_option('[data-s=to]','الحيرة');m.wait_for_timeout(900);m.click('[data-a=rt1]');ck('خصم ١٠٪','١٨٬٠٠٠' in m.inner_text('.kl'),m.inner_text('.kl'));a.click('[data-a=rtsw]');m.wait_for_timeout(500);ck('انطفى',m.locator('[data-a=rt1]').count()==0 and '١٠٬٠٠٠' in m.inner_text('.kl'))
+    for z in(a,c,d,m):ck('العرض',wide(z)<=390,wide(z))
+    end()

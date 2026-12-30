@@ -1,0 +1,19 @@
+from h import *
+N=lambda k:'u'+ph[k]
+with P() as p:
+    db=seed(rate={'dsM':100,'ptF':20,'wd':5000,'whN':0,'whV':100,'whK':30,'whR':2,'whG':2,'refN':1})
+    db['users/'+N('c')].update(bal=16000,cb=5000);db['team/'+N('c')]={'l':[],'p':{'x':12000}}
+    h=H(p,db);a=h.page('a');a.wait_for_timeout(600);ck('زر الإعدادات',a.locator('[data-a=plan]').count()==1,a.inner_text('#v')[:200]);a.screenshot(path='/tmp/c0.png');a.click('[data-a=plan]');a.wait_for_timeout(400);r=h.db(a,'config/main')['rate'];ck('اشتغلت',r['whN']==10 and r['wd']==10000 and r['near']==3000 and h.db(a,'config/main')['plan']==85);ck('اختفى الزر',a.locator('[data-a=plan]').count()==0)
+    c=h.page('c');c.click('[data-nav=acc]');c.click('.wpt [data-pg=pts]');c.wait_for_timeout(600);t=c.inner_text('#v');ck('رقمين واضحين','١٦٬٠٠٠' in t and '١٢٬٨٠٠' in t,t[:600]);ck('ماكو سحب للزبون','سحب الرصيد' not in t);c.screenshot(path='/tmp/c1.png',full_page=True)
+    c.click('[data-a=cash]');c.fill('#cn','17000');c.fill('#ca','زين كاش: 07705550103');c.evaluate("document.querySelector('#cn').max=''");c.click('#cashf .main');c.wait_for_timeout(300);ck('ما يعبر نقاطه','العدد من' in toast(c),toast(c));c.fill('#cn','10000');c.click('#cashf .main');c.wait_for_timeout(500);ck('انرسل',c.locator('#cashf').count()==0,toast(c))
+    a.locator('[data-sec=pcq]').last.click();a.wait_for_timeout(500);ck('الإدارة تشوف ٨ آلاف','٨٬٠٠٠' in a.inner_text('#v'),a.inner_text('#v')[:400]);a.screenshot(path='/tmp/c2.png');a.click('[data-cashok]');a.wait_for_timeout(900);ck('انخصمت كاملة',h.db(a,'users/'+N('c'))['bal']==6000,toast(a));c.wait_for_timeout(300);ck('وصله ٨ آلاف','٨٬٠٠٠' in json.dumps(h.db(a,'support/'+N('c')),ensure_ascii=False))
+    # يحاول يطلب مرة ثانية أكثر من الشجرة
+    ck('باقي ٦٠٠٠','٦٬٠٠٠ تك' in c.inner_text('#v'),c.inner_text('#v')[:500])
+    # خصم الرحلة
+    d=h.page('d');d.click('[data-a=on]');d.wait_for_timeout(900);c.click('[data-nav=home]');c.wait_for_timeout(900);c.select_option('[data-s=to]','حي السعد');c.wait_for_timeout(1500);c.click('[data-a=pyo]');c.wait_for_timeout(200);ck('النقاط مو بقائمة الدفع',c.locator('[data-pay=p]').count()==0);ck('زر خصم','خصم من نقاطي: ٤٥٠' in c.inner_text('[data-a=pts]') or 'خصم من نقاطي: ٦٠٠' in c.inner_text('[data-a=pts]'),c.inner_text('[data-a=pts]'));c.click('[data-a=pts]');c.wait_for_timeout(200);c.screenshot(path='/tmp/c3.png',full_page=True);c.click('[data-a=order]');c.wait_for_timeout(1200);t=[*h.trips(c).values()];ck('الخصم بحد النسبة',len(t)==1 and t[0]['disc']==int(t[0]['fare']*.15),t or toast(c))
+    # مكافأة محدودة
+    a.click('[data-nav=hub]');a.click('.mg [data-sec=promo]');a.wait_for_timeout(600);a.click('[data-pnew=of]');a.wait_for_timeout(300);a.fill('#pt','برگر');a.fill('#psh','مطعم');a.fill('#pcs','4000');ck('حسب النقاط',a.input_value('#ppt')=='5000',a.input_value('#ppt'));a.fill('#ppt','1000');a.fill('#pmx','1');a.screenshot(path='/tmp/c4.png',full_page=True);a.click('#prf .main');a.wait_for_timeout(700);k=[x for x in h.db(a) if x.startswith('promo/')];ck('انحفظت',len(k)==1 and 'cst' not in h.db(a,k[0]) and h.db(a,'audit/cost')[k[0][6:]]==4000,(k,toast(a)))
+    m=h.page('m');h.put(m,'users/'+N('m'),{'bal':3000});m.wait_for_timeout(200);m.click('[data-nav=rew]');m.wait_for_timeout(600);m.click('[data-red]');m.wait_for_timeout(600);ck('استبدل',h.db(m,k[0])['n']==1 and h.db(m,'users/'+N('m'))['bal']==2000,toast(m));m.evaluate("localStorage.removeItem('promo')");m.reload();m.wait_for_timeout(1000);m.click('[data-nav=rew]');m.wait_for_timeout(600);ck('خلصت','خلصت' in m.inner_text('#v'));m.screenshot(path='/tmp/c5.png',full_page=True)
+    a.click('[data-nav=hub]');a.click('.mg [data-sec=cost]');a.wait_for_timeout(900);t=a.inner_text('#v');ck('الكلفة','٤٬٠٠٠' in t and '٨٬٠٠٠' in t,t[:600])
+    for z in(a,c,d,m):ck('العرض',wide(z)<=390,wide(z))
+    end()

@@ -1,0 +1,10 @@
+from h import *
+N=lambda k:'u'+ph[k]
+with P() as p:
+    db=seed(plan=85);h=H(p,db);a=h.page('a');c=h.page('c');a.locator('.mg [data-sec=hood]').click();a.wait_for_timeout(400);a.fill('#pln','العباسية');a.fill('#plp','18000');a.fill('#plm','14000');a.screenshot(path='/tmp/p1.png',full_page=True);a.click('#plf .main');a.wait_for_timeout(500);ck('انحفظت','انحفظت العباسية' in toast(a),toast(a));k=h.db(a,'config/main');ck('السعر محفوظ',k['fix']['النجف|العباسية']==18000 and k['fix']['المناذرة|العباسية']==14000 and k['places'][-1]['z']=='o')
+    c.wait_for_timeout(400);c.select_option('[data-s=to]','العباسية');c.wait_for_timeout(1200);ck('السعر عند الزبون','١٨٬٠٠٠' in c.inner_text('#v'),c.inner_text('#v')[-700:]);c.screenshot(path='/tmp/p2.png',full_page=True)
+    a.fill('#pln','العباسية');a.click('#plf .main');a.wait_for_timeout(200);ck('ما تتكرر','موجودة' in toast(a));a.fill('#pln','حي التجربة');a.select_option('#plt','f');a.wait_for_timeout(200);ck('الاسم يبقى',a.input_value('#pln')=='حي التجربة');a.click('#plf .main');a.wait_for_timeout(400);c.select_option('[data-s=to]','حي التجربة');c.wait_for_timeout(500);ck('حي بعيد ٤٠٠٠','٤٬٠٠٠' in c.inner_text('.kl'),c.inner_text('.kl'))
+    a.select_option('#rta','حي الأمير');a.select_option('#rtb','الكوفة');a.fill('#rtp','7000');a.click('#rtf .main');a.wait_for_timeout(400);c.select_option('[data-s=to]','الكوفة');c.wait_for_timeout(700);ck('سعر خاص','٧٬٠٠٠' in c.inner_text('.kl'),c.inner_text('.kl'))
+    a.click('[data-nav=hub]');a.locator('.mg [data-sec=price]').click();a.wait_for_timeout(300);ck('يطلع بالأسعار',a.locator('[data-fix="النجف|العباسية"]').count()==1);a.locator('[data-sec=hood]').first.click();a.wait_for_timeout(300);a.locator('[data-plx]').first.click();a.wait_for_timeout(400);k=h.db(a,'config/main');ck('انحذفت',all(x['n']!='العباسية' for x in k['places']) and 'النجف|العباسية' not in k['fix'],toast(a))
+    d=h.page('d');d.click('[data-a=on]');d.wait_for_timeout(700);c.click('[data-a=order]');d.wait_for_selector('[data-a=accept]');ck('الطلب بالسعر الخاص','٧٬٠٠٠' in d.inner_text('#v'))
+    ck('العرض',wide(a)<=390,wide(a));end()

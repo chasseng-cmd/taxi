@@ -1,0 +1,15 @@
+from h import *
+with P() as p:
+    db=seed(plan=85,tcOn=True,cards=True);H.keep=True;h=H(p,db);d=h.page('d');c=h.page('c');V=lambda g,q:g.locator(q).count()>0 and g.locator(q).first.is_visible()
+    ck('تصفح: الراس والشريط موجود',V(c,'#hb') and V(c,'#nav') and V(d,'#hb') and V(d,'#nav'));ck('السرعة ما تطلع بدون رحلة',not V(d,'#hudt'))
+    d.click('[data-a=on]');d.wait_for_timeout(800);c.select_option('[data-s=to]','حي السعد');c.wait_for_timeout(1300);c.click('[data-a=order]');c.wait_for_timeout(1400)
+    H_=lambda g:not V(g,'#hb') and not V(g,'#bar') and not V(g,'#nav') and not V(g,'#ban');ck('بحث: اختفى الترحيب والإعلان',H_(c));ck('إلغاء ظاهر',V(c,'[data-a=cancel]'))
+    y=d.locator('[data-a=accept]').bounding_box();ck('زر القبول ظاهر بدون نزول',H_(d) and y['y']+y['height']<844,y);d.click('[data-a=accept]');d.wait_for_timeout(1300)
+    ck('الوقت بركن الخارطة للاثنين','دقيقة' in d.inner_text('#hudt') and 'دقيقة' in c.inner_text('#hudt'));ck('زر وصلت ظاهر',(lambda b:b['y']+b['height']<844)(d.locator('[data-step=here]').bounding_box()))
+    ck('الخيارات مطوية',not V(c,'[data-a=share]') and not V(c,'[data-a=cancel]'));c.click('.tmo summary');c.wait_for_timeout(200);ck('تنفتح',V(c,'[data-a=share]') and V(c,'[data-a=cancel]') and V(c,'[data-a=dch]') and V(c,'.tmo [data-a=acc]'));h.put(c,'users/u'+ph['c'],{'x':1});c.wait_for_timeout(400);ck('تبقى مفتوحة بعد التحديث',V(c,'[data-a=share]'))
+    ck('طوارئ ظاهر',V(c,'[data-a=sos]'));c.click('#tsp');c.wait_for_timeout(300);ck('الدعم ينفتح',c.locator('#stext').count()==1,c.inner_text('#v')[:80]);c.locator('#v button',has_text='رجوع').first.click();c.wait_for_timeout(400);ck('ويرجع للرحلة',V(c,'.livebox'),c.inner_text('#v')[:90])
+    d.click('.tmo summary');d.click('.tmo [data-a=acc]');d.wait_for_timeout(400);ck('حسابي وقت الرحلة',V(d,'.mny'));ck('رجوع للرحلة',d.locator('.main[data-nav=home]').count()==1);d.click('.main[data-nav=home]');d.wait_for_timeout(400);ck('رجع',V(d,'.tgo'))
+    for i in range(3):h.x.set_geolocation({'latitude':32.0305-.0004*(i+1),'longitude':44.3655});d.wait_for_timeout(2300)
+    t=d.inner_text('#hudt');ck('سرعة السايق','كم/س' in t,t);d.wait_for_timeout(14000);h.x.set_geolocation({'latitude':32.0305-.0050,'longitude':44.3655});d.wait_for_timeout(2500);k=[k for k in h.trips(d)][-1];L=h.trips(d)[k]['dloc'];ck('السرعة تندز',len(L)==3 and L[2]>0,L);t=c.inner_text('#hudt');ck('سرعة عند الزبون','كم/س' in t,t);c.evaluate('scrollTo(0,0)');c.screenshot(path='/tmp/wm/spd.png')
+    d.click('[data-step=here]');d.wait_for_timeout(1200);ck('وصل: ماكو وقت','دقيقة' not in c.inner_text('#hudt'));pin=''.join(c.locator('.pinb b').inner_text().split());d.fill('#pinv',pin);d.click('#pinf .main');d.wait_for_selector('[data-step=done]');d.wait_for_timeout(900);ck('الرحلة',V(c,'.livebox') and V(c,'[data-a=sos]'));d.click('[data-step=done]');d.wait_for_timeout(1500)
+    ck('بعد النهاية يرجع التطبيق',not c.evaluate("document.body.classList.contains('trp')") and not d.evaluate("document.body.classList.contains('trp')"));ck('عرض',wide(c)<=390 and wide(d)<=390);end()
