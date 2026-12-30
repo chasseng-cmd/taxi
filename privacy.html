@@ -13,7 +13,7 @@
 <section><h2>حقوقك</h2><p>تكدر تطلب نسخة من معلوماتك، أو تصليحها، أو مسحها. راسل الدعم من نفس رقمك المسجل.</p></section>
 <section><h2>الأطفال</h2><p>التطبيق مو موجه للأطفال، وما نجمع معلوماتهم ونحن نعرف. إذا طفلك سوى حساب، راسلنا ونحذفه.</p></section>
 <section><h2>إذا تغيرت السياسة</h2><p>نكتب التغيير بهاي الصفحة، ونغير التاريخ فوك. وإذا كان التغيير مهم، نبلغك بالتطبيق.</p></section>
-<section><h2>التواصل</h2><p>من داخل التطبيق: زر <b>الدعم</b>.</p><a class="btn t" data-wa="السلام عليكم، عندي سؤال عن الخصوصية بتكسي مشوار بنات." target="_blank" rel="noopener" hidden>راسلنا واتساب</a><p class="m">صاحب التطبيق: تكسي مشوار بنات</p><!-- الإيميل: ينضاف هنا --></section>
+<section><h2>التواصل</h2><p>من داخل التطبيق: زر <b>الدعم</b>.</p><a class="btn t" data-wa="السلام عليكم، عندي سؤال عن الخصوصية بتكسي مشوار بنات." target="_blank" rel="noopener" hidden>راسلنا واتساب</a><p>إيميل التطبيق: <a style="color:inherit;overflow-wrap:anywhere" href="mailto:taxi.banat.najaf@gmail.com"><bdi dir="ltr">taxi.banat.najaf@gmail.com</bdi></a></p><p class="m">صاحب التطبيق: تكسي مشوار بنات</p></section>
 </main><script>
 /* رقم الدعم من إعدادات التطبيق، نفس اللي يطلع بشاشة الدخول. ما مكتوب بهذا الملف */
 fetch('https://firestore.googleapis.com/v1/projects/taxi-banat-najaf/databases/(default)/documents/config/pub').then(function(r){return r.ok?r.json():{}}).then(function(j){var w=String(j.fields&&j.fields.wa&&j.fields.wa.stringValue||'');if(!/^07\d{9}$/.test(w))return;document.querySelectorAll('[data-wa]').forEach(function(a){a.href='https://wa.me/964'+w.slice(1)+'?text='+encodeURIComponent(a.dataset.wa);a.hidden=false})}).catch(function(){});
