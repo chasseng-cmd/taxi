@@ -1,0 +1,11 @@
+import{load,base,batch,trip,at,ts,T0}from'./lib.mjs';
+const R=load('/home/claude/real/app/firestore.rules'),bad=[],w=(o,x)=>({...o,...x});const tr=trip({status:'ride',drv:{name:'d'}}),b={...base(),'trips/T':tr};
+const T=(want,t,db,u,...o)=>{const r=batch(R,db,u,o);if(r.ok!==want){bad.push(t);console.log('✗',t,want?'انرفض':'نفذ!',r.why||'')}else console.log('✓',t);return r.db};
+const e=(k,o={})=>['ev/T_'+k+'_0','set',{t:'T',k,i:0,u:'C',w:'c',at,...o}];
+T(true,'الزبون يسجل تغيير الطريق',b,'C',e('off',{m:5,p:[32,44]}));T(true,'سبب الإلغاء',b,'C',e('can',{a:'cash'}));T(false,'شخص غريب',b,'X',e('off',{u:'X'}));T(true,'جهاز السايق يسجل المشبوهة',b,'D',e('sus',{u:'D',w:'d'}));T(false,'السايق يكتب باسم الزبون',b,'D',e('ans',{u:'D',w:'d',a:'y'}));T(false,'رقم فوك الحد',b,'C',['ev/T_off_12','set',{t:'T',k:'off',i:12,u:'C',w:'c',at}]);
+T(false,'يغير حدث مسجل',{...b,'ev/T_can_0':e('can')[2]},'C',['ev/T_can_0','up',{a:'x'}]);
+const d=(o={})=>['trips/T','up',{to:{n:'المشخاب',at:[32,44]},fare:15000,xf:11000,...o}];
+const z=T(true,'تغيير الوجهة',b,'C',d());T(true,'ثاني تغيير',z,'C',d({fare:20000,xf:16000}));T(false,'ينقص الأجرة',b,'C',d({fare:1000,xf:-3000}));T(false,'فرق كذب',b,'C',d({xf:0}));T(false,'السايق يغير الوجهة',b,'D',d());T(false,'بعد ما خلصت',{...b,'trips/T':w(tr,{status:'done'})},'C',d());T(false,'يصفر النسبة',b,'C',d({com:0}));T(false,'نسبة ١٠ برا المناذرة',b,'C',d({com:10}));
+const mm={...b,'trips/T':w(tr,{from:{n:'المناذرة'},to:{n:'المناذرة'},com:10,fare:2500})};T(true,'من داخل المناذرة لبرا',mm,'C',d({fare:8000,xf:5500,com:15}));T(false,'يخليها ١٠ وهو طالع برا',mm,'C',d({fare:8000,xf:5500}));
+T(true,'موقع السايق ويا الوقت',b,'D',['trips/T','up',{dloc:[32,44.1],dat:at}]);T(false,'وقت كذب',b,'D',['trips/T','up',{dloc:[32,44.1],dat:ts(T0-9e5)}]);T(true,'نسخة قديمة',b,'D',['trips/T','up',{dloc:[32,44.1]}]);
+console.log('مشاكل:',bad.length,bad);

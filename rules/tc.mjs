@@ -1,0 +1,68 @@
+import{load,base,batch,trip,at,ts,T0}from'./lib.mjs';
+const R=load('/home/claude/real/app/firestore.rules'),D0=Math.trunc(T0/864e5),bad=[];
+const w=(o,x)=>({...o,...x}),b={...base(),'config/main':{rate:{near:3000,com:15,crG:5000,tcC:15,tcD:10000},verOn:true},
+ 'tc/K':{ser:'M1-01',k:'p',st:'on',u:'C'},'tcm/K':{bal:20000,lx:''},'tcp/K':{c:'4321',nm:'c',ph:'',n:0,g:'',by:'',at:ts(0)},
+ 'tc/G':{ser:'M1-02',k:'g',st:'on',u:''},'tcm/G':{bal:5000,lx:''},'tcp/G':{c:'1111',nm:'',ph:'',n:0,g:'',by:'',at:ts(0)},
+ 'trips/Q':trip({status:'done',drv:{name:'d'}}),'agents/X':{nm:'x',ph:'',bal:30000,on:true,lx:''},'upin/X':{c:'1234',n:1,g:'1234',by:'X',at,tr:''},'drivers/D':w(base()['drivers/D'],{name:'d'})};
+const T=(want,t,db,u,...o)=>{const r=batch(R,db,u,o);if(r.ok!==want){bad.push(t);console.log('✗',t,want?'انرفض':'نفذ!',r.why||'')}else console.log('✓',t);return r.db};
+const q=(o={})=>({card:'K',ser:'M1-01',drv:'D',dn:'d',v:4000,com:0,st:'new',m:'',at,u:'C',...o});
+let d=T(true,'طلب من السايق',b,'D',['tcx/Q','set',q()]);
+let e=T(true,'الزبون يوافق',d,'C',['tcx/Q','up',{st:'ok'}],['tcm/K','up',{bal:16000,lx:'Q'}]);
+T(true,'السايق يستلم',e,'D',['tcx/Q','up',{st:'paid',m:'a'}],['drivers/D','up',{cr:12000,tx:'Q'}]);
+T(false,'يستلم أكثر',e,'D',['tcx/Q','up',{st:'paid',m:'a'}],['drivers/D','up',{cr:12600,tx:'Q'}]);
+T(false,'يستلم بدون موافقة',d,'D',['tcx/Q','up',{st:'paid',m:'a'}],['drivers/D','up',{cr:12000,tx:'Q'}]);
+T(false,'يستلم بدون ما يعلّمه مستلم',e,'D',['drivers/D','up',{cr:12000,tx:'Q'}]);
+T(true,'الزبون يرفض',d,'C',['tcx/Q','up',{st:'no'}]);
+T(false,'يوافق بدون خصم',d,'C',['tcx/Q','up',{st:'ok'}]);
+T(false,'السايق يوافق بدل الزبون',d,'D',['tcx/Q','up',{st:'ok'}],['tcm/K','up',{bal:16000,lx:'Q'}]);
+T(false,'موافقة بعد انتهاء الوقت',{...d,'tcx/Q':q({at:ts(T0-4*6e4)})},'C',['tcx/Q','up',{st:'ok'}],['tcm/K','up',{bal:16000,lx:'Q'}]);
+T(false,'طلب أكثر من الرصيد',b,'D',['tcx/Q','set',q({v:21000,com:3150})]);
+const N=(id,o)=>['tcx/'+id,'set',q(o)],TT=o=>({...b,'trips/Q':w(b['trips/Q'],o)});
+T(false,'سايق يطلب بدون رحلة (بطاقة مربوطة)',b,'D',N('Z',{com:600}));T(false,'بدون رحلة وبدون نسبة',b,'D',N('Z',{}));
+T(false,'سايق قديم رحلته انغلقت',TT({status:'closed'}),'D',N('Q',{}));T(false,'السايق قبل ما تخلص الرحلة',TT({status:'acc'}),'D',N('Q',{}));
+T(false,'سايق جديد مو مال الرحلة',b,'E',N('Q',{drv:'E',dn:'e'}));T(false,'رحلة زبون ثاني ويا بطاقة هذا',TT({cust:'X'}),'D',N('Q',{}));T(false,'أكثر من الأجرة',b,'D',N('Q',{v:4500}));
+const G=o=>q({card:'G',ser:'M1-02',u:'',v:4000,com:600,...o});T(true,'بطاقة عامة أجرة شارع',b,'D',['tcx/Z','set',G()]);T(false,'عامة بدون نسبة',b,'D',['tcx/Z','set',G({com:0})]);T(false,'يخفي إن البطاقة مربوطة',b,'D',N('Z',{u:'',com:600}));
+const PZ=(o={},v=4000)=>[['tcx/Q','set',q({st:'ok',...o})],['tcm/K','up',{bal:20000-v,lx:'Q'}]];let z=T(true,'الزبون يدفع لسايق رحلته',b,'C',...PZ());T(true,'والسايق يستلمها',z,'D',['tcx/Q','up',{st:'paid',m:'a'}],['drivers/D','up',{cr:12000,tx:'Q'}]);
+T(false,'الزبون يدفع مرتين',z,'C',...PZ());T(false,'يكتب دفعة بدون خصم',b,'C',PZ()[0]);T(false,'خصم أقل من المكتوب',b,'C',...PZ({},1000));T(false,'يدفع لسايق ثاني',b,'C',...PZ({drv:'E'}));T(false,'زبون يدفع من بطاقة غيره',TT({cust:'X'}),'X',...PZ({u:'X'}));T(false,'يدفع مبلغ مزور كبير',b,'C',...PZ({v:19000},19000));T(false,'وقت الإيقاف',{...b,'config/main':w(b['config/main'],{stop:true})},'C',...PZ());
+T(false,'طلب باسم سايق ثاني',b,'D',['tcx/Q','set',q({drv:'E'})]);
+T(false,'زبون يطلب من كارت',b,'X',['tcx/Q','set',q({drv:'X',dn:'x'})]);
+T(false,'بطاقة موقوفة',{...b,'tc/K':w(b['tc/K'],{st:'off'})},'D',['tcx/Q','set',q()]);
+T(false,'وقت إيقاف الطوارئ',{...b,'config/main':w(b['config/main'],{stop:true})},'D',['tcx/Q','set',q()]);
+const TR=trip({status:'done'});T(true,'أجرة رحلة بدون نسبة ثانية',{...b,'trips/T':TR},'D',['tcx/T','set',q()]);
+T(false,'رحلة سايق ثاني',{...b,'trips/T':w(TR,{offer:'E'})},'D',['tcx/T','set',q({com:0})]);
+T(false,'رحلة مدفوعة',{...b,'trips/T':w(TR,{paid:'ok'})},'D',['tcx/T','set',q({com:0})]);
+const tr=(g,n=1)=>['tcp/K','up',{n,g,by:'D',at}],day='tcs/K_'+D0;
+const pay=(o={})=>[['tcx/Q','up',{st:'paid',m:'p'}],['tcm/K','up',{bal:16000,lx:'Q'}],['tcp/K','up',{n:0,g:''}],[day,'set',{s:4000,lx:'Q'}],['tcr/K_D','set',{at,lx:'Q'}],['drivers/D','up',{cr:12000,tx:'Q'}]];
+let ok=T(true,'محاولة رمز صحيح',d,'D',tr('4321'));T(true,'دفع بالرمز',ok,'D',...pay());
+let no=T(true,'محاولة رمز غلط',d,'D',tr('1234'));T(false,'دفع برمز غلط',no,'D',...pay());
+T(false,'تصفير المحاولات برمز غلط',no,'D',['tcp/K','up',{n:0,g:''}]);
+T(false,'محاولة سادسة',{...d,'tcp/K':w(b['tcp/K'],{n:5})},'D',tr('4321',6));
+T(false,'محاولة بدون عد',no,'D',['tcp/K','up',{g:'4321',at}]);
+T(false,'دفع بدون محاولة',d,'D',...pay());
+T(false,'سايق ثاني يستغل محاولة',{...ok,'tcx/Q':q({drv:'E',dn:'e'})},'E',['tcx/Q','up',{st:'paid',m:'p'}],['tcm/K','up',{bal:16000,lx:'Q'}],['tcp/K','up',{n:0,g:''}],[day,'set',{s:4000,lx:'Q'}],['tcr/K_E','set',{at,lx:'Q'}],['drivers/E','up',{cr:9000,tx:'Q'}]);
+T(false,'بدون تسجيل حد اليوم',ok,'D',...pay().filter(x=>x[0]!==day));
+T(false,'عبر حد اليوم',{...ok,[day]:{s:8000,lx:'z'}},'D',...pay().map(x=>x[0]===day?[day,'set',{s:12000,lx:'Q'}]:x));
+T(false,'تصغير حد اليوم',{...ok,[day]:{s:8000,lx:'z'}},'D',...pay());
+T(true,'ثاني دفعة ضمن الحد',{...ok,[day]:{s:6000,lx:'z'}},'D',...pay().map(x=>x[0]===day?[day,'set',{s:10000,lx:'Q'}]:x));
+T(false,'خصم بدون ما يفرغ الرمز',ok,'D',...pay().filter(x=>x[0]!=='tcp/K'));
+T(false,'بدون خصم من البطاقة',ok,'D',...pay().filter(x=>x[0]!=='tcm/K'));
+T(false,'يدفع مرتين',{...ok,'tcx/Q':q({st:'paid',m:'p'})},'D',...pay());
+T(true,'مربوطة: نفس السايق برحلة ثانية بنفس اليوم',{...ok,'tcr/K_D':{at:ts(T0-36e5),lx:'z'}},'D',...pay().filter(x=>x[0]!=='tcr/K_D'));
+{const g0={...b,'tcx/Z':q({card:'G',ser:'M1-02',u:'',v:4000,com:600}),'tcp/G':w(b['tcp/G'],{n:1,g:'1111',by:'D',at})},gp=[['tcx/Z','up',{st:'paid',m:'p'}],['tcm/G','up',{bal:1000,lx:'Z'}],['tcp/G','up',{n:0,g:''}],['tcs/G_'+D0,'set',{s:4000,lx:'Z'}],['tcr/G_D','set',{at,lx:'Z'}],['drivers/D','up',{cr:11400,tx:'Z'}]];T(true,'بدون موبايل: دفع بالرمز',g0,'D',...gp);T(false,'بدون موبايل: نفس السايق مرتين',{...g0,'tcr/G_D':{at:ts(T0-36e5),lx:'z'}},'D',...gp);T(true,'بعد ١٣ ساعة',{...g0,'tcr/G_D':{at:ts(T0-13*36e5),lx:'z'}},'D',...gp);T(false,'بدون ما يسجل نفسه',g0,'D',...gp.filter(x=>x[0]!=='tcr/G_D'))}
+const NP=x=>({...x,'tc/K':w(b['tc/K'],{np:true})});T(false,'سايق حافظ الرقم والسري والبطاقة بالموافقة بس',NP(ok),'D',...pay());T(false,'يجرب الرقم السري وهي بالموافقة بس',NP(d),'D',tr('4321'));T(true,'الموافقة من التطبيق تشتغل',NP(d),'C',['tcx/Q','up',{st:'ok'}],['tcm/K','up',{bal:16000,lx:'Q'}]);T(true,'صاحبها يغير طريقة الدفع',NP(b),'C',['tc/K','up',{np:false}]);T(false,'السايق يغير طريقة الدفع',NP(b),'D',['tc/K','up',{np:false}]);
+const c={card:'K',ser:'M1-01',v:5000,by:'X',nm:'x',at,k:'ag',cm:100};
+T(true,'وكيل يشحن',b,'X',['tcc/Z','set',c],['tcm/K','up',{bal:25000,lx:'Z'}],['agents/X','up',{bal:25100,lx:'Z'}],['upin/X','up',{n:0,g:''}]);
+T(false,'وكيل يشحن بدون خصم منه',b,'X',['tcc/Z','set',c],['tcm/K','up',{bal:25000,lx:'Z'}]);
+T(false,'وكيل يشحن أكثر من المسجل',b,'X',['tcc/Z','set',c],['tcm/K','up',{bal:45000,lx:'Z'}],['agents/X','up',{bal:25100,lx:'Z'}]);
+T(false,'بطاقتين بخصم واحد',b,'X',['tcc/Z','set',c],['tcm/K','up',{bal:25000,lx:'Z'}],['tcm/G','up',{bal:10000,lx:'Z'}],['agents/X','up',{bal:25100,lx:'Z'}]);
+T(false,'وكيل موقوف',{...b,'agents/X':w(b['agents/X'],{on:false})},'X',['tcc/Z','set',c],['tcm/K','up',{bal:25000,lx:'Z'}],['agents/X','up',{bal:25100,lx:'Z'}]);
+T(false,'بطاقة عامة فوق حدها',b,'X',['tcc/Z','set',w(c,{card:'G',ser:'M1-02',v:6000,cm:120})],['tcm/G','up',{bal:11000,lx:'Z'}],['agents/X','up',{bal:24120,lx:'Z'}]);
+T(false,'بطاقة خاصة فوق حدها',{...b,'tcm/K':{bal:48000,lx:''}},'X',['tcc/Z','set',c],['tcm/K','up',{bal:53000,lx:'Z'}],['agents/X','up',{bal:25100,lx:'Z'}]);
+T(false,'الزبون يشحن نفسه',b,'C',['tcm/K','up',{bal:40000,lx:'Z'}]);T(false,'الوكيل يزيد رصيده',b,'X',['agents/X','up',{bal:99999,lx:'Z'}]);
+T(false,'يسوي نفسه وكيل',b,'C',['agents/C','set',{nm:'c',bal:9e4,on:true,lx:''}]);
+T(true,'صاحبها يغير الرمز',b,'C',['tcp/K','up',{c:'9999',n:0,g:''}]);T(false,'غيره يغير الرمز',b,'D',['tcp/K','up',{c:'9999',n:0,g:''}]);
+T(true,'صاحبها يوقفها',b,'C',['tc/K','up',{st:'own'}]);T(false,'يرجعها بنفسه',{...b,'tc/K':w(b['tc/K'],{st:'off'})},'C',['tc/K','up',{st:'on'}]);
+T(false,'ياخذ بطاقة عامة لنفسه',b,'C',['tc/G','up',{u:'C'}]);T(true,'المدير يشحن',b,'A',['tcm/K','up',{bal:40000,lx:'z'}],['tcc/z','set',w(c,{k:'ad',by:'A'})]);
+console.log("");import{check}from'./rules.mjs';const rd=(p,u)=>check(R,{path:p,op:'get',uid:u,email:'',before:b,after:b,now:T0});
+for(const[p,u,x]of[['tcp/K','D',0],['tcm/K','D',0],['tcp/K','X',0],['tcm/K','X',1],['tcm/K','C',1],['tcp/K','C',1],['tcm/K','F',0],['tc/K','D',1],['tcp/G','X',0]]){const r=rd(p,u).ok;if(r!==!!x)bad.push(p+u);console.log(r===!!x?'✓':'✗','قراءة',p,u,r)}
+console.log('مشاكل:',bad.length,bad);
