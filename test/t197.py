@@ -26,7 +26,7 @@ with P() as p:
         ck(k+' يفتح الواتساب',g.get_attribute('#shs [data-shw]','href').startswith('https://wa.me/?text=%') and g.get_attribute('#shs [data-shw]','target')=='_blank')
         ck(k+' العرض',wide(g)<=390 and g.evaluate("document.querySelector('#shs>div').getBoundingClientRect().bottom<=innerHeight+1"));g.screenshot(path=S+k+'.png')
         g.click('#shs [data-a=shot]');g.wait_for_timeout(300);q=g.evaluate('window.__sh');ck(k+' تطبيق ثاني: النص والرابط',q.get('url')=='https://banat-taxi.pages.dev/i/'+code and code in q['text'] and 'https://banat' not in q['text'],q);ck(k+' انسدت',g.locator('#shs').count()==0)
-        g.locator('#v [data-a=invite]').first.click();g.wait_for_selector('#shs');g.click('#shs [data-a=shcp]');g.wait_for_timeout(300);ck(k+' النسخ',g.evaluate('window.__cp')==t and 'انتسخت' in toast(g))
+        g.locator('#v [data-a=invite]').first.click();g.wait_for_selector('#shs');g.click('#shs [data-a=shcp]');g.wait_for_timeout(300);ck(k+' النسخ',g.evaluate('window.__cp')==t and 'تم نسخ الرسالة' in toast(g))
         g.locator('#v [data-a=invite]').first.click();g.wait_for_selector('#shs');g.keyboard.press('Escape');ck(k+' Esc',g.locator('#shs').count()==0)
         g.locator('#v [data-a=invite]').first.click();g.wait_for_selector('#shs');g.mouse.click(190,20);g.wait_for_timeout(200);ck(k+' الضغط برة',g.locator('#shs').count()==0)
         g.locator('#v [data-a=invite]').first.click();g.wait_for_selector('#shs')

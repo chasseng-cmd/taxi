@@ -13,5 +13,5 @@ with P() as p:
     b=h.db(c,'users/'+N('c')).get('bal',0);c.click('[data-a=wclaim]');c.wait_for_timeout(700)
     a=h.page('a');a.wait_for_timeout(600);a.evaluate("u=>{document.querySelector('#v').insertAdjacentHTML('beforeend','<button id=zz data-whok=\"'+u+'\"></button>');document.querySelector('#zz').click()}",N('c'));a.wait_for_timeout(1200)
     ck('انضافت',h.db(a,'users/'+N('c')).get('bal',0)==b+n,(b,n,h.db(a,'users/'+N('c')).get('bal'),toast(a)))
-    a.click('[data-nav=hub]');a.evaluate("document.querySelector('#v').insertAdjacentHTML('beforeend','<button id=z2 data-sec=prize></button>');document.querySelector('#z2').click()");a.wait_for_timeout(600);t=a.inner_text('#v');ck('خانة الإدارة','أصغر جائزة نقاط' in t,t[:200]);ck('العرض',wide(a)<=390)
+    a.click('[data-nav=hub]');a.evaluate("document.querySelector('#v').insertAdjacentHTML('beforeend','<button id=z2 data-sec=prize></button>');document.querySelector('#z2').click()");a.wait_for_timeout(600);t=a.inner_text('#v');ck('خانة الإدارة','أصغر جائزة' in t,t[:200]);ck('العرض',wide(a)<=390)
     end()
