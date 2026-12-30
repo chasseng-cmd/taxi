@@ -1,11 +1,11 @@
 /*v167*//* كارتات التعبئة: صفحة A4 بيها ١٠ كارتات. خفيفة الحبر، ومكان الشطب ثابت ٦٠×١٠ ملم */
-const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),FC='Cairo, Tahoma, sans-serif',F='TKD, '+FC,ft=s=>/[A-Za-z]/.test(s)?FC:F,tkd=()=>Promise.all(['500','800'].map(w=>document.fonts.load(w+' 30px TKD','1'))),ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* دائرة نوع الكارت: دائم أو مؤقت */
 const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};
-export async function cardsPdf(L,v,kd){const M=kd==='d'?'#142F59':'#8a1538',NM=kd==='d'?'كارت السائق':kd==='c'?'كارت الزبون':'كارت مشوار ورقي';try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
+export async function cardsPdf(L,v,kd){const M=kd==='d'?'#142F59':'#8a1538',NM=kd==='d'?'كارت السائق':kd==='c'?'كارت الزبون':'كارت مشوار ورقي';try{await tkd();await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
  const logo=await load('icon-192.png?v=4'),qr=await load('qr.png'),out=[];
  for(let p=0;p<L.length;p+=10){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
+  const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${ft(s)}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
   L.slice(p,p+10).forEach((k,i)=>{const w=88,h=54,X=(210-2*w-6)/2+(i%2)*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-4;x.save();x.strokeStyle=kd?M:'#d79a1e';x.lineWidth=(kd?.6:.35)*K;x.beginPath();x.roundRect(X*K,Y*K,w*K,h*K,3*K);x.stroke();
    if(logo)x.drawImage(logo,(R-11)*K,(Y+3)*K,11*K,11*K);t('تكسي مشوار بنات',R-13,Y+6.4,3.5,800);t(NM,R-13,Y+12,kd?4.6:3,kd?900:600,'right',kd?M:'#2b0b17');t(ar(v),X+5,Y+7,6.8,900,'left',M,'ltr');badge(x,'مؤقت',(X+35)*K,(Y+9)*K,6.3*K,false,3.7*K);t('دينار',X+5,Y+13.4,3.2,700,'left',M);
    x.setLineDash([1.6*K,1*K]);x.strokeStyle=M;x.strokeRect((X+14)*K,(Y+18)*K,60*K,10*K);x.setLineDash([]);t(k.c.replace(/(\d{4})(?=\d)/g,'$1 '),X+44,Y+23.2,5.6,800,'center','#111','ltr');
@@ -19,10 +19,10 @@ function wrap(out){const enc=new TextEncoder(),o=[],off=[];let len=0;const put=v
  const at=len,k=3+out.length*3;put(`xref\n0 ${k}\n0000000000 65535 f \n`);for(let i=1;i<k;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer<</Size ${k}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);return new Blob(o,{type:'application/pdf'})}
 
 /* صورة الكارت الإلكتروني: تنرسل بالواتساب وبيها الرمز */
-export async function ecardPng({c,v,name,ph,ser}){try{await Promise.all(['900 90px','800 40px','600 30px'].map(f=>document.fonts.load(f+' Cairo','نص ١')))}catch(e){}
+export async function ecardPng({c,v,name,ph,ser}){try{await tkd();await Promise.all(['900 90px','800 40px','600 30px'].map(f=>document.fonts.load(f+' Cairo','نص ١')))}catch(e){}
  const logo=await load('icon-192.png?v=4'),W=1080,H=900,n=document.createElement('canvas');n.width=W;n.height=H;const x=n.getContext('2d');x.fillStyle='#faf4f5';x.fillRect(0,0,W,H);
  x.save();x.beginPath();x.roundRect(40,40,1000,820,54);x.clip();const g=x.createLinearGradient(40,40,1040,860);g.addColorStop(0,'#a01a45');g.addColorStop(1,'#55082a');x.fillStyle=g;x.fillRect(40,40,1000,820);x.strokeStyle='#ffc44d26';x.lineWidth=70;x.beginPath();x.arc(150,820,280,0,7);x.stroke();x.restore();
- const t=(s,X,Y,z,w,col='#fff',al='right',dir='rtl')=>{x.font=`${w} ${z}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X,Y)};
+ const t=(s,X,Y,z,w,col='#fff',al='right',dir='rtl')=>{x.font=`${w} ${z}px ${ft(s)}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X,Y)};
  if(logo){x.save();x.beginPath();x.roundRect(866,88,126,126,30);x.clip();x.drawImage(logo,866,88,126,126);x.restore()}
  t('تكسي مشوار بنات',838,128,50,800);t('كارت مشوار إلكتروني',838,186,32,600,'#ffdb91');badge(x,'مؤقت',165,160,82,false,46);t(ar(v),992,320,132,900,'#ffd270','right','ltr');const w=x.measureText(ar(v)).width;t('دينار',992-w-28,340,46,800);
  x.fillStyle='#fff';x.beginPath();x.roundRect(88,440,904,170,30);x.fill();t('رمز الكارت',W/2,474,28,600,'#7a5260','center');t(c.replace(/(\d{4})(?=\d)/g,'$1 '),W/2,548,76,800,'#35071a','center','ltr');
@@ -31,10 +31,10 @@ export async function ecardPng({c,v,name,ph,ser}){try{await Promise.all(['900 90
  return new Promise(r=>n.toBlob(r,'image/png'))}
 
 /* بطاقة المشوار: صفحة الوجه (باركود ورقم)، وبعدها صفحة الظهر (الرقم السري تحت الحك) */
-export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','800 40px','600 20px'].map(f=>document.fonts.load(f+' Cairo','نص')))}catch(e){}
+export async function tcPdf(L,{url,tel,ig}){try{await tkd();await Promise.all(['900 40px','800 40px','600 20px'].map(f=>document.fonts.load(f+' Cairo','نص')))}catch(e){}
  const logo=await load('icon-192.png?v=4'),out=[],w=86,h=54,m='#8a1538',P='#fff';
  for(let p=0;p<L.length;p+=10)for(const back of[false,true]){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=P;x.fillRect(0,0,W,H);
-  const t=(s,X,Y,z,b=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${b} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)},rr=(X,Y,a,b,r)=>{x.beginPath();x.roundRect(X*K,Y*K,a*K,b*K,r*K)};
+  const t=(s,X,Y,z,b=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${b} ${z*K}px ${ft(s)}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)},rr=(X,Y,a,b,r)=>{x.beginPath();x.roundRect(X*K,Y*K,a*K,b*K,r*K)};
   L.slice(p,p+10).forEach((k,i)=>{const col=back?1-i%2:i%2,X=(210-2*w-6)/2+col*(w+6),Y=8+(i/2|0)*(h+2.5),R=X+w-5;x.save();x.lineWidth=.4*K;x.strokeStyle='#d79a1e';rr(X,Y,w,h,3.2);x.stroke();
    if(!back){x.save();rr(X,Y,w,h,3.2);x.clip();x.strokeStyle='#d79a1e';x.lineWidth=.5*K;for(const r of[15,18,21]){x.beginPath();x.arc((X+w)*K,(Y+h+6)*K,r*K,0,7);x.stroke()}x.restore();
     if(logo)x.drawImage(logo,(R-12)*K,(Y+4.5)*K,12*K,12*K);badge(x,'دائم',(R-21)*K,(Y+10.5)*K,6.6*K,true,4.4*K);
