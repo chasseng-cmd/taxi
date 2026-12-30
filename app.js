@@ -83,7 +83,7 @@ let mode='a';const adm=()=>isAdmin&&mode==='a';
 let db,auth,U=null,me=null,isAdmin=false,isFull=false,isH=false,cfg=DEF,D=null,T=null,view='',subs=[],pick=null,dest=null,route=null,sel={from:'حي الأمير',to:'المناذرة',pay:'c',want:''},reg=null;
 let pos=null,watch=null,online=false,lastPush=0,offerTimer=0,wake=null,hist=[],A={drivers:[],active:[],support:[],live:[],wait:[],due:[],users:null,q:''};
 /* نسخة متجر گوگل: التطبيق المنزل من المتجر يفتح بـ ?app=play. ما بيها تحويل بين الناس ولا سلفة ولا دولاب، والموقع يبقى مثل ما هو */
-const ST=(()=>{const q=/[?&]app=play\b/.test(location.search)||document.referrer.startsWith('android-app://com.banattaxi.app');try{if(q)localStorage.play=sessionStorage.play='1';return q||sessionStorage.play==='1'||localStorage.play==='1'&&/Android/i.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches}catch(e){return q}})();
+const ST=(()=>{const q=/[?&]app=play\b/.test(location.search)||document.referrer.startsWith('android-app://com.banattaxi.app');try{if(q)localStorage.play=sessionStorage.play='1';return q||sessionStorage.play==='1'&&!/iPhone|iPad|iPod/.test(navigator.userAgent)||localStorage.play==='1'&&/Android/i.test(navigator.userAgent)&&matchMedia('(display-mode: standalone)').matches}catch(e){return q}})();
 /* زرين بالإدارة لنسخة گوگل، ومطفيات من البداية: gpl.mv التحويل والإهداء بين الناس، gpl.wd سحب الزبون. السائق يسحب أجوره دائماً */
 const noM=()=>ST&&!cfg.gpl?.mv,noW=()=>ST&&me?.role!=='d'&&!isAdmin&&!cfg.gpl?.wd,noP=()=>pgH('محفظتي','<p>هاي الخدمة مو موجودة هسه.</p>');
 /* الإعدادات اللي تنطفي بنسخة المتجر. وقت الحفظ يرجع الأصل، حتى إعدادات الموقع ما تتغير */

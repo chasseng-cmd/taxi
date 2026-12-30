@@ -58,4 +58,6 @@ with P() as p:
     # نفس الموبايل: تطبيق مثبت على أندرويد يبقى نسخة متجر حتى إذا انفتح من إشعار
     for ua,sm,w in(('Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile',True,0),('Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile',False,1),('Mozilla/5.0 (iPhone)',True,1)):
         h=H(p,mk());h.x.add_init_script("Object.defineProperty(navigator,'userAgent',{get:()=>%r});localStorage.play='1';%s"%(ua,"const m=matchMedia.bind(window);window.matchMedia=q=>q.includes('standalone')?{matches:true,addEventListener(){},addListener(){}}:m(q)" if sm else ''));c=h.page('c');c.evaluate("document.querySelector('[data-nav=acc]').click()");c.wait_for_timeout(400);ck(f'{ua[13:27]} مثبت={sm}',c.locator('.mny [data-pg=snd]').count()==w);h.b.close()
+    # آيفون: ماكو نسخة گوگل للآيفون، فالعلامة ما تبقى بعد الرجوع للرابط العادي
+    h=H(p,mk());h.x.add_init_script("Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Safari/604.1'});sessionStorage.u='%s'"%I('c'));g=h.x.new_page();g.goto('https://app.test/?app=play');g.wait_for_timeout(1500);g.goto('https://app.test/');g.wait_for_timeout(1500);ck('آيفون: الرابط العادي يرجع موقع',sq(g)==[1,1,1,0],sq(g));h.b.close()
     end()
