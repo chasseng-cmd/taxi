@@ -280,7 +280,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
@@ -489,9 +489,30 @@ service cloud.firestore {
         && now().get('reg', '') is string && now().get('reg', '').size() <= 200000 && now().at == request.time;
     }
 
+    // المتاحين بثلاث مجموعات: live للسواق، و lf و la للسايقات حسب اختيارهن
+    function okc() { return !exists(/databases/$(database)/documents/config/main)
+      || (get(usr(uid())).data.role == 'c' && get(usr(uid())).data.get('off', false) != true
+        && (get(/databases/$(database)/documents/config/main).data.get('verOn', true) != true
+          || get(usr(uid())).data.get('ver', '') == get(usr(uid())).data.phone)); }
+    function okf() { return okc() && get(usr(uid())).data.g == 'f'; }
+    function spot() { return now().keys().hasOnly(['card', 'lat', 'lng', 'at']) && now().lat is number && now().lng is number
+      && now().at == request.time && now().card == (me().payTo != ''); }
+    match /lf/{id} {
+      allow get: if signed() && (uid() == id || okf() || admin() || helper());
+      allow list: if signed() && (okf() || admin() || helper());
+      allow create, update: if signed() && uid() == id && active() && me().fem == true && me().get('fw', true) != false && spot();
+      allow delete: if signed() && (uid() == id || admin() || hp('drv'));
+    }
+    match /la/{id} {
+      allow get: if signed() && (uid() == id || okc() || admin() || helper());
+      allow list: if signed() && (okc() || admin() || helper());
+      allow create, update: if signed() && uid() == id && active() && me().fem == true && me().get('fw', true) == false && spot();
+      allow delete: if signed() && (uid() == id || admin() || hp('drv'));
+    }
+
     match /live/{id} {
       allow read: if signed();
-      allow create, update: if signed() && uid() == id && active()
+      allow create, update: if signed() && uid() == id && active() && me().fem != true
         && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at', 'fw'])
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
@@ -638,10 +659,20 @@ service cloud.firestore {
     // دليل السواق اللي يستقبلون حجوزات: السايق يضيف نفسه بنفسه
     match /dir/{id} {
       allow read: if signed();
-      allow create, update: if signed() && uid() == id && me().ok == 1
+      allow create, update: if signed() && uid() == id && me().ok == 1 && me().fem != true
         && now().keys().hasOnly(['name', 'car', 'fem', 'photo', 'rat', 'n', 'at']) && now().name == me().name && now().car == me().car
-        && now().fem == me().fem && ((me().fem == true && now().photo == '') || (me().fem != true && now().photo == me().get('photo', ''))) && now().rat is number && now().n is int;
+        && now().fem == me().fem && now().photo == me().get('photo', '') && now().rat is number && now().n is int;
       allow delete: if signed() && (uid() == id || admin() || hp('drv'));
+    }
+    // دليل السايقات، للزبونات بس
+    match /dirf/{id} {
+      allow get: if signed() && (uid() == id || okf() || admin());
+      allow list: if signed() && (okf() || admin());
+      allow create, update: if signed() && uid() == id && me().ok == 1 && me().fem == true
+        && now().keys().hasOnly(['name', 'car', 'fem', 'photo', 'rat', 'n', 'at']) && now().name == me().name && now().car == me().car
+        && now().fem == true && now().photo == '' && now().rat is number && now().n is int;
+      allow write: if admin();
+      allow delete: if signed() && (uid() == id || hp('drv'));
     }
 
     // الحجز المسبق
