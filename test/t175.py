@@ -16,7 +16,7 @@ with P() as p:
     H.keep=True;h=H(p,db);c=h.page('c');c.wait_for_timeout(1200);c.evaluate("0");c.click('[data-nav=acc]');c.wait_for_timeout(500);print(c.locator('[data-pg=tree]').count())
     c.evaluate("document.querySelector('[data-pg=tree]').click()");c.wait_for_timeout(600);c.click('.sqt.me');c.wait_for_timeout(300);t=c.inner_text('.sqb');print(t);ck('شهر قديم ما ينحسب','٠ تك' in c.inner_text('.sqt.me'),t);ck('المجموع','١٦٠' in t);ck('المستويات','المستوى ١' in t)
     a=h.page('a');a.wait_for_timeout(3500);x=h.db(a,'team/'+C);print(x);
-    # نسبة ٩٠٠: السايق مستوى ١ = ٤٥، الزبون مستوى ٢ = ٣٦
-    ck('التسوية',x['m']['k']==mk and x['m']['n']==81 and x['m']['c']==1 and x['m']['p'][D]==45 and x['m']['p'][M]==36 and x['p'][D]==165 and x['p'][M]==76,x);ck('السايق دعى مهند',h.db(a,'team/'+D)['m']['n']==45,h.db(a,'team/'+D))
+    # نسبة ٩٠٠: السائق مستوى ١ = ٤٥، الزبون مستوى ٢ = ٣٦
+    ck('التسوية',x['m']['k']==mk and x['m']['n']==81 and x['m']['c']==1 and x['m']['p'][D]==45 and x['m']['p'][M]==36 and x['p'][D]==165 and x['p'][M]==76,x);ck('السائق دعى مهند',h.db(a,'team/'+D)['m']['n']==45,h.db(a,'team/'+D))
     c.wait_for_timeout(800);t=c.inner_text('.sqb');ck('تحدث وحده','٨١' in t and '٢٤١' in t,t);c.evaluate("document.getElementById('toast').style.display='none';scrollTo(0,0)");c.wait_for_timeout(200);c.screenshot(path='/tmp/wn/tree.png');ck('عرض',wide(c)<=390)
     db2=None;end()

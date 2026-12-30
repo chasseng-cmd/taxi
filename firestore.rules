@@ -79,7 +79,7 @@ service cloud.firestore {
           || (resource != null && now().s == resource.data.s + getAfter(mvp(now().lx)).data.v));
     }
 
-    // cc زبون لزبون، cd زبون لسايق، dd سايق لسايق، dc سايق لزبون، pp نقاط
+    // cc زبون لزبون، cd زبون لسائق، dd سائق لسائق، dc سائق لزبون، pp نقاط
     match /mv/{id} {
       allow read: if signed() && (resource.data.fr == uid() || resource.data.to == uid() || admin());
       // رقم التحويل يبدي بـ m_ ورقم الرحلة ما يبدي بيه: خصم واحد ما يغطي عمليتين
@@ -162,7 +162,7 @@ service cloud.firestore {
           || (resource != null && now().s == resource.data.s + getAfter(tcx(now().lx)).data.v));
     }
 
-    // نفس السايق ما يسحب بالرقم السري من نفس البطاقة إلا مرة كل ١٢ ساعة
+    // نفس السائق ما يسحب بالرقم السري من نفس البطاقة إلا مرة كل ١٢ ساعة
     match /tcr/{id} {
       allow get: if signed() && (id.split('_')[1] == uid() || admin());
       allow list, delete: if admin();
@@ -209,7 +209,7 @@ service cloud.firestore {
           || (now().com == 0 && get(trip()).data.offer == uid() && get(trip()).data.status in ['done', 'closed']
             && get(trip()).data.paid in ['no', 'claimed', 'cash'] && now().v <= get(trip()).data.fare
             && (now().u == '' || (get(trip()).data.cust == now().u && get(trip()).data.status == 'done'))));
-      // الزبون يدفع لسايق رحلته من بطاقته المربوطة
+      // الزبون يدفع لسائق رحلته من بطاقته المربوطة
       allow create: if now().st == 'ok' && now().card != '' && signed() && open() && now().keys().hasOnly(['card', 'ser', 'drv', 'dn', 'v', 'com', 'st', 'm', 'at', 'u'])
         && now().u == uid() && now().m == '' && now().com == 0 && now().at == request.time
         && get(tcd(now().card)).data.u == uid() && get(tcd(now().card)).data.st == 'on' && now().ser == get(tcd(now().card)).data.ser
@@ -217,7 +217,7 @@ service cloud.firestore {
         && now().drv == get(trip()).data.offer && now().dn == get(trip()).data.drv.name
         && now().v is int && now().v == get(trip()).data.fare - get(trip()).data.get('disc', 0) && now().v > 0
         && getAfter(tcm(now().card)).data.lx == id && getAfter(tcm(now().card)).data.bal == get(tcm(now().card)).data.bal - now().v;
-      // أجرة الرحلة من رصيد الحساب: يدفعها الزبون من موبايله، أو يكتب رقمه السري على موبايل سايق رحلته
+      // أجرة الرحلة من رصيد الحساب: يدفعها الزبون من موبايله، أو يكتب رقمه السري على موبايل سائق رحلته
       function acc(n, t) { return n.keys().hasOnly(['card', 'ser', 'drv', 'dn', 'v', 'com', 'st', 'm', 'at', 'u']) && n.card == ''
         && n.ser == '' && n.com == 0 && n.at == request.time && n.u == t.cust && t.status == 'done' && t.paid in ['no', 'claimed', 'cash']
         && n.drv == t.offer && n.dn == t.drv.name && n.v is int && n.v > 0 && n.v == t.fare - t.get('disc', 0)
@@ -266,7 +266,7 @@ service cloud.firestore {
         && getAfter(agent()).data.lx == id && getAfter(agent()).data.bal == get(agent()).data.bal - now().v + now().cm; }
       function dv() { return /databases/$(database)/documents/drivers/$(request.resource.data.drv); }
       allow read: if signed() && (resource.data.by == uid() || resource.data.get('drv', '') == uid() || admin());
-      // شحن رصيد سايق من الوكيل
+      // شحن رصيد سائق من الوكيل
       allow create: if now().k == 'dr' && signed() && open() && now().keys().hasOnly(['card', 'ser', 'v', 'by', 'nm', 'at', 'k', 'cm', 'drv', 'dn'])
         && now().card == '' && now().ser == '' && now().drv is string && now().drv != uid() && sold()
         && pinOk(uid()) && now().cm == math.floor(now().v * rt('agD', 5) / 100) && now().dn == get(dv()).data.name && getAfter(dv()).data.tp == id;
@@ -397,7 +397,7 @@ service cloud.firestore {
         || (k.hasOnly(['cb', 'rx']) && n.rx is string && r.role == 'c'
         && !exists(tcc(n.rx)) && tcr1().k == 'lk' && tcr1().by == id && n.cb == cb() - tcr1().v)); }
       function oth(k, n, r) { return (
-        // باقي كارت الزبون اللي كتبه السايق على الرحلة
+        // باقي كارت الزبون اللي كتبه السائق على الرحلة
         (k.hasOnly(['cd', 'gl']) && n.gl is string
         && get(card()).data.st == 'new' && getAfter(card()).data.st == 'used' && getAfter(card()).data.by == id
         && getAfter(card()).data.get('dv', '') == uid() && getAfter(tcx(getAfter(card()).data.tr)).data.u == id
@@ -483,17 +483,17 @@ service cloud.firestore {
             && getAfter(gf()).data.status in ['ok', 'back'] && getAfter(gf()).data.by == id
             && n.cr == r.get('cr', 0) + get(gf()).data.amt)))); }
       function oth(k, n, r) { return (
-        // الوكيل يشحن رصيد السايق
+        // الوكيل يشحن رصيد السائق
         (k.hasOnly(['cr', 'tp']) && n.tp is string && r.ok == 1
         && !exists(tcc(n.tp)) && existsAfter(tcc(n.tp)) && getAfter(tcc(n.tp)).data.k == 'dr' && getAfter(tcc(n.tp)).data.drv == id
         && getAfter(tcc(n.tp)).data.by == uid()
         && n.cr == r.get('cr', 0) + getAfter(tcc(n.tp)).data.v)
-        // تحويل من سايق ثاني
+        // تحويل من سائق ثاني
         || (k.hasOnly(['cr', 'tp']) && n.tp is string && r.ok == 1
         && !exists(mvp(n.tp)) && existsAfter(mvp(n.tp)) && getAfter(mvp(n.tp)).data.k in ['dd', 'cd'] && getAfter(mvp(n.tp)).data.to == id
         && getAfter(mvp(n.tp)).data.fr == uid() && n.cr == r.get('cr', 0) + getAfter(mvp(n.tp)).data.v)
-        // أجرة رحلته، كتب الزبون رقمه السري على موبايل السايق
-        // أجرة اندفعت بكارت باسم سايق: تنخصم من رصيده، وهدية التسجيل ما تنصرف
+        // أجرة رحلته، كتب الزبون رقمه السري على موبايل السائق
+        // أجرة اندفعت بكارت باسم سائق: تنخصم من رصيده، وهدية التسجيل ما تنصرف
         || (k.hasOnly(['cr', 'mx']) && n.mx is string && r.ok == 1 && ow() == 0
         && !exists(tcx(n.mx)) && getAfter(tcx(n.mx)).data.u == id && getAfter(tcx(n.mx)).data.m == 'c'
         && getAfter(tcx(n.mx)).data.drv == uid() && n.cr is int && n.cr >= rt('crG', 0)
@@ -515,7 +515,7 @@ service cloud.firestore {
         && now().get('reg', '') is string && now().get('reg', '').size() <= 200000 && now().at == request.time;
     }
 
-    // المتاحين بثلاث مجموعات: live للسواق، و lf و la للسايقات حسب اختيارهن
+    // المتاحين بثلاث مجموعات: live للسواق، و lf و la للسائقات حسب اختيارهن
     function okc() { return !exists(/databases/$(database)/documents/config/main)
       || (get(usr(uid())).data.role == 'c' && get(usr(uid())).data.get('off', false) != true
         && (get(/databases/$(database)/documents/config/main).data.get('verOn', true) != true
@@ -619,7 +619,7 @@ service cloud.firestore {
             && getAfter(mine()).data.cd == get(mine()).data.get('cd', 0) + resource.data.v)
           || (now().to == 'd' && getAfter(car()).data.gl == id
             && getAfter(car()).data.cr == get(car()).data.get('cr', 0) + resource.data.v)));
-      // الزبون موبايله طافي: السايق يكتب كارته على رحلة خلصانة. الأجرة للسايق، والباقي لمحفظة الزبون
+      // الزبون موبايله طافي: السائق يكتب كارته على رحلة خلصانة. الأجرة للسائق، والباقي لمحفظة الزبون
       allow update: if signed() && open() && resource.data.st == 'new' && now().st == 'used'
         && ch().hasOnly(['st', 'by', 'name', 'to', 'ut', 'tr', 'dv']) && now().dv == uid() && now().to == 'c' && now().ut == request.time
         && resource.data.get('kd', 'c') == 'c' && !('ph' in resource.data) && now().tr is string
@@ -682,7 +682,7 @@ service cloud.firestore {
         && ((now().w == 'c' && tr().cust == uid() && !(now().k in ['sus', 'dcx', 'ns', 'np'])) || (now().w == 'd' && tr().offer == uid() && now().k in ['sus', 'dcx', 'ns', 'np']));
     }
 
-    // دليل السواق اللي يستقبلون حجوزات: السايق يضيف نفسه بنفسه
+    // دليل السواق اللي يستقبلون حجوزات: السائق يضيف نفسه بنفسه
     match /dir/{id} {
       allow read: if signed();
       allow create, update: if signed() && uid() == id && me().ok == 1 && me().fem != true
@@ -690,7 +690,7 @@ service cloud.firestore {
         && now().fem == me().fem && now().photo == me().get('photo', '') && now().rat is number && now().n is int;
       allow delete: if signed() && (uid() == id || admin() || hp('drv'));
     }
-    // دليل السايقات، للزبونات بس
+    // دليل السائقات، للزبونات بس
     match /dirf/{id} {
       allow get: if signed() && (uid() == id || okf() || admin());
       allow list: if signed() && (okf() || admin());
@@ -719,7 +719,7 @@ service cloud.firestore {
         && now().fare is number && now().fare >= 250 && now().fare <= 1000000 && fpc(now(), cf())
         && (now().want == '' || now().want in ['m', 'f'])
         && (now().com == rt('com', 0));
-      // السايق: يقبل، يعتذر، يأكد، يبدي
+      // السائق: يقبل، يعتذر، يأكد، يبدي
       allow update: if signed() && same() && me().ok == 1 && b().st == 'new' && b().drv in ['', uid()] && b().cust != uid()
         && ((now().st == 'ok' && now().by == uid() && now().drv == b().drv && now().sure == false && now().nx == b().nx
             && now().dv.name == me().name && now().dv.plate == me().plate && now().dv.car == me().car && now().dv.fem == me().fem
@@ -730,14 +730,14 @@ service cloud.firestore {
         && ((ch().hasOnly(['sure']) && now().sure == true)
           || (same() && now().st == 'new' && now().by == '' && now().drv == '' && now().dv == null && now().sure == false && now().nx == b().nx + 1)
           || (ch().hasOnly(['st']) && now().st == 'done' && existsAfter(/databases/$(database)/documents/trips/$(id))));
-      // الزبون: يلغي، يحولها للكل، يبلغ إن السايق ما إجا
+      // الزبون: يلغي، يحولها للكل، يبلغ إن السائق ما إجا
       allow update: if signed() && b().cust == uid() && b().st in ['new', 'ok', 'no']
         && ((ch().hasOnly(['st']) && (now().st == 'cancel' || (now().st == 'miss' && b().st == 'ok' && b().when < request.time)))
           || (same() && now().st == 'new' && now().by == '' && now().drv == '' && now().dv == null && now().sure == false && now().nx == b().nx));
       allow update, delete: if admin();
     }
 
-    // رقم التواصل بالحجز: يشوفه السايق اللي قبل الحجز بس
+    // رقم التواصل بالحجز: يشوفه السائق اللي قبل الحجز بس
     match /bkp/{id} {
       function bk() { return /databases/$(database)/documents/bk/$(id); }
       allow get: if signed() && (get(bk()).data.cust == uid() || (get(bk()).data.by == uid() && get(bk()).data.st in ['ok', 'done']) || admin());
@@ -746,7 +746,7 @@ service cloud.firestore {
     }
 
     match /trips/{id} {
-      // السايقة مخيرة: ما تقبل طلب رجل إلا إذا اختارت النساء والرجال (acc)
+      // السائقة مخيرة: ما تقبل طلب رجل إلا إذا اختارت النساء والرجال (acc)
       function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
       function cfg() { return /databases/$(database)/documents/config/main; }
       function chat(w, o, n, k) { return k.hasOnly(['msgs']) && o.status in ['acc', 'here'] && msg(w, o.msgs, n.msgs, o.msgs.size()); }
@@ -782,7 +782,7 @@ service cloud.firestore {
         && ('wl' in now() || !('wc' in now()))
         && (!paidUp(now()) || (dsc(now(), rt('dsM', 100), get(mine()).data, getAfter(mine()).data) && open() && existsAfter(pin())));
 
-      // رحلة الحجز المسبق: يفتحها السايق اللي قبل الحجز، بنفس معلوماته، مرة وحدة
+      // رحلة الحجز المسبق: يفتحها السائق اللي قبل الحجز، بنفس معلوماته، مرة وحدة
       allow create: if now().status == 'acc' && signed() && !id.matches('m_.*') && now().offer == uid() && now().created == request.time && active()
         && now().keys().hasOnly(['cust', 'custName', 'custG', 'from', 'to', 'note', 'fare', 'label', 'pay', 'paid', 'want', 'kind',
           'status', 'offer', 'tried', 'code', 'msgs', 'drv', 'dloc', 'rate', 'created', 'com', 'comp', 'bk'])
@@ -822,7 +822,7 @@ service cloud.firestore {
         || (o.status == 'ride' && k.hasOnly(['inn']) && !('inn' in o) && n.inn is bool)); }
       function newTo(t, f, c) { return t.get('com', 0) == c.rate.get('com', 0) && fpc(t, c) && (t.fare == f || fpm(t, c)); }
       allow update: if resource.data.cust == request.auth.uid && byC(resource.data, request.resource.data, ch());
-      // السايق
+      // السائق
       function byD(o, n, k) { return (
         (o.status in ['acc', 'here', 'ride'] && k.hasOnly(['dloc', 'dat']) && (!('dat' in k) || n.dat == request.time))
         || chat('d', o, n, k)
@@ -833,7 +833,7 @@ service cloud.firestore {
             && n.ppic is string && n.ppic.size() <= 90000)
         || (o.status == 'search' && n.status == 'rejected' && k.hasOnly(['status']))
         || (o.status == 'acc' && n.status == 'here' && k.hasOnly(['status', 'hr']) && (!('hr' in k) || n.hr == request.time))
-        // السايق يعتذر قبل ما يوصل: الطلب يروح لغيره
+        // السائق يعتذر قبل ما يوصل: الطلب يروح لغيره
         || (o.status == 'acc' && n.status == 'rejected' && k.hasOnly(['status', 'drv', 'dloc']) && n.drv == null && n.dloc == null)
         // الزبون ما طلع: بعد ٥ دقايق من الوصول
         || (o.status == 'here' && n.status == 'none' && k.hasOnly(['status', 'ns', 'ak']) && n.ns == true
@@ -845,11 +845,11 @@ service cloud.firestore {
                 && getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('sx', '') == id)
               || (!('cp' in k) && (o.get('cp', 0) > 0 || due(o) <= 0)))
             && (!paidUp(o) || !exists(pin()) || o.get('ak', false) == true || n.get('pin', '') == get(pin()).data.c))
-        // الزبون مو بالسيارة: ترجع النسبة لرصيد السايق مرة وحدة
+        // الزبون مو بالسيارة: ترجع النسبة لرصيد السائق مرة وحدة
         || (o.get('nb', false) == true && o.status in ['here', 'cancel', 'none'] && k.hasOnly(['cp']) && n.cp == 0
             && o.get('cp', 0) > 0 && getAfter(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.get('sx', '') == id)
         || (o.status == 'ride' && n.status == 'done' && k.hasOnly(['status', 'dp'])
-            // نقاط السايق تسدد النسبة، بعد نقاط الزبون، وتنخصم من نقاطه بنفس اللحظة
+            // نقاط السائق تسدد النسبة، بعد نقاط الزبون، وتنخصم من نقاطه بنفس اللحظة
             && (!('dp' in k) || (n.dp is int && n.dp > 0 && n.dp <= due(o)
               && getAfter(mine()).data.get('last', '') == id && getAfter(mine()).data.bal == get(mine()).data.bal - n.dp))
             && ((o.get('com', 0) == 0 && o.get('wl', 0) == 0)

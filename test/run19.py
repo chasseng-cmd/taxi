@@ -45,7 +45,7 @@ with P() as p:
     d1=page('d1 ');reg(d1,'07705550101','حيدر كاظم',('كورولا صفراء','نجف ١١١٢٢','0','wallet-0101'));w(d1,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
     a.screenshot(path='n1.png',full_page=True);print('hidden secs',a.locator('.asec:visible').count())
-    a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     c=page('c ');reg(c,'07705550103','نور حسين');w(c,'إلى وين')
     c.click('#accb');w(c,'محفظتي');c.fill('#wal','4111 1111 1111 1111');c.click('#walf button');c.wait_for_timeout(150);print('card:',c.inner_text('#toast'));c.fill('#wal','zain-07705550103');c.click('#walf button');c.wait_for_timeout(300);print('wallet',c.input_value('#wal'));c.screenshot(path='n2.png',full_page=True)
     c.click('[data-a=idea]');c.click('[data-idea=p]');c.fill('#itext','السعر <b>عالي</b> بحي الغدير');c.screenshot(path='n3.png',full_page=True);c.click('#ideaf .main');w(c,'حسابي')

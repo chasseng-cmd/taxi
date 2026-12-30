@@ -10,6 +10,6 @@ with P() as p:
     a.fill('#pya3','4111 1111 1111 1111');a.click('[data-payt="3"]');a.wait_for_timeout(300);ck('رقم بطاقة مرفوض',not G()['مصرف FIB'].get('on'),toast(a))
     if not a.input_value('#pya2'):a.fill('#pya2','0780 111 2233')
     a.click('[data-payt="2"]');a.wait_for_timeout(600);ck('اشتغلت',G()['زين كاش']['a']=='07801112233' and G()['زين كاش']['on'],toast(a));a.wait_for_timeout(4600);a.screenshot(path='/tmp/py2.png')
-    ck('طلعت للزبون','زين كاش' in opts(c));ck('طلعت للسايق','زين كاش' in opts(d))
+    ck('طلعت للزبون','زين كاش' in opts(c));ck('طلعت للسائق','زين كاش' in opts(d))
     a.click('[data-payt="0"]');a.wait_for_timeout(500);ck('إيقاف ورقمها محفوظ',G()['ماستر أو سوبر كي']['on']==False and a.input_value('#pya0')=='07801234567',toast(a));ck('اختفت','سوبر كي' not in opts(c))
     a.click('[data-payt="0"]');a.wait_for_timeout(500);ck('رجعت',G()['ماستر أو سوبر كي']['on']);a.click('[data-payt="2"]');a.wait_for_timeout(400);a.click('[data-payt="1"]');a.wait_for_timeout(400);a.click('[data-payt="0"]');a.wait_for_timeout(400);ck('تبقى وحدة',G()['ماستر أو سوبر كي']['on'] and 'وحدة' in toast(a),toast(a));end()

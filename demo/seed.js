@@ -16,7 +16,7 @@ for(let i=0;i<26;i++){const c=cs[i%4],d=ds[i%3?0:1],D=db['drivers/'+d],u=db['use
  db['trips/t'+i]={cust:c,custName:u.name,...(u.g==='m'?{custPhone:u.phone}:{}),custG:u.g,from:{n:a[0],at:[a[1],a[2]],a:''},to:{n:b[0],at:[b[1],b[2]],a:'',ap:false},note:i%4?'':'يم الجامع',fare:b[0]==='المناذرة'||a[0]==='المناذرة'?6000:b[0]==='الكوفة'||a[0]==='الكوفة'?4000:3000,label:'سعر ثابت',pay:i%2?'c':'m',paid:i%2?'cash':'ok',want:'',kind:'s',status:x?'cancel':'closed',offer:d,tried:[],code:String(2103+i*137),msgs:i%2?[]:[{w:'c',t:'أنا يم الباب',k:k+4*6e4},{w:'d',t:'دقيقتين وأوصل',k:k+5*6e4},{w:'c',t:'تمام، شكراً',k:k+6*6e4}],drv:{name:D.name,car:D.car,plate:D.plate,phone:D.phone,fem:D.fem,payTo:D.payTo,photo:D.photo},dloc:null,rate:x?0:4+i%2,created:T(k)}}
 const Q=(p,role,msgs,open)=>db['support/u'+p]={name:db['users/u'+p].name,phone:p,role,msgs,open,seen:true,at:T(msgs.at(-1).k)};
 Q('07701110002','c',[{w:'u',t:'💡 اقتراح: ضيفوا حي العدالة للقائمة',k:N-7*H}],true);
-Q('07701110003','c',[{w:'u',t:'نسيت غرض بالسيارة',k:N-26*H},{w:'s',t:'تواصلنا ويا السايق، ويرجعلك اليوم.',k:N-25*H}],false);
+Q('07701110003','c',[{w:'u',t:'نسيت غرض بالسيارة',k:N-26*H},{w:'s',t:'تواصلنا ويا السائق، ويرجعلك اليوم.',k:N-25*H}],false);
 Q('07701110004','c',[{w:'u',t:'💳 طلب تحويل 2000 نقطة. الحساب: استلام من الدعم مباشرة',k:N-2*H}],true);
 Q('07702220002','d',[{w:'u',t:'شوكت يتجدد اشتراكي؟',k:N-3*H}],true);
 return db};

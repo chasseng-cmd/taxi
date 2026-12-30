@@ -2,7 +2,7 @@
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src}),K=200/25.4,W=Math.round(210*K),H=Math.round(297*K),F='Cairo, Tahoma, sans-serif',ar=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* دائرة نوع الكارت: دائم أو مؤقت */
 const badge=(x,s,X,Y,r,perm,z)=>{x.save();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=perm?'#fff':'#ffc44d';x.fill();x.lineWidth=r*.11;x.strokeStyle=perm?'#0c6a5a':'#8a1538';x.stroke();x.font=`900 ${z}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle=perm?'#0c6a5a':'#35071a';x.fillText(s,X,Y+r*.04);x.restore()};
-export async function cardsPdf(L,v,kd){const M=kd==='d'?'#142F59':'#8a1538',NM=kd==='d'?'كارت السايق':kd==='c'?'كارت الزبون':'كارت مشوار ورقي';try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
+export async function cardsPdf(L,v,kd){const M=kd==='d'?'#142F59':'#8a1538',NM=kd==='d'?'كارت السائق':kd==='c'?'كارت الزبون':'كارت مشوار ورقي';try{await Promise.all([document.fonts.load('800 40px Cairo','نص'),document.fonts.load('600 20px Cairo','نص')])}catch(e){}
  const logo=await load('icon-192.png?v=4'),qr=await load('qr.png'),out=[];
  for(let p=0;p<L.length;p+=10){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const t=(s,X,Y,z,w=600,al='right',col='#2b0b17',dir='rtl')=>{x.font=`${w} ${z*K}px ${F}`;x.textAlign=al;x.direction=dir;x.fillStyle=col;x.textBaseline='middle';x.fillText(s,X*K,Y*K)};
@@ -42,7 +42,7 @@ export async function tcPdf(L,{url,tel,ig}){try{await Promise.all(['900 40px','8
     const q=window.qrcode(0,'M');q.addData(url+k.id);q.make();const n=q.getModuleCount(),z=28,u=z*K/n;x.fillStyle='#000';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect((X+5)*K+b*u,(Y+5)*K+a*u,u+.6,u+.6);
     t(k.id.replace(/(\d{4})(?=\d)/g,'$1 '),X+5,Y+45,6.4,800,'left','#111','ltr');t('رقم التسلسل',X+5,Y+38,3.2,700,'left','#6b4a55')}
    else{const g='#6b4a55';t('شلون تستعمله؟',R,Y+7.6,4.2,900,'right',m);
-    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السايق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ حرره من التطبيق، وهو يثبته'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
+    ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السائق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ حرره من التطبيق، وهو يثبته'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
     t(k.ser,X+5,Y+36.4,2.6,600,'left',g,'ltr');
     x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
     if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');

@@ -40,7 +40,7 @@ with P() as p:
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
     DB="JSON.parse(localStorage.db)";bal=lambda p:a.evaluate(DB+"['users/u"+p+"']")
     for i in range(2):a.locator('[data-ok]').first.click();a.wait_for_timeout(250)
-    w(d1,'تعليمات السايق');d1.click('[data-a=bell]');d1.wait_for_timeout(500);print('bell:',d1.inner_text('#toast'),d1.evaluate('__pl.at(-1)'));d1.wait_for_timeout(2200)
+    w(d1,'تعليمات السائق');d1.click('[data-a=bell]');d1.wait_for_timeout(500);print('bell:',d1.inner_text('#toast'),d1.evaluate('__pl.at(-1)'));d1.wait_for_timeout(2200)
     d1.click('[data-a=on]');w(d1,'متاح');print('keepalive',d1.evaluate('__pl.some(x=>x.loop&&x.dur===1)'))
     # chain: c <- d3 <- d4 ; admin turns network on
     a.click('[data-neton]');w(a,'الشبكة شغالة');a.fill('[data-lv="0"]','40');a.press('[data-lv="0"]','Tab');a.wait_for_timeout(200);print(a.inner_text('#toast'));a.evaluate('document.activeElement.blur()');a.wait_for_timeout(500)

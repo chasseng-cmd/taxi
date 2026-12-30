@@ -46,7 +46,7 @@ with P() as p:
     d1=page('d1 ');reg(d1,'07705550101','حيدر كاظم',('كورولا صفراء','نجف ١١١٢٢','0',''));w(d1,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
     a.on('dialog',lambda d:(print('CONFIRM',d.message),d.accept()))
-    a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     a.click('[data-sec=net]')
     for k,v in(('ref','1000'),('loyN','2'),('loyV','3000'),('wd','1000')):a.fill(f'[data-rate={k}]',v);a.press(f'[data-rate={k}]','Tab');a.wait_for_timeout(250)
     a.click('[data-neton]');a.click('[data-sec=set]');a.fill('[data-soc=fb]','taxi.banat');a.press('[data-soc=fb]','Tab');a.wait_for_timeout(200);a.fill('[data-soc=ig]','taxibanat');a.press('[data-soc=ig]','Tab');a.wait_for_timeout(300)

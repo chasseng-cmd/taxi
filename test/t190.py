@@ -1,6 +1,6 @@
 from h import *
 import h as Q
-# مجموعات السايقات المتاحات: الطلب، الخارطة، الحجز، الإدارة. OLD=1 يعني القواعد قبل ١٦٨
+# مجموعات السائقات المتاحات: الطلب، الخارطة، الحجز، الإدارة. OLD=1 يعني القواعد قبل ١٦٨
 OLD='OLD' in os.environ
 with P() as p:
     I=lambda k:'u'+ph[k];db=seed(plan=85,crOn=True)
@@ -27,13 +27,13 @@ with P() as p:
         if g.locator('[data-can=oth]').count():g.locator('[data-can=oth]').click()
         g.wait_for_timeout(900)
     print('want',c.evaluate("[...document.querySelectorAll('[data-want]')].map(e=>e.dataset.want+':'+e.innerText)"))
-    x=order(m,'f');ck('زبون يطلب سايقة',x==I('d2'),x or toast(m))
+    x=order(m,'f');ck('زبون يطلب سائقة',x==I('d2'),x or toast(m))
     if x:stop(m)
-    x=order(c,'f');ck('زبونة تطلب سايقة',x in(I('d'),I('d2')),x or toast(c));D=d if x==I('d') else e
-    D.wait_for_selector('[data-a=accept]');D.click('[data-a=accept]');D.wait_for_timeout(1500);ck('من تقبل يختفي مكانها',not any(K(D,k,'d' if D is d else 'd2') for k in('live','lf','la')));w(c,'أم ');ck('الزبونة تشوف السايقة','كورولا' in c.inner_text('#v'))
+    x=order(c,'f');ck('زبونة تطلب سائقة',x in(I('d'),I('d2')),x or toast(c));D=d if x==I('d') else e
+    D.wait_for_selector('[data-a=accept]');D.click('[data-a=accept]');D.wait_for_timeout(1500);ck('من تقبل يختفي مكانها',not any(K(D,k,'d' if D is d else 'd2') for k in('live','lf','la')));w(c,'أم ');ck('الزبونة تشوف السائقة','كورولا' in c.inner_text('#v'))
     t=[t for t in h.trips(c).values() if t['status']=='acc'][0];ck('رقم الزبونة ما وصل',not t.get('custPhone'),str(t.get('custPhone')))
     D.click('[data-step=here]');D.wait_for_timeout(800);c.evaluate("document.querySelector('#arv button')?.click()");c.wait_for_timeout(500);stop(c);D.wait_for_timeout(1500);D.evaluate("document.querySelector('[data-a=on]')?.click()");D.wait_for_timeout(1200);kk='d' if D is d else 'd2';ck('ترجع متاحة بعد الإلغاء',any(K(D,k,kk) for k in('live','lf','la')))
-    g=h.page('g');g.click('[data-a=on]');w(g,'متاح');g.wait_for_timeout(900);ck('السايق بمجموعته',K(g,'live','g') and 'name' not in K(g,'live','g'),str(K(g,'live','g')));x=order(m,'m');ck('زبون يطلب سايق',x==I('g'),x or toast(m));stop(m) if x else None
+    g=h.page('g');g.click('[data-a=on]');w(g,'متاح');g.wait_for_timeout(900);ck('السائق بمجموعته',K(g,'live','g') and 'name' not in K(g,'live','g'),str(K(g,'live','g')));x=order(m,'m');ck('زبون يطلب سائق',x==I('g'),x or toast(m));stop(m) if x else None
     # صفحة السيارات
     a=h.page('a');a.wait_for_timeout(2500);a.click('[data-nav=car]');a.wait_for_timeout(1500);s=a.inner_text('#v');ck('السيارات عند الإدارة',a.locator('.c0').count()==3,(a.locator('.c0').count(),a.locator('.c2').count(),s[:400]))
     if not OLD:ck('القديم انمسح',K(a,'live','d') is None and K(a,'dir','d') is None)

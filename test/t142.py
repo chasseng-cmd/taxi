@@ -12,7 +12,7 @@ with P() as p:
         c=h.page(k);c.locator('nav button',has_text='ارب').click();c.wait_for_timeout(500);s=c.inner_text('#v');c.click('[data-nav=acc]');c.click('[data-a=about]');c.wait_for_timeout(300);s+=c.inner_text('#v');c.close();return s
     go('wait');ck('المكافأة تطلع للإدارة',wait());s=inv('c');ck('تطلع للزبون','٥٠٠ تك' in s and '٣ رحلات' in s)
     go('net');a.locator('#refb').scroll_into_view_if_needed();b=a.inner_text('#refb');ck('الحساب','٤٤٥' in b and '٥٥' in b,b);a.screenshot(path='/tmp/r1.png')
-    a.click('[data-refn="5"]');a.wait_for_timeout(700);b=a.inner_text('#refb');ck('خمس رحلات','٥ رحلات' in b and 'ربحان' in b and h.db(a,'config/main')['rate']['refN']==5,b);a.locator('#refb').scroll_into_view_if_needed();a.screenshot(path='/tmp/r2.png');go('wait');ck('٤ رحلات ما تكفي',not wait());s=inv('d');ck('السايق يشوف ٥','٥ رحلات' in s)
+    a.click('[data-refn="5"]');a.wait_for_timeout(700);b=a.inner_text('#refb');ck('خمس رحلات','٥ رحلات' in b and 'ربحان' in b and h.db(a,'config/main')['rate']['refN']==5,b);a.locator('#refb').scroll_into_view_if_needed();a.screenshot(path='/tmp/r2.png');go('wait');ck('٤ رحلات ما تكفي',not wait());s=inv('d');ck('السائق يشوف ٥','٥ رحلات' in s)
     go('net');a.fill('[data-rate=refN]','4');a.press('[data-rate=refN]','Tab');a.wait_for_timeout(700);ck('رقم يدوي','٤ رحلات' in a.inner_text('#refb'));go('wait');ck('رجعت',wait())
     go('net');a.click('[data-refsw]');a.wait_for_timeout(700);b=a.inner_text('#refb');ck('مطفية','مخفية' in b and '١ مكافأة' in b,b);a.locator('#refb').scroll_into_view_if_needed();a.screenshot(path='/tmp/r3.png');go('wait');ck('اختفت من الإدارة',not wait())
     for k in 'cd':s=inv(k);ck('اختفت من '+k,'وفوگها' not in s and 'كل شخص تدعوه' not in s and '٥٠٠ تك' not in s)

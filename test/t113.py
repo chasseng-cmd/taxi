@@ -11,7 +11,7 @@ with P() as p:
     c.click('[data-nav=acc]');c.wait_for_timeout(500);ck('رصيدي ونقاطي',c.locator('.wcr .sq').count()==3 and c.locator('.wpt .sq').count()==3 and '١٢٬٠٠٠' in c.inner_text('.wpt') and '٢٠٬٠٠٠' in c.inner_text('.wcr'));c.screenshot(path='/tmp/x1.png')
     c.click('.wpt [data-pg=pts]');c.wait_for_timeout(500);v=c.inner_text('#v');ck('المقارنة','٩٬٦٠٠' in v and '١٢٬٠٠٠' in v,v[:400]);c.click('[data-a=cash]');c.wait_for_timeout(200);ck('كلها تنسحب',c.input_value('#cn')=='12000');c.fill('#ca','0770 123 4567');c.screenshot(path='/tmp/x2.png',full_page=True);c.click('#cashf .main');c.wait_for_timeout(600)
     a=h.page('a');a.click('[data-nav=hub]');a.wait_for_timeout(400);a.screenshot(path='/tmp/x3.png');a.locator('[data-sec=pcq]').first.click();a.wait_for_timeout(500);v=a.inner_text('#v');ck('الإدارة: نقاط لوحدها','٩٬٦٠٠' in v and '07701234567' in v and 'سحب الرصيد' not in v,v[:400]);a.screenshot(path='/tmp/x4.png');a.locator('[data-cashok]').first.click();a.wait_for_timeout(1500);d0=h.db(a);ck('انخصمت النقاط',d0['users/'+N('c')]['bal']==0 and d0['users/'+N('c')]['cb']==20000,(d0['users/'+N('c')]['bal'],toast(a)))
-    # السايق
+    # السائق
     d=h.page('d');d.wait_for_timeout(700);d.click('[data-nav=acc]');d.wait_for_timeout(500);d.screenshot(path='/tmp/x5.png');d.click('.wpt [data-pg=pts]');d.wait_for_timeout(500);v=d.inner_text('#v');ck('مفتاح النقاط',d.locator('[data-a=dpo][aria-checked=true]').count()==1,v[:500]);d.screenshot(path='/tmp/x6.png',full_page=True)
     d.click('[data-a=back]') if d.locator('[data-a=back]').count() else 0;d.click('[data-nav=acc]');d.click('.mny [data-pg=wal]');d.wait_for_timeout(500);ck('ماكو تحويل نقاط لرصيد','من نقاطي' not in d.inner_text('#v'))
     def ride(tid,**o):
@@ -26,10 +26,10 @@ with P() as p:
     t,cr,b=ride('R3');ck('خلصت: ١٠٠ نقاط و٣٥٠ رصيد',t.get('dp')==100 and cr==7650 and b==0,(t.get('dp'),cr,b));h.put(a,'trips/R3',{**t,'paid':'ok','status':'closed'})
     t,cr,b=ride('R4');ck('بدون نقاط ٤٥٠ رصيد',not t.get('dp') and cr==7200,(t.get('dp'),cr,b));h.put(a,'trips/R4',{**t,'paid':'ok','status':'closed'})
     d.click('[data-nav=acc]');d.click('.wpt [data-pg=log]');d.wait_for_timeout(500);ck('السجل','سددت نسبة' in d.inner_text('#v'),d.inner_text('#v')[:300]);d.screenshot(path='/tmp/x7.png')
-    # زبون يحول لسايق
+    # زبون يحول لسائق
     d.click('[data-nav=acc]');d.click('.mny [data-pg=snd]');d.click('[data-pg=bar]');d.wait_for_timeout(1500);code=re.sub(r'\D','',d.locator('.dcv bdi').last.inner_text())
     c.click('[data-nav=home]');c.wait_for_timeout(300);c.click('[data-nav=acc]');c.click('.mny [data-pg=snd]');c.wait_for_timeout(300);c.locator('[data-tz="br:go|pay2"]').last.click();c.wait_for_timeout(600);c.fill('#brcn',code);c.click('#brc button');c.wait_for_timeout(900);ck('ماكو خلط نقاط',c.locator('.seg').count()==0 and c.locator('#brsv').count()==1,c.inner_text('#v')[:300]);c.fill('#brsv','2000');c.click('#brs .main');c.fill('#brpp','2580');c.screenshot(path='/tmp/x8.png');c.click('#brp .main');c.wait_for_timeout(1200)
-    x=h.db(c);ck('وصلت للسايق بدون عمولة',x['users/'+N('c')]['cb']==18000 and x['drivers/'+N('d')]['cr']==9200,(x['users/'+N('c')]['cb'],x['drivers/'+N('d')]['cr'],toast(c)))
+    x=h.db(c);ck('وصلت للسائق بدون عمولة',x['users/'+N('c')]['cb']==18000 and x['drivers/'+N('d')]['cr']==9200,(x['users/'+N('c')]['cb'],x['drivers/'+N('d')]['cr'],toast(c)))
     # هدية نقاط لوحدها
     h.put(a,'users/'+N('c'),{'bal':1000});c.click('[data-nav=home]');c.wait_for_timeout(300);c.click('[data-nav=acc]');c.click('[data-tz="br:go|pay2p"]');c.wait_for_timeout(600);ck('عنوان النقاط','اهدي نقاط' in c.inner_text('#v'));c.fill('#brcn',code);c.click('#brc button');c.wait_for_timeout(900);c.fill('#brsv','500');c.click('#brs .main');c.fill('#brpp','2580');c.click('#brp .main');c.wait_for_timeout(1200);x=h.db(c);ck('نقاط بس',x['users/'+N('c')]['bal']==500 and x['users/'+N('d')]['bal']==500 and x['users/'+N('c')]['cb']==18000,toast(c))
     # الفحص

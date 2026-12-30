@@ -12,7 +12,7 @@ with P() as p:
     op();q('99990000');ck('غلط',a.locator('#beb').count()==0,toast(a));op();q('1234567');ck('ناقص','مو كامل' in toast(a),toast(a))
     op();q('11112222');a.screenshot(path='/tmp/bs3.png');a.fill('#ben','10000');a.click('[data-be="1"]');a.wait_for_timeout(500)
     if h.db(a,'drivers/u'+ph['d'])['cr']!=30000:a.wait_for_timeout(1200)
-    ck('انشحن السايق',h.db(a,'drivers/u'+ph['d'])['cr']==30000,str(h.db(a,'drivers/u'+ph['d'])['cr'])+toast(a))
+    ck('انشحن السائق',h.db(a,'drivers/u'+ph['d'])['cr']==30000,str(h.db(a,'drivers/u'+ph['d'])['cr'])+toast(a))
     op();q('77778888');a.wait_for_timeout(600);ck('كارت جديد ينفتح','M01-007' in a.inner_text('#v'),toast(a))
     c=h.page('c');c.locator('[data-nav=win],[data-nav=inv],nav button:nth-child(4)').first.click();c.wait_for_timeout(500);ck('نص الدعوة','تدعيه إنت بنفسك' in c.inner_text('#v'))
     end()

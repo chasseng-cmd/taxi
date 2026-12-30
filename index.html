@@ -9,7 +9,7 @@
 /* ============ نظام الألوان ============
    كل ألوان التطبيق هنا. غيّر اللون بسطره، ويتغير بكل الصفحات */
 :root{
-/* الزبونة والزبون والسايق */
+/* الزبونة والزبون والسائق */
 --c-maroon:#760D37; /* عنابي داكن: الشريط والأزرار والأيقونات */
 --c-gold:#F4B83F;   /* ذهبي: العناصر المميزة والتنبيهات */
 --c-pink:#FCE8EF;   /* وردي فاتح: خلفية الأيقونات والبطاقات الثانوية */
@@ -24,7 +24,7 @@
 /* الزوايا: صغيرة للحقول والأيقونات، وسط للأزرار، كبيرة للبطاقات */
 --r1:14px;--r2:16px;--r3:20px;
 }
-/* الزبونة والزبون والسايق: كله مأخوذ من الأربعة فوق (الثاني للوضع الليلي) */
+/* الزبونة والزبون والسائق: كله مأخوذ من الأربعة فوق (الثاني للوضع الليلي) */
 :root{color-scheme:light dark;
 --bg:light-dark(color-mix(in srgb,var(--c-pink) 48%,#fff),color-mix(in srgb,var(--c-maroon) 20%,#000));
 --soft:light-dark(var(--c-card),color-mix(in srgb,var(--c-maroon) 40%,#0c0407));
@@ -154,7 +154,7 @@ select,input{font-size:16px}
 body.nv #v{padding-bottom:128px}
 /* الخارطة قبل الطلب أقصر، حتى تبين الأزرار الجوه */
 #map .leaflet-marker-draggable{touch-action:none}#map.idle{height:42vh;min-height:260px}.mvb{position:absolute;left:14px;bottom:96px;z-index:900;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#241019;box-shadow:0 3px 12px #0003;display:grid;place-content:center;justify-items:center;gap:0;font-size:11px;font-weight:700;line-height:1.2}.mvb .ic{width:22px;height:22px}.mvb[aria-pressed=true]{background:var(--g);color:var(--gt)}
-/* الواجهة الرئيسية للزبون والسايق: نفس روح «حسابي» */
+/* الواجهة الرئيسية للزبون والسائق: نفس روح «حسابي» */
 .hom .bar{height:36vw;max-height:168px;min-height:118px;align-items:flex-start;padding:12px 14px;background:var(--d) url(hs.webp?v=2) center/cover}.hom .bar .logo{visibility:hidden}.hom .bar .acts button{background:var(--d);border:2px solid #ffffff59;border-radius:99px;min-height:44px;padding:6px 16px;box-shadow:0 3px 10px #0004}.hom .bar #supb.new{background:var(--g)}
 #hb[hidden]{display:none}#hb{margin:-10px 0 0;padding:6px 12px 12px;border-radius:0 0 26px 26px;position:relative;z-index:2}#hb .mecard{width:50%;padding:7px 9px}#hb .mecard small{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb .mecard>span{min-width:0}#hb .noph,#hb .face{width:46px;height:46px}#hb .noph .ic{width:26px;height:26px}#hb h2{font-size:21px}
 #hb .hgr{position:relative}#hb .hgr em{position:absolute;top:-6px;right:-7px;font-style:normal;min-width:23px;height:23px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--g);color:var(--gt)}
@@ -164,7 +164,7 @@ body.nv #v{padding-bottom:128px}
 .svc{background:var(--soft);border-radius:var(--r3);box-shadow:var(--sh);padding:12px}#v .svc button{background:var(--icb);color:var(--ink);min-height:84px;border-radius:var(--r2);font-weight:700;box-shadow:none}#v .svc .ic{width:30px;height:30px;color:var(--ic)}
 #v .svc button[aria-pressed=true],#v .rtg button[aria-pressed=true]{background:linear-gradient(var(--c1),var(--c2))!important;color:#fff}#v .svc button[aria-pressed=true] .ic{color:var(--g)}
 .sec .seg button,.sec .kind,.sec .who3 button{background:var(--icb);box-shadow:none}.sec .kind[aria-pressed=true],.sec .who3 button[aria-pressed=true]{background:var(--sel);border-color:var(--g)}.sec input{background:var(--icb);border-color:transparent}
-/* تمييز الواجهات: طلب الزبون ذهبي، شغل السايق أبيض، حسابي عنابي */
+/* تمييز الواجهات: طلب الزبون ذهبي، شغل السائق أبيض، حسابي عنابي */
 #hb h2{display:grid;justify-items:center;gap:0;font-size:19px;white-space:nowrap}#hb h2 .ic{width:30px;height:30px}#hb h2::after{display:none}
 #hb.hbc{background:var(--gg)}#hb.hbc h2,#hb.hbd h2{color:var(--gt)}#hb.hbc .hgr,#hb.hbd .hgr{background:var(--d);border-color:var(--d)}
 #hb.hbd{background:var(--soft);border-bottom:4px solid var(--g)}#hb.hbd h2{color:var(--ink)}#hb.hbd h2 .ic{color:var(--ic)}#hb.hbd .mecard{background:var(--icb);box-shadow:none}#hb.hbd .hgr em{outline:2px solid var(--soft)}
@@ -177,7 +177,7 @@ body.nv #v{padding-bottom:128px}
 #hb{margin:0;padding:7px 12px 9px}#hb .mecard{padding:5px 8px}#hb .noph,#hb .face{width:42px;height:42px}#hb h2{display:flex;align-items:center;justify-content:center;gap:7px;font-size:18px}#hb h2 .ic{width:26px;height:26px}#hb .hgr{width:44px;height:44px}
 .hom #map.idle{margin-top:10px}body.hom #v{padding-bottom:4px}.hom #ban{padding:8px 16px 14px}
 @media(max-width:375px){#hb h2 .ic{display:none}#hb h2{font-size:17px}#hb .mecard{width:47%}}
-/* وضع الرحلة: بس اللي يحتاجه الزبون والسايق */
+/* وضع الرحلة: بس اللي يحتاجه الزبون والسائق */
 #hudt{position:absolute;right:12px;bottom:38px;z-index:850;display:none;gap:8px;align-items:stretch;direction:rtl;pointer-events:none}.trp #hudt{display:flex}#hudt>div{background:var(--card,#fff);color:#241019;border-radius:16px;padding:6px 14px;text-align:center;box-shadow:0 3px 12px #0004;line-height:1.3;display:grid;align-content:center}#hudt b{font-size:19px;font-weight:800;white-space:nowrap}#hudt span{font-size:12.5px;font-weight:700;color:#5a2438}#hudt .hsp{min-width:64px;border:4px solid var(--c-maroon);border-radius:50%;padding:6px;aspect-ratio:1}#hudt .hsp b{font-size:22px;line-height:1.05}#hudt .hsp span{font-size:11px;line-height:1.2}
 #tsp{display:none;position:absolute;left:12px;top:12px;z-index:850;min-height:44px;padding:4px 14px;border-radius:99px;background:var(--c-maroon);color:#fff;box-shadow:0 3px 12px #0004;font-size:15px;align-items:center;gap:7px}.trp #tsp:not([hidden]){display:flex}#tsp .ic{width:21px;height:21px}#tsp.new{background:var(--g);color:var(--gt)}.trp .dist{top:66px!important}
 .trp #map{height:45vh;min-height:280px}.trp.ofr #map{height:34vh;min-height:220px}.trp #map.navmap{height:62vh}.trp .mvb{bottom:38px}

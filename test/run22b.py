@@ -48,7 +48,7 @@ with P() as p:
     w=lambda g,t:g.wait_for_function('t=>document.querySelector("#v").innerText.includes(t)',arg=t,timeout=6000)
     d1=page('d1 ');d1.evaluate("()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition:ok=>ok({coords:{latitude:32.0,longitude:44.33}}),watchPosition:ok=>{window.__cb=ok;return 1},clearWatch(){}}})");reg(d1,'07705550101','حيدر كاظم',('كورولا صفراء','نجف ١١١٢٢','0',''));w(d1,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
-    a.on('dialog',lambda d:d.accept());a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.on('dialog',lambda d:d.accept());a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     c=page('c ');c.clock.install() if 0 else None;reg(c,'07705550103','نور حسين');w(c,'إلى وين')
     mv=lambda p:d1.evaluate('p=>window.__cb({coords:{latitude:p[0],longitude:p[1]}})',p)
     A0=[32.0,44.33];B0=[32.0,44.42]

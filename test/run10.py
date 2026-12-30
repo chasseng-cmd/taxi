@@ -38,12 +38,12 @@ with P() as p:
     d1=page('d1 ');d1.screenshot(path='s0.png');reg(d1,'٠٧٧٠٥٥٥٠١٠١','حيدر <b>',('كورولا صفراء','نجف 111','0',''));w(d1,'بانتظار الموافقة')
     d2=page('d2 ');reg(d2,'07705550102','زينب',('سيراتو','نجف 222','1','wallet-0102'));w(d2,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
-    a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     DB="JSON.parse(localStorage.db)"
     c=page('c ');reg(c,'07705550103','نور');w(c,'إلى وين');c.click('#accb');w(c,'حسابي');print('invite hidden when 0:',c.locator('[data-a=invite]').count());c.click('[data-a=back]')
     a.fill('[data-rate=ref]','1000');a.press('[data-rate=ref]','Tab');a.wait_for_timeout(300);c.click('#accb');w(c,'ادعي أصدقاءك');c.screenshot(path='y1.png',full_page=True)
     c.click('[data-a=about]');w(c,'تعليمات الزبون');c.screenshot(path='y2.png',full_page=True);c.click('[data-a=back]');w(c,'حسابي');c.click('[data-a=back]');w(c,'إلى وين')
-    f=page('f ');f.click('[data-a=about]');w(f,'تعليمات الزبون');w(f,'تعليمات السايق');f.click('[data-a=back]')
+    f=page('f ');f.click('[data-a=about]');w(f,'تعليمات الزبون');w(f,'تعليمات السائق');f.click('[data-a=back]')
     f.goto('https://app.test/?r=u07705550103');f.wait_for_selector('#auth');f.click('[data-a=reg]');w(f,'وصلتك دعوة');f.screenshot(path='y3.png',full_page=True);f.click('[data-a=reg]');reg(f,'07705550105','سارة')
     print('ref saved',f.evaluate(DB+"['users/u07705550105']"))
     def ride(g,rate=1):

@@ -48,7 +48,7 @@ with P() as p:
     w=lambda g,t:g.wait_for_function('t=>document.querySelector("#v").innerText.includes(t)',arg=t,timeout=6000)
     d1=page('d1 ');reg(d1,'07705550101','حيدر كاظم',('كورولا صفراء','نجف ١١١٢٢','0',''));w(d1,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
-    a.on('dialog',lambda d:d.accept());a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.on('dialog',lambda d:d.accept());a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     a.click('[data-sec=prize]')
     for k,v in(('whN','1'),('whK','100'),('whR','0'),('whG','0'),('vipP','5000')):
         a.fill(f'[data-rate={k}]',v);a.press(f'[data-rate={k}]','Tab');a.wait_for_timeout(250)

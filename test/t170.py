@@ -25,13 +25,13 @@ with P() as p:
     H.keep=True;h=H(p,db);d=h.page('d');c=h.page('c');d.wait_for_timeout(600)
     def use(g,code):
         g.click('[data-nav=acc]');g.wait_for_timeout(250);g.locator('#v [data-pg=wal]').first.click();g.wait_for_timeout(400);g.locator('#v [data-pg=card]').first.click();g.wait_for_timeout(250);g.fill('#cdn',code);g.click('#cdf .main');g.wait_for_timeout(900);return toast(g)
-    t=use(d,'11111111111111');ck('كارت الزبون ما ينشحن بحساب السايق','كارت زبون' in t and h.db(d,'drivers/'+D)['cr']==20000,t)
-    t=use(c,'22222222222222');ck('كارت السايق ما ينشحن بمحفظة الزبون','كارت سايق' in t and not h.db(c,'users/'+C).get('cd'),t)
-    t=use(d,'22222222222222');ck('كارت السايق يشتغل للسايق',h.db(d,'drivers/'+D)['cr']==30000,t)
+    t=use(d,'11111111111111');ck('كارت الزبون ما ينشحن بحساب السائق','كارت زبون' in t and h.db(d,'drivers/'+D)['cr']==20000,t)
+    t=use(c,'22222222222222');ck('كارت السائق ما ينشحن بمحفظة الزبون','كارت سائق' in t and not h.db(c,'users/'+C).get('cd'),t)
+    t=use(d,'22222222222222');ck('كارت السائق يشتغل للسائق',h.db(d,'drivers/'+D)['cr']==30000,t)
     # رحلة: اعتذار
     d.click('[data-nav=home]');d.click('[data-a=on]');d.wait_for_timeout(700);c.click('[data-nav=home]');c.wait_for_timeout(300);ordr(c,d)
     d.click('.tmo summary');d.wait_for_timeout(200);d.click('[data-dcx="1"]');d.wait_for_timeout(300);S(d,'dcx','#dcb',300);d.click('[data-dcx=car]');c.wait_for_timeout(1800)
-    T=ls(h,c);ck('اعتذر: راح لغيره أو ماكو',T['status'] in('none','search') and T['drv'] is None and D in T['tried'],T['status']);ck('سجل الاعتذار',any(k.startswith('ev/') and v['k']=='dcx' for k,v in h.db(c).items()));ck('السايق فاضي',d.locator('[data-a=off]').count()==1)
+    T=ls(h,c);ck('اعتذر: راح لغيره أو ماكو',T['status'] in('none','search') and T['drv'] is None and D in T['tried'],T['status']);ck('سجل الاعتذار',any(k.startswith('ev/') and v['k']=='dcx' for k,v in h.db(c).items()));ck('السائق فاضي',d.locator('[data-a=off]').count()==1)
     onl=lambda:(d.click('[data-a=off]'),d.wait_for_timeout(400),d.click('[data-a=on]'),d.wait_for_timeout(900))
     onl();c.click('[data-a=again]');c.wait_for_timeout(1500);print(ls(h,c)['status'],ls(h,c)['offer'],toast(d),[k for k in h.db(c) if k.startswith('live')],er);d.screenshot(path='/tmp/wm/k2.png');d.wait_for_selector('[data-a=accept]',timeout=9000);d.click('[data-a=accept]');d.wait_for_timeout(1200);nv(d)
     # وصل وما طلع
@@ -48,7 +48,7 @@ with P() as p:
     # كارت الزبون على الرحلة
     d.locator(f'[data-nc$="|c"]').first.click();d.wait_for_timeout(200);ck('زر ما دفع',d.locator('[data-np]').count()==1);S(d,'np','.sqg',140)
     d.locator('[data-nc$="|h"]').first.click();d.wait_for_timeout(300);S(d,'kp','.sqg',90);d.fill('#kpn','22222222222222');d.click('#kpf .gold');d.wait_for_timeout(700);ck('كارت مستعمل ينرفض','مستعمل' in toast(d),toast(d))
-    d.fill('#kpn','33333333333333');d.click('#kpf .gold');d.wait_for_timeout(2000);u=h.db(d,'users/'+C);ck('الأجرة للسايق',h.db(d,'drivers/'+D)['cr']-cr0==T['fare'],(cr0,h.db(d,'drivers/'+D)['cr'],toast(d)));ck('الباقي للزبون',N0(u)==10000-T['fare'],u);ck('الرحلة مدفوعة',ls(h,d)['paid']=='ok')
+    d.fill('#kpn','33333333333333');d.click('#kpf .gold');d.wait_for_timeout(2000);u=h.db(d,'users/'+C);ck('الأجرة للسائق',h.db(d,'drivers/'+D)['cr']-cr0==T['fare'],(cr0,h.db(d,'drivers/'+D)['cr'],toast(d)));ck('الباقي للزبون',N0(u)==10000-T['fare'],u);ck('الرحلة مدفوعة',ls(h,d)['paid']=='ok')
     # سحب بدون عمولة
     d.click('[data-nav=acc]');d.wait_for_timeout(250);d.locator('#v [data-pg=wd]').first.click();d.wait_for_timeout(1300);tx=d.inner_text('#v');net=T['fare']-T['fare']*15//100;print(tx[:300]);ck('أجرة بدون عمولة','بدون عمولة' in tx)
     d.fill('#wdn',str(net));d.wait_for_timeout(200);ck('عمولتها صفر','العمولة ١٠٪: ٠' in d.inner_text('#wdx'),d.inner_text('#wdx'));d.fill('#wdn',str(net+5000));d.wait_for_timeout(200);ck('الزيادة بس عليها',('٥٠٠ د' in d.inner_text('#wdx')),d.inner_text('#wdx'));S(d,'wd','.wdn',90)

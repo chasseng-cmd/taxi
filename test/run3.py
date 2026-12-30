@@ -55,7 +55,7 @@ with P() as p:
     c.click('[data-want="f"]');c.wait_for_timeout(100);c.screenshot(path='s1.png',full_page=True)
     print(ask(c,'f','m'));d2.click('[data-a=accept]');w(c,'رمز الرحلة');c.screenshot(path='s2.png',full_page=True)
     for i in range(3):d2.click('[data-step]');d2.wait_for_timeout(300)
-    w(c,'wallet-0102');c.click('[data-a=paid]');w(c,'بانتظار تأكيد السايق');w(d2,'تحويلات بانتظار');c.screenshot(path='s3.png',full_page=True);d2.screenshot(path='s4.png',full_page=True);d2.click('[data-paid]');w(c,'تم تأكيد');c.click('[data-a=close]');w(c,'إلى وين')
+    w(c,'wallet-0102');c.click('[data-a=paid]');w(c,'بانتظار تأكيد السائق');w(d2,'تحويلات بانتظار');c.screenshot(path='s3.png',full_page=True);d2.screenshot(path='s4.png',full_page=True);d2.click('[data-paid]');w(c,'تم تأكيد');c.click('[data-a=close]');w(c,'إلى وين')
     e=page('e ');reg(e,'07705550104','علي',k='m');w(e,'اطلب أقرب');print('man sees choice:',e.locator('[data-want]').count())
     a.click('[data-mode=c]');w(a,'اطلب أقرب');a.wait_for_timeout(300);a.screenshot(path='s1.png',full_page=True)
     a.select_option('[data-s=pay]','c');a.click('[data-a=order]');w(a,'ندور');a.click('[data-a=cancel]');w(a,'إلى وين')

@@ -3,17 +3,17 @@ import datetime
 with P() as p:
     db=seed();db['drivers/u'+ph['d']].update(cr=50000,photo='');h=H(p,db);c=h.page('c');d=h.page('d');a=h.page('a')
     c.wait_for_timeout(500);ck('ثلاث خدمات',c.locator('[data-svc]').count()==3);c.screenshot(path='/tmp/s1.png')
-    # السايق يدخل القائمة
-    d.wait_for_timeout(500);d.click('[data-bk="dir|"]');d.wait_for_timeout(500);ck('السايق بالقائمة',h.db(d,'dir/u'+ph['d']) is not None,toast(d))
+    # السائق يدخل القائمة
+    d.wait_for_timeout(500);d.click('[data-bk="dir|"]');d.wait_for_timeout(500);ck('السائق بالقائمة',h.db(d,'dir/u'+ph['d']) is not None,toast(d))
     # حجز
     c.click('[data-svc=b]');c.wait_for_timeout(700);c.select_option('[data-s=to]','المشخاب');c.wait_for_timeout(500);c.fill('[data-px=who]','أمي');c.fill('[data-px=wph]','07801112233')
     t=lambda hh:c.evaluate("h=>{const d=new Date(Date.now()+h*36e5),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}",hh)
     c.fill('[data-px=at]',t(1));c.press('[data-px=at]','Tab');c.wait_for_timeout(600);c.click('[data-a=book]');c.wait_for_timeout(300);ck('ساعة ما تكفي','٣ ساعات' in toast(c),toast(c))
     c.fill('[data-px=at]',t(5));c.press('[data-px=at]','Tab');c.wait_for_timeout(600);c.locator('[data-bkd]').nth(1).click();c.wait_for_timeout(200);c.screenshot(path='/tmp/s2.png',full_page=True);c.click('[data-a=book]');c.wait_for_timeout(900);B=[k for k in h.db(c) if k.startswith('bk/')];ck('انحجز',len(B)==1,toast(c));b=B[0]
-    w(d,'هذا الحجز إلك بالاسم');ck('الرقم مو ظاهر قبل القبول','07801112233' not in d.inner_text('#v').replace(' ',''));d.click('[data-bk^=ok]');d.wait_for_timeout(800);w(c,'السايق قبل الحجز');c.screenshot(path='/tmp/s3.png',full_page=True);ck('الرقم ظهر بعد القبول','07801112233' in d.inner_text('#v').replace(' ',''));d.screenshot(path='/tmp/s4.png',full_page=True)
+    w(d,'هذا الحجز إلك بالاسم');ck('الرقم مو ظاهر قبل القبول','07801112233' not in d.inner_text('#v').replace(' ',''));d.click('[data-bk^=ok]');d.wait_for_timeout(800);w(c,'السائق قبل الحجز');c.screenshot(path='/tmp/s3.png',full_page=True);ck('الرقم ظهر بعد القبول','07801112233' in d.inner_text('#v').replace(' ',''));d.screenshot(path='/tmp/s4.png',full_page=True)
     ck('ما يبديها هسه',d.locator('[data-bk^=go]').count()==0)
     h.put(c,b,{'when':TS(now()+40*60000)});w(c,'بعده ما أكد');a.wait_for_timeout(500);a.locator('[data-sec=wait]').last.click();a.wait_for_timeout(400);ck('تنبيه الإدارة','حجوزات تحتاجك' in a.inner_text('#v'));a.screenshot(path='/tmp/s5.png',full_page=True)
-    d.wait_for_timeout(300);d.click('[data-bk^=sure]');w(c,'أكد إنه جاي');d.click('[data-bk^=go]');d.wait_for_timeout(900);print('T:',toast(d),er,d.evaluate('window.__deny'));d.wait_for_selector('[data-step=here]',timeout=8000);ck('بدت الرحلة عند السايق',True);w(c,'التكسي بالطريق');ck('رقم الاتصال بالرحلة','07801112233' in d.inner_text('#v').replace(' ',''));d.click('[data-step=here]');w(c,'رمز بدء');d.fill('#pinv',c.inner_text('.pinb b'));d.click('#pinf .main');d.click('[data-step=done]');d.wait_for_timeout(500);ck('نسبة الحجز',h.db(d,'drivers/u'+ph['d'])['cr']==47750,str(h.db(d,'drivers/u'+ph['d'])['cr']));c.click('[data-a=close]');c.wait_for_timeout(500)
+    d.wait_for_timeout(300);d.click('[data-bk^=sure]');w(c,'أكد إنه جاي');d.click('[data-bk^=go]');d.wait_for_timeout(900);print('T:',toast(d),er,d.evaluate('window.__deny'));d.wait_for_selector('[data-step=here]',timeout=8000);ck('بدت الرحلة عند السائق',True);w(c,'التكسي بالطريق');ck('رقم الاتصال بالرحلة','07801112233' in d.inner_text('#v').replace(' ',''));d.click('[data-step=here]');w(c,'رمز بدء');d.fill('#pinv',c.inner_text('.pinb b'));d.click('#pinf .main');d.click('[data-step=done]');d.wait_for_timeout(500);ck('نسبة الحجز',h.db(d,'drivers/u'+ph['d'])['cr']==47750,str(h.db(d,'drivers/u'+ph['d'])['cr']));c.click('[data-a=close]');c.wait_for_timeout(500)
     # غراض
     d.wait_for_timeout(600);print('D0',d.inner_text('#v')[:150].replace(chr(10),' '))
     if d.locator('[data-a=off]').count():d.click('[data-a=off]');d.wait_for_timeout(300)

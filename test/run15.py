@@ -38,7 +38,7 @@ with P() as p:
     d1=page('d1 ');d1.screenshot(path='s0.png');reg(d1,'٠٧٧٠٥٥٥٠١٠١','حيدر <b>',('كورولا صفراء','نجف 111','0',''));w(d1,'بانتظار الموافقة')
     d2=page('d2 ');reg(d2,'07705550102','زينب',('سيراتو','نجف 222','1','wallet-0102'));w(d2,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
-    a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     DB="JSON.parse(localStorage.db)"
     c=page('c ');reg(c,'07705550103','نور');w(c,'إلى وين');c.click('#accb');w(c,'حسابي');print('invite hidden when 0:',c.locator('[data-a=invite]').count());c.click('[data-a=back]')
     a.fill('[data-rate=com]','60');a.press('[data-rate=com]','Tab');a.wait_for_timeout(200);print(a.inner_text('#toast'))
@@ -46,7 +46,7 @@ with P() as p:
     c.select_option('[data-s=to]','حي الغدير');c.click('[data-a=setto]');c.wait_for_timeout(500);c.click('[data-a=confirm]');c.wait_for_timeout(300);c.select_option('[data-s=to]','حي الغدير');c.locator('#note').press_sequentially('يم جامع الحنانة');c.screenshot(path='n1.png',full_page=True)
     c.select_option('[data-s=pay]','c') if False else None
     c.locator('[data-s=pay]').select_option('c');ORD(c);w(d1,'نقطة دالة');d1.screenshot(path='n2.png',full_page=True);T1=c.evaluate("Object.entries("+DB+").find(([k])=>k.startsWith('trips/'))[1]");print({k:T1.get(k) for k in('to','note','fare','com','comp')})
-    d1.click('[data-a=accept]');w(c,'سايق جديد');c.click('[data-a=sos]');w(c,'911');c.wait_for_timeout(200);c.screenshot(path='n3.png',full_page=True);print(c.get_attribute('a.sos','href'));c.evaluate("()=>{navigator.share=async d=>{window.__s=d.text}}");c.click('[data-a=sosfam]');c.wait_for_timeout(100);print(c.evaluate('window.__s'))
+    d1.click('[data-a=accept]');w(c,'سائق جديد');c.click('[data-a=sos]');w(c,'911');c.wait_for_timeout(200);c.screenshot(path='n3.png',full_page=True);print(c.get_attribute('a.sos','href'));c.evaluate("()=>{navigator.share=async d=>{window.__s=d.text}}");c.click('[data-a=sosfam]');c.wait_for_timeout(100);print(c.evaluate('window.__s'))
     c.click('[data-a=sosadm]');w(a,'بلاغ طوارئ');a.screenshot(path='n4.png');print('sos map',a.get_attribute('.sosb a[target]','href'));a.click('.sosb [data-sup]');w(a,'مراسلة');a.click('[data-a=supback]');c.click('[data-a=back]');w(c,'رمز الرحلة')
     w(d1,'افتح الطريق');w(d1,'الباقي');d1.click('[data-a=nav]');d1.wait_for_timeout(500);print('nav',d1.evaluate("document.querySelector('#map').offsetHeight"),'lines',d1.locator('#map path.leaflet-interactive').count(),'');d1.screenshot(path='g1.png');d1.click('[data-a=nav]')
     print('android',d1.get_attribute('a.waze','href'));d1.click('[data-a=now]');d1.wait_for_selector('a.gmap')

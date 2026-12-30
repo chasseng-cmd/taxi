@@ -3,8 +3,8 @@ const R=load('/home/claude/real/app/firestore.rules'),bad=[],B=base(),w=(o,x)=>(
 const T=(want,t,db,u,...o)=>{const r=batch(R,db,u,o,0);if(r.ok!==want){bad.push(t);console.log('✗',t,r.why||'')}else console.log('✓',t)};
 const D=(x={})=>({...B,'drivers/D':w(B['drivers/D'],{fem:true,...x})}),acc=[['trips/T','up',{status:'acc',drv:{name:'d',phone:'',plate:'1',payTo:'',fem:true,photo:''}}]];
 const man={'trips/T':trip()},wom={'trips/T':trip({cust:'F',custName:'f',custG:'f'})};
-T(false,'رجل وسايقة ما اختارت',{...D(),...man},'D',...acc);T(false,'رجل وسايقة للنساء بس',{...D({fw:true}),...man},'D',...acc);T(true,'رجل وسايقة تقبل الكل',{...D({fw:false}),...man},'D',...acc);T(true,'امرأة وسايقة ما اختارت',{...D(),...wom},'D',...acc);T(true,'امرأة وسايقة للنساء بس',{...D({fw:true}),...wom},'D',...acc);
-T(true,'سايق رجل ما يتأثر',{...B,...man},'D',['trips/T','up',{status:'acc',drv:{name:'d',phone:'07700000003',plate:'1',payTo:'',fem:false,photo:''}}]);
+T(false,'رجل وسائقة ما اختارت',{...D(),...man},'D',...acc);T(false,'رجل وسائقة للنساء بس',{...D({fw:true}),...man},'D',...acc);T(true,'رجل وسائقة تقبل الكل',{...D({fw:false}),...man},'D',...acc);T(true,'امرأة وسائقة ما اختارت',{...D(),...wom},'D',...acc);T(true,'امرأة وسائقة للنساء بس',{...D({fw:true}),...wom},'D',...acc);
+T(true,'سائق رجل ما يتأثر',{...B,...man},'D',['trips/T','up',{status:'acc',drv:{name:'d',phone:'07700000003',plate:'1',payTo:'',fem:false,photo:''}}]);
 for(const x of['','m','f'])T(true,'رجل يختار '+x,B,'C',['trips/N','set',trip({want:x})]);T(false,'خيار غلط',B,'C',['trips/N','set',trip({want:'z'})]);
-T(true,'السايقة تغير خيارها',D(),'D',['drivers/D','up',{fw:false}]);T(false,'غيرها يغيره',D(),'C',['drivers/D','up',{fw:false}]);
+T(true,'السائقة تغير خيارها',D(),'D',['drivers/D','up',{fw:false}]);T(false,'غيرها يغيره',D(),'C',['drivers/D','up',{fw:false}]);
 console.log('مشاكل:',bad.length,bad);

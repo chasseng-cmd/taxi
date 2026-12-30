@@ -38,7 +38,7 @@ with P() as p:
     d1=page('d1 ');d1.screenshot(path='s0.png');reg(d1,'٠٧٧٠٥٥٥٠١٠١','حيدر <b>',('كورولا صفراء','نجف 111','0',''));w(d1,'بانتظار الموافقة')
     d2=page('d2 ');reg(d2,'07705550102','زينب',('سيراتو','نجف 222','1','wallet-0102'));w(d2,'بانتظار الموافقة')
     a=page('a ');a.evaluate("()=>{const d=JSON.parse(localStorage.db);d['admins/u07705550100']={};localStorage.db=JSON.stringify(d)}");reg(a,'07705550100','المدير');w(a,'لوحة الإدارة')
-    a.click('[data-ok]');w(d1,'تعليمات السايق');d1.click('[data-a=on]');w(d1,'متاح')
+    a.click('[data-ok]');w(d1,'تعليمات السائق');d1.click('[data-a=on]');w(d1,'متاح')
     DB="JSON.parse(localStorage.db)"
     c=page('c ');reg(c,'07705550103','نور');w(c,'إلى وين');c.click('#accb');w(c,'حسابي');print('invite hidden when 0:',c.locator('[data-a=invite]').count());c.click('[data-a=back]')
     a.fill('[data-rate=com]','60');a.press('[data-rate=com]','Tab');a.wait_for_timeout(200);print(a.inner_text('#toast'))
@@ -46,7 +46,7 @@ with P() as p:
     c.select_option('[data-s=to]','حي الغدير');c.click('#map',position={'x':90,'y':120});c.wait_for_timeout(300);c.select_option('[data-s=to]','حي الغدير');c.locator('#note').press_sequentially('يم جامع الحنانة');c.screenshot(path='n1.png',full_page=True)
     c.select_option('[data-s=pay]','c') if False else None
     c.locator('[data-s=pay]').select_option('c');ORD(c);w(d1,'نقطة دالة');d1.screenshot(path='n2.png',full_page=True);T1=c.evaluate("Object.entries("+DB+").find(([k])=>k.startsWith('trips/'))[1]");print({k:T1.get(k) for k in('to','note','fare','com','comp')})
-    d1.click('[data-a=accept]');w(c,'سايق جديد');
+    d1.click('[data-a=accept]');w(c,'سائق جديد');
     cw=lambda g,t:g.wait_for_function('t=>document.querySelector("#call").innerText.includes(t)',arg=t,timeout=15000)
     c.click('[data-a=call]');cw(c,'نتصل');cw(d1,'مكالمة داخل');d1.wait_for_timeout(300);d1.screenshot(path='c1.png');print('driver ringing',d1.evaluate('document.title'));d1.wait_for_timeout(10000);print('still ringing after updates',not d1.is_hidden('#call'))
     d1.click('[data-a=callyes]');cw(c,'٠:0' if False else '٠:');cw(d1,'٠:');c.wait_for_timeout(2500);c.screenshot(path='c2.png')

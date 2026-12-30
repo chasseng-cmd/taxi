@@ -24,8 +24,8 @@ with P() as p:
     a=h.page('a');a.wait_for_timeout(500);a.locator('[data-sec=tcd]').first.evaluate("e=>e.click()");a.wait_for_timeout(1200);a.locator('[data-tz="opn|22223333"]').click();a.wait_for_selector('#tclm');a.fill('#tclm','30000');a.click('[data-tz="slm|"]');a.wait_for_timeout(700);ck('حد الكارت',h.db(a,'tc/22223333')['lim']==30000,toast(a));a.wait_for_timeout(5500);a.locator('#tclm').evaluate("e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-300)");a.wait_for_timeout(200);a.screenshot(path='/tmp/k8.png')
     h.put(c,'trips/T3',{'fare':12000});d.wait_for_timeout(300);d.click('[data-nav=home]');d.wait_for_timeout(300);d.click('[data-tz="pay|T3"]');d.fill('#tznn','22223333');d.wait_for_selector('#brdp');d.fill('#brdp','2468');d.click('#brd .main');d.wait_for_timeout(800);ck('بالحد الجديد',U('c')['cb']==4000,(U('c'),toast(d)));h.put(c,'users/'+N('c'),{'cb':16000});c.wait_for_timeout(300)
     if c.locator('#brg button').count():c.click('#brg button')
-    # سايق يثبت كارت
-    go(d,'44445555');pn(d,'8642');ck('سايق يثبت',h.db(d,'tc/44445555')['u']==N('d') and h.db(d,'tc/44445555')['d']==True,toast(d))
+    # سائق يثبت كارت
+    go(d,'44445555');pn(d,'8642');ck('سائق يثبت',h.db(d,'tc/44445555')['u']==N('d') and h.db(d,'tc/44445555')['d']==True,toast(d))
     # يغير الرقم، وينطيه لغيره
     c.click('[data-nav=home]');c.wait_for_timeout(200);c.click('[data-nav=acc]');c.locator('.mg [data-tz="br:go|pcr"]').click();c.click('[data-tz="br:lke|22223333"]');pn(c,'9753');ck('تغير',h.db(c,'tcp/22223333')['c']=='9753',toast(c))
     c.click('[data-tz="br:giv|22223333"]');c.wait_for_timeout(600);ck('تخلت عنه',h.db(c,'tc/22223333')['u']=='' and U('c')['cb']==16000,toast(c))
