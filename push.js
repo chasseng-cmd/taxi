@@ -41,4 +41,4 @@ async function code(){const k='ic'+g.U().uid;try{const c=localStorage[k];if(/^[a
 const who=async c=>{const r=await fetch(API+'?c='+encodeURIComponent(c),{cache:'no-store'});if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw{code:'network'};return(await r.json()).u||''};
 /* الشجرة: أسجل نفسي تحت اللي دعاني، وأقرا اللي سجلوا هسه */
 const kid=async()=>(await post({a:'kid'}))?.ok===1,tree=async()=>(await post({a:'tree'}))?.l||[];
-return{code,who,kid,tree,open:q.open,on:()=>st==='on',start,ev,trip,drop,line,card,page,sec,load,ready:()=>!!K,list:()=>L,avail:async l=>{try{return(await post({a:'can',l}))?.l||[]}catch(e){return[]}}}}
+return{code,who,kid,tree,open:q.open,on:()=>st==='on',start,ev,trip,drop,bye:()=>post({a:'bye'}),line,card,page,sec,load,ready:()=>!!K,list:()=>L,avail:async l=>{try{return(await post({a:'can',l}))?.l||[]}catch(e){return[]}}}}

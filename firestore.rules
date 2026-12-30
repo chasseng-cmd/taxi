@@ -39,6 +39,9 @@ service cloud.firestore {
       return f <= v || (v == 0 && (f <= p.d.get(k, p.f) || f <= fpw(t.from.at, t.to.at, km) * 3 + 10 * km));
     }
     function fpm(t, c) { return !('fp' in c) || fpu(t.fare - c.fp.k.get(t.kind, 0), t, c.fp, c.rate.km, c.fp.g.get(t.from.n, '') + '|' + c.fp.g.get(t.to.n, '')); }
+    // حذف الحساب: صاحبه يمسح كل شي بعملية وحدة، وينكتب وقت الحذف. لو كله لو ولا شي
+    function bye(id) { return signed() && request.auth.uid == id && !existsAfter(/databases/$(database)/documents/users/$(id))
+      && getAfter(/databases/$(database)/documents/gone/$(id)).data.at == request.time; }
     function day() { return int(math.floor(request.time.toMillis() / 86400000)); }
 
     // رصيد مشوار: التحويل بالباركود، والرقم السري شرط على كل دفعة
@@ -56,7 +59,7 @@ service cloud.firestore {
       function rid() { return get(/databases/$(database)/documents/trips/$(request.resource.data.tr)).data; }
       // صاحبه يعرف بس إذا عنده رقم لو لا، والرقم نفسه ما ينقرا
       allow get: if signed() && uid() == id && resource == null;
-      allow delete: if admin();
+      allow delete: if admin() || bye(id);
       allow create: if signed() && uid() == id && newIn() && now().keys().hasOnly(['c', 'n', 'g', 'by', 'at', 'tr'])
         && now().c is string && now().c.matches('[0-9]{4}') && now().n == 0 && now().g == '' && now().by == '' && now().tr == ''
         && now().at == request.time;
@@ -296,7 +299,7 @@ service cloud.firestore {
     }
 
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
-    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168', '169']; }
+    match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168', '169', '171']; }
 
     // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
@@ -413,7 +416,10 @@ service cloud.firestore {
       allow update: if signed() && uid() == id && own(ch(), now(), resource.data);
       allow update: if signed() && uid() != id && oth(ch(), now(), resource.data);
       allow delete: if admin() || (signed() && uid() == id && resource.data.role == 'c'
-        && resource.data.get('off', false) != true && cb() == 0 && existsAfter(/databases/$(database)/documents/gone/$(request.auth.uid)));
+        && resource.data.get('off', false) != true && cb() == 0 && existsAfter(/databases/$(database)/documents/gone/$(request.auth.uid)))
+        // السائق: يروح وياه ملف السائق، ورقمه يبقى حتى هدية التسجيل ما تنصرف مرتين
+        || (signed() && uid() == id && resource.data.role == 'd' && resource.data.get('off', false) != true && !existsAfter(drvd(id))
+          && getAfter(/databases/$(database)/documents/gone/$(request.auth.uid)).data.get('p', '') == resource.data.phone);
     }
 
     match /drivers/{id} {
@@ -428,13 +434,14 @@ service cloud.firestore {
       function rs() { return /databases/$(database)/documents/trips/$(request.resource.data.sx); }
       allow get: if signed() && (uid() == id || admin() || helper());
       allow list: if admin() || helper();
-      allow delete: if admin();
+      // عليه سلفة، أو رصيده ناقص، أو موقوف: الحذف من الإدارة
+      allow delete: if admin() || (bye(id) && resource.data.ok != -1 && ow() == 0 && resource.data.get('cr', 0) >= 0);
       allow update: if hp('top') && uid() != id && ch().hasOnly(['cr', 'ln']) && now().get('ln', 0) >= 0 && now().get('ln', 0) <= ow()
         && now().cr - resource.data.get('cr', 0) <= 500000;
       allow update: if hp('drv') && uid() != id
         && ((ch().hasOnly(['ok', 'okBy']) && now().ok in [1, -1] && now().okBy == uid())
           || (ch().hasOnly(['ok', 'okBy', 'cr']) && now().ok == 1 && now().okBy == uid() && !('cr' in resource.data)
-            && now().cr == get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0))
+            && now().cr in [0, get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0)])
           || (ch().hasOnly(['photo', 'newPhoto']) && now().newPhoto == ''
             && now().get('photo', '') in [resource.data.get('photo', ''), resource.data.get('newPhoto', '')]));
       allow create: if signed() && uid() == id
@@ -505,11 +512,13 @@ service cloud.firestore {
     match /team/{id} {
       allow get: if signed() && (uid() == id || admin());
       allow list, write: if admin();
+      allow delete: if bye(id);
     }
 
     match /docs/{id} {
       allow get: if signed() && (uid() == id || admin() || hp('drv'));
       allow list, delete: if admin();
+      allow delete: if bye(id);
       allow create, update: if signed() && uid() == id && now().keys().hasOnly(['lic', 'reg', 'at'])
         && now().get('lic', '') is string && now().get('lic', '').size() <= 200000
         && now().get('reg', '') is string && now().get('reg', '').size() <= 200000 && now().at == request.time;
@@ -632,8 +641,9 @@ service cloud.firestore {
     match /batches/{id} { allow read, write: if admin(); }
     match /audit/{id} { allow read, write: if admin(); }
     match /gone/{id} {
-      allow read: if admin();
-      allow create, update: if signed() && uid() == id && now().keys().hasOnly(['at']) && now().at == request.time;
+      allow read: if admin() || hp('drv');
+      allow create, update: if signed() && uid() == id && now().keys().hasOnly(['at', 'p']) && now().at == request.time
+        && (!('p' in now()) || (now().p is string && myPhone(now().p)));
     }
 
     match /pins/{id} {
