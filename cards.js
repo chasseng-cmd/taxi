@@ -45,7 +45,7 @@ export async function tcPdf(L,{url,tel,ig}){try{await tkd();await Promise.all(['
     ['١. افتح التطبيق، حسابي، «كارت مشوار دائم»','٢. امسح الباركود، أو اكتب رقم التسلسل','٣. اختار رقم سري للكارت، وصار باسمك','٤. من تدفع، السائق يمسحه وتكتب الرقم السري','٥. تنطيه لغيرك؟ حرره من التطبيق، وهو يثبته'].forEach((s,j)=>t(s,R,Y+13.6+j*5,3.2));
     t(k.ser,X+5,Y+36.4,2.6,600,'left',g,'ltr');
     x.strokeStyle='#d79a1e';x.lineWidth=.3*K;x.beginPath();x.moveTo((X+5)*K,(Y+39.6)*K);x.lineTo(R*K,(Y+39.6)*K);x.stroke();
-    if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
+    if(tel){t('الدعم واتساب',R,Y+42.6,2.7,700,'right',g);t(tel,R,Y+46.4,tel[0]==='@'?Math.min(3.3,80/tel.length):3.9,800,'right',m,'ltr')}t('إنستغرام وفيسبوك',X+5,Y+42.6,2.7,700,'left',g);t(ig,X+5,Y+46.4,3.3,800,'left',m,'ltr');
     t(url.replace(/^https:\/\/|\/?#.*$/g,''),X+5,Y+50.6,2.6,600,'left',g,'ltr');t('ينشحن من الوكيل أو الإدارة',R,Y+50.6,2.5,600,'right',g)}
    x.restore()});
   out.push(new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer()))}
