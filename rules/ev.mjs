@@ -8,4 +8,5 @@ const d=(o={})=>['trips/T','up',{to:{n:'المشخاب',at:[32,44]},fare:15000,x
 const z=T(true,'تغيير الوجهة',b,'C',d());T(true,'ثاني تغيير',z,'C',d({fare:20000,xf:16000}));T(false,'ينقص الأجرة',b,'C',d({fare:1000,xf:-3000}));T(false,'فرق كذب',b,'C',d({xf:0}));T(false,'السايق يغير الوجهة',b,'D',d());T(false,'بعد ما خلصت',{...b,'trips/T':w(tr,{status:'done'})},'C',d());T(false,'يصفر النسبة',b,'C',d({com:0}));T(false,'نسبة ١٠ برا المناذرة',b,'C',d({com:10}));
 const mm={...b,'trips/T':w(tr,{from:{n:'المناذرة'},to:{n:'المناذرة'},com:10,fare:2500})};T(true,'من داخل المناذرة لبرا',mm,'C',d({fare:8000,xf:5500,com:15}));T(false,'يخليها ١٠ وهو طالع برا',mm,'C',d({fare:8000,xf:5500}));
 T(true,'موقع السايق ويا الوقت',b,'D',['trips/T','up',{dloc:[32,44.1],dat:at}]);T(false,'وقت كذب',b,'D',['trips/T','up',{dloc:[32,44.1],dat:ts(T0-9e5)}]);T(true,'نسخة قديمة',b,'D',['trips/T','up',{dloc:[32,44.1]}]);
+for(const k of['off','lost'])for(const p of[[32,44],[32,44,17]])T(true,'تنبيه '+k+' ويا المكان '+p.length,b,'C',[`ev/T_${k}_0`,'set',{t:'T',k,i:0,u:'C',w:'c',at,m:3,p}]);
 console.log('مشاكل:',bad.length,bad);

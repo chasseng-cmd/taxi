@@ -3,7 +3,7 @@ const R=load('/home/claude/real/app/firestore.rules'),bad=[],w=(o,x)=>({...o,...
 const T=(want,t,db,u,...o)=>{n++;const r=batch(R,db,u,o,0);if(r.ok!==want){bad.push(t);console.log('✗',t,want?'انرفض':'نفذ!',r.why||'')}return r.db};
 const drv={name:'d',phone:'07700000003',plate:'1',car:'k',fem:false,payTo:''},db=(o={},x={})=>({...B,'trips/T':trip({status:'here',drv,...o}),...x});
 const go=(cp,cr,o={})=>[['trips/T','up',{status:'ride',sr:at,...(cp==null?{}:{cp}),...o}],...(cr==null?[]:[['drivers/D','up',{cr,sx:'T'}]])];
-T(true,'تبدي وتنخصم',db(),'D',...go(600,7400));T(true,'نسخة قديمة بلا خصم',db(),'D',...go(null,null));
+T(true,'تبدي وتنخصم',db(),'D',...go(600,7400));T(false,'تبدي بلا خصم',db(),'D',...go(null,null));
 T(false,'تنكتب وما تنخصم',db(),'D',...go(600,null));T(false,'تنخصم أقل',db(),'D',...go(600,7900));T(false,'يزيد رصيده',db(),'D',...go(600,9000));T(false,'أكثر من النسبة',db(),'D',...go(700,7300));T(false,'سالب',db(),'D',...go(-600,8600));T(false,'صفر',db(),'D',...go(0,8000));
 T(false,'خصم بلا رحلة',db(),'D',['drivers/D','up',{cr:7400,sx:'T'}]);T(false,'سايق ثاني',db(),'E',...go(600,7400));T(false,'قبل الوصول',db({status:'acc'}),'D',...go(600,7400));T(false,'مو رحلته',db({offer:'E'}),'D',...go(600,7400));
 T(true,'مدفوعة مقدم والزبون جاي',db({pay:'w',paid:'ok',wl:4000,ak:true},{'pins/T':{c:'1'}}),'D',...go(600,7400));T(false,'مدفوعة مقدم بلا تأكيد',db({pay:'w',paid:'ok',wl:4000},{'pins/T':{c:'1'}}),'D',...go(600,7400));
