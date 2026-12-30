@@ -22,4 +22,4 @@ with P() as p:
     L=[v for k,v in h.all(a).items() if k.startswith('ledger/')] if hasattr(h,'all') else [];print(L)
     t=a.inner_text('#tpa');ck('الجدول','المبالغ المستلمة' in t and '14,000' in t.replace('٬',',').translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')),t);a.evaluate("document.getElementById('tpa').scrollIntoView({block:'start'});scrollBy(0,-20)");a.evaluate("document.getElementById('toast').style.display='none'");a.screenshot(path='/tmp/wm/t5.png');a.locator('#tpa').screenshot(path='/tmp/wm/t6.png')
     a.click('[data-pdf=tpa]');a.wait_for_selector('[data-a=shtpa]',timeout=20000);import base64;b=a.evaluate("fetch(document.querySelector('#tpa a[download]').href).then(r=>r.arrayBuffer()).then(b=>btoa(String.fromCharCode(...new Uint8Array(b))))");open('/tmp/wm/tps.pdf','wb').write(base64.b64decode(b));ck('PDF',len(b)>2000)
-    a.click('[data-tpk=p]');a.wait_for_timeout(500);ck('الشهر الفايت فارغ','ماكو مبالغ' in a.inner_text('#tpa'));ck('عرض',wide(a)<=390 and wide(c)<=390);end()
+    a.click('[data-tpk=p]');a.wait_for_timeout(500);ck('الشهر السابق فارغ','ماكو مبالغ' in a.inner_text('#tpa'));ck('عرض',wide(a)<=390 and wide(c)<=390);end()
