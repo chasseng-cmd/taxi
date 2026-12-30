@@ -1,4 +1,5 @@
 from h import *
+import re
 # حذف الحساب من التطبيق: السائق والزبون، الشغلات اللي لازم تخلص، والقواعد القديمة
 S='/tmp/p195_';OLD='863' in RULES
 I=lambda k:'u'+ph[k]
@@ -18,7 +19,7 @@ with P() as p:
     if OLD:
         ck('القواعد القديمة: طلب حذف','أرسل طلب حذف' in t,t);d.click('[data-a=delreq]');d.wait_for_timeout(600);ck('وصل الطلب','وصل طلب الحذف' in d.inner_text('#delb'));m=h.db(d,'support/'+I('d'))['msgs'][-1]['t'];ck('بالدعم','حذف حسابي' in m,m)
         c=h.page('c');t=opn(c);c.fill('#delp','secret1');c.click('#delf button:not([type])');c.wait_for_timeout(1500);ck('الزبونة تنحذف بالقواعد القديمة',not[x for x in left(h.db(c),'c') if x.startswith('users')],left(h.db(c),'c'));end();raise SystemExit
-    ck('شنو ينمسح','مستمسكاتك' in t and '٧٠٠' in t and '٥٬٤٠٠' in t and 'هدية التسجيل' in t,t);ck('شنو يبقى','سجل الرحلات' in t);ck('عرض',wide(d)<=390);d.locator('#delb').scroll_into_view_if_needed();d.screenshot(path=S+'1.png',full_page=True)
+    ck('شنو ينمسح','مستنداتك' in t and '٧٠٠' in t and '٥٬٤٠٠' in t and 'هدية التسجيل' in t,t);ck('شنو يبقى','سجل الرحلات' in t);ck('عرض',wide(d)<=390);d.locator('#delb').scroll_into_view_if_needed();d.screenshot(path=S+'1.png',full_page=True)
     d.fill('#delp','wrong12');d.click('#delf button:not([type])');d.wait_for_timeout(500);ck('كلمة مرور غلط','غير صحيحة' in toast(d) and 'users/'+I('d') in h.db(d),toast(d))
     d.fill('#delp','secret1');d.click('#delf button:not([type])');d.wait_for_timeout(2500);D=h.db(d);ck('انمسح كلشي',left(D,'d')==['gone/'+I('d')],left(D,'d'));ck('الباركود','dc/4321' not in D);ck('الرقم بسجل الحذف',D['gone/'+I('d')].get('p')==ph['d']);ck('سجل الرحلة باقي','trips/old1' in D);ck('طلع لتسجيل الدخول',d.locator('#auth').count()==1);ck('ما يكدر يدخل',ph['d']+'@phone.banat-taxi.app' not in json.loads(d.evaluate('localStorage.pw')));ck('الإشعارات',any(x.get('a')=='bye' for x in PO if x),PO[-3:])
     # يرجع يسجل: الإدارة تشوف، والهدية ما تتكرر
@@ -44,4 +45,13 @@ with P() as p:
     db=base();db['users/'+I('c')].update(cb=600,bal=90);db['tc/m1']={'u':I('c'),'st':'on','np':False,'d':False,'dn':'نور','ser':'1'};db['tcm/m1']={'bal':0,'lx':''};db['tcp/m1']={'c':'1','n':0,'g':'','by':'','at':TS(1)}
     h=H(p,db);c=h.page('c');t=opn(c);ck('الرصيد الصغير يروح','٦٠٠' in t and c.locator('#delf').count()==1,t);c.screenshot(path=S+'3.png',full_page=True);c.fill('#delp','secret1');c.click('#delf button:not([type])');c.wait_for_timeout(2500);D=h.db(c);ck('الزبونة انحذفت',left(D,'c')==['gone/'+I('c')],left(D,'c'));ck('الكارت صار حر',D['tc/m1']['u']=='' and D['tc/m1']['dn']=='',D['tc/m1']);ck('زبونة بدون رقم بسجل الحذف','p' not in D['gone/'+I('c')])
     a=h.page('a');a.evaluate("document.querySelector('[data-nav=hub]').click()");a.wait_for_timeout(300);a.evaluate("document.querySelector('#v [data-pg=prof]')?.click()");ck('الإدارة ما تنحذف',a.locator('[data-a=delask]').count()==0)
+    h.b.close()
+    # رابط صفحة الحذف، وصفحة الخصوصية
+    db=base();db['config/pub']={'wa':'07800000000'};h=H(p,db)
+    for k in('d','c'):
+        g=h.x.new_page();g.on('dialog',lambda x:x.accept());g.add_init_script(f"sessionStorage.u='{I(k)}'");g.goto('https://app.test/#del');g.wait_for_selector('#delf',timeout=9000);ck('رابط الحذف '+k,g.locator('#delb').is_visible() and '#' not in g.url,g.url);g.close()
+    g=h.x.new_page()
+    for n in('privacy','delete'):
+        g.goto(f'https://app.test/{n}.html');g.wait_for_timeout(500);t=g.inner_text('main');ck('صفحة '+n,len(t)>800 and wide(g)<=390,wide(g));ck('أرقامها عربي',not re.search('[0-9]',t),re.findall('.{9}[0-9].{5}',t));ck('ماكو سايق',not re.search('سايق|سواگ',t));g.screenshot(path=S+n+'.png',full_page=True)
+    g.goto('https://app.test/');g.wait_for_selector('#auth');g.click('[data-a=reg]');g.locator('[data-reg=f]').first.click();ck('رابط الخصوصية بالتسجيل',g.locator('#auth a[href="privacy.html"]').count()==1);g.click('[data-a=about]');ck('وبصفحة عن التطبيق',g.locator('#v a[href="delete.html"]').count()==1)
 end()
