@@ -64,5 +64,5 @@ T(true,'صاحبها يغير الرمز',b,'C',['tcp/K','up',{c:'9999',n:0,g:''
 T(true,'صاحبها يوقفها',b,'C',['tc/K','up',{st:'own'}]);T(false,'يرجعها بنفسه',{...b,'tc/K':w(b['tc/K'],{st:'off'})},'C',['tc/K','up',{st:'on'}]);
 T(false,'ياخذ بطاقة عامة لنفسه',b,'C',['tc/G','up',{u:'C'}]);T(true,'المدير يشحن',b,'A',['tcm/K','up',{bal:40000,lx:'z'}],['tcc/z','set',w(c,{k:'ad',by:'A'})]);
 console.log("");import{check}from'./rules.mjs';const rd=(p,u)=>check(R,{path:p,op:'get',uid:u,email:'',before:b,after:b,now:T0});
-for(const[p,u,x]of[['tcp/K','D',0],['tcm/K','D',0],['tcp/K','X',0],['tcm/K','X',1],['tcm/K','C',1],['tcp/K','C',1],['tcm/K','F',0],['tc/K','D',1],['tcp/G','X',0]]){const r=rd(p,u).ok;if(r!==!!x)bad.push(p+u);console.log(r===!!x?'✓':'✗','قراءة',p,u,r)}
+for(const[p,u,x]of[['tcp/K','D',0],['tcm/K','D',0],['tcp/K','X',0],['tcm/K','X',1],['tcm/K','C',1],['tcp/K','C',1],['tcm/K','F',0],['tc/K','D',0],['tc/K','C',1],['tcp/G','X',0]]){const r=rd(p,u).ok;if(r!==!!x)bad.push(p+u);console.log(r===!!x?'✓':'✗','قراءة',p,u,r)}
 console.log('مشاكل:',bad.length,bad);

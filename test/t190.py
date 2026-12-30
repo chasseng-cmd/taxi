@@ -46,7 +46,7 @@ with P() as p:
     for z,n in((c,True),(m,False)):
         z.click('[data-svc=b]');z.wait_for_timeout(1500);ck('دليل الحجز '+('للزبونة' if n else 'للزبون'),('أم زهراء' in z.inner_text('#v'))==n,z.inner_text('#v')[-300:])
     # بعدها ما موثقة
-    h.put(c,'users/'+I('c'),{'ver':''});c.reload();c.wait_for_timeout(7000);ck('بدون توثيق بدون خطأ',nb(c)==(3-1-1 if not OLD else nb(c)),nb(c));c.click('[data-svc=b]');c.wait_for_timeout(1500);ck('تعليمة التوثيق','وثّقي رقمج حتى' in c.inner_text('#v') or OLD);ck('العرض',wide(c)<=390)
+    h.put(c,'users/'+I('c'),{'ver':''});c.reload();c.wait_for_timeout(7000);ck('بدون توثيق بدون خطأ',nb(c)==(1 if OLD or '863' in RULES else 0),nb(c));c.click('[data-svc=b]');c.wait_for_timeout(1500);ck('تعليمة التوثيق','وثّقي رقمج حتى' in c.inner_text('#v') or OLD);ck('العرض',wide(c)<=390)
     for z,n in((a,'a'),(c,'c'),(m,'m'),(d,'d'),(e,'e'),(g,'g')):
         q=z.evaluate('window.__deny||[]');print(n,q) if q else None
 end()

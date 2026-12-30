@@ -42,6 +42,17 @@ service cloud.firestore {
     // حذف الحساب: صاحبه يمسح كل شي بعملية وحدة، وينكتب وقت الحذف. لو كله لو ولا شي
     function bye(id) { return signed() && request.auth.uid == id && !existsAfter(/databases/$(database)/documents/users/$(id))
       && getAfter(/databases/$(database)/documents/gone/$(id)).data.at == request.time; }
+    // كل تغيير رصيد من المساعد وياه سطر بالسجل، بنفس اللحظة وبنفس المبلغ. tl رقم السطر
+    function lgr(k) { return /databases/$(database)/documents/ledger/$(k); }
+    function lgOk(k, id) { return k is string && k.matches('[A-Za-z0-9_-]{1,40}') && !exists(lgr(k)) && getAfter(lgr(k)).data.uid == id
+      && getAfter(lgr(k)).data.by == request.auth.uid && getAfter(lgr(k)).data.at == request.time; }
+    // البحث عن شخص برقم محفظته: كل محاولة تنحسب، وإلها حد باليوم
+    function lk(id) { return get(/databases/$(database)/documents/dq/$(request.auth.uid)).data.i == id
+      && get(/databases/$(database)/documents/dq/$(request.auth.uid)).data.d == day(); }
+    // تقييم السائق: المجموع والعدد يزيدون وية نجوم الزبون بس
+    function rtd(id) { return /databases/$(database)/documents/rt/$(id); }
+    function rtOk(r, n, id) { return (n == 0 && r == 0) || (n > 0 && n == get(rtd(id)).data.n
+      && r * n - get(rtd(id)).data.s <= 0.051 * n && get(rtd(id)).data.s - r * n <= 0.051 * n); }
     function day() { return int(math.floor(request.time.toMillis() / 86400000)); }
 
     // رصيد مشوار: التحويل بالباركود، والرقم السري شرط على كل دفعة
@@ -88,7 +99,8 @@ service cloud.firestore {
       // رقم التحويل يبدي بـ m_ ورقم الرحلة ما يبدي بيه: خصم واحد ما يغطي عمليتين
       allow create: if signed() && open() && id.matches('m_.+') && now().keys().hasOnly(['fr', 'to', 'frn', 'ton', 'v', 'k', 'at']) && now().fr == uid()
         && now().to is string && now().to != uid() && now().v is int && now().v >= 250 && now().v <= 50000 && now().at == request.time
-        && now().frn is string && now().frn.size() <= 60 && now().ton is string && now().ton.size() <= 60
+        && ((get(usr(uid())).data.role == 'd' && now().frn == me().name) || (get(usr(uid())).data.role != 'd' && now().frn == get(usr(uid())).data.name.split(' ')[0]))
+        && now().ton is string && now().ton.size() <= 60
         && now().k in ['cc', 'cd', 'dd', 'dc', 'pp'] && mvOn(now().k) && pinOk(uid())
         && getAfter(/databases/$(database)/documents/mvd/$(request.auth.uid + '_' + string(day()))).data.lx == id
         && ((now().k in ['cc', 'pp'] && getAfter(usr(uid())).data.get('mx', '') == id && getAfter(usr(now().to)).data.get('rx', '') == id)
@@ -99,7 +111,7 @@ service cloud.firestore {
     }
 
     match /tc/{id} {
-      allow get: if signed();
+      allow get: if signed() && (admin() || (resource != null && resource.data.u == uid()) || lk(id));
       allow list: if signed() && (resource.data.u == uid() || admin());
       allow create, delete: if admin();
       allow update: if admin() || (signed() && resource.data.u == uid() && ((ch().hasOnly(['st']) && ((resource.data.st == 'on' && now().st == 'own') || (resource.data.st == 'own' && now().st == 'on')))
@@ -301,12 +313,22 @@ service cloud.firestore {
     // رقم نسخة القواعد: التطبيق يقراه حتى يعرف إن القواعد الجديدة منشورة
     match /rv/{id} { allow get: if signed() && id in ['85', '94', '110', '113', '114', '116', '117', '118', '121', '162', '164', '168', '169', '171']; }
 
-    // باركود الشخص، ٤ أرقام ومرة وحدة لكل شخص (القديم ٨): يستلم بيه بس. للزبون ينكتب الاسم الأول بس
+    // عداد البحث: محاولة وحدة لكل رقم، ٦٠ باليوم، وللوكيل ٤٠٠
+    match /dq/{id} {
+      allow get: if signed() && (uid() == id || admin());
+      allow list: if admin();
+      allow delete: if admin() || bye(id);
+      allow create, update: if signed() && uid() == id && now().keys().hasOnly(['i', 'n', 'd']) && now().i is string && now().i.size() <= 20
+        && now().d == day() && now().n is int && ((resource == null && now().n == 1) || (resource != null && resource.data.d != day() && now().n == 1)
+          || (resource != null && resource.data.d == day() && now().n == resource.data.n + 1))
+        && (now().n <= 60 || (now().n <= 400 && get(agent()).data.on == true));
+    }
+
+    // رقم محفظة الشخص، ٨ أرقام: يستلم بيه بس. للزبون ينكتب الاسم الأول بس
     match /dc/{id} {
-      allow get: if signed();
+      allow get: if signed() && (admin() || (resource != null && resource.data.u == uid()) || (id.matches('[0-9]{8}') && lk(id)));
       allow list: if signed() && (resource.data.u == uid() || admin());
-      allow create: if signed() && (id.matches('[0-9]{8}')
-          || (id.matches('[0-9]{4,5}') && getAfter(usr(uid())).data.get('wn', '') == id && get(usr(uid())).data.get('wn', '') == ''))
+      allow create: if signed() && id.matches('[0-9]{8}')
         && now().keys().hasOnly(['u', 'nm', 'r']) && now().u == uid()
         && !exists(tcd(id)) && ((now().r == 'd' && me().ok == 1 && now().nm == me().name)
           || (now().r == 'c' && get(usr(uid())).data.role == 'c' && now().nm == get(usr(uid())).data.name.split(' ')[0]));
@@ -353,8 +375,11 @@ service cloud.firestore {
       allow update: if signed() && ch().hasOnly(['cb', 'cd', 'mx']) && now().mx is string && !exists(tcx(now().mx))
         && tx1().u == id && (uid() == id || tx1().drv == uid()) && (tx1().card == '' || (tx1().m == 'c' && uid() != id)) && less(tx1().v);
       allow update: if uid() != id && ((hp('usr') && ch().hasOnly(['off', 'ver', 'verS']))
-        || (hp('top') && ch().hasOnly(['cb', 'bal', 'log']) && now().get('cb', 0) >= 0
-          && now().get('cb', 0) - cb() <= 500000 && now().get('bal', 0) <= bal()));
+        || (hp('top') && ch().hasOnly(['cb', 'bal', 'log', 'tl']) && now().get('cb', 0) >= 0 && now().get('bal', 0) >= 0 && lgOk(now().tl, id)
+          && ((getAfter(lgr(now().tl)).data.f == 'cb' && now().get('cb', 0) - cb() == getAfter(lgr(now().tl)).data.n
+              && getAfter(lgr(now().tl)).data.n <= 500000 && now().get('bal', 0) == bal())
+            || (getAfter(lgr(now().tl)).data.f == 'bal' && now().get('bal', 0) - bal() == getAfter(lgr(now().tl)).data.n
+              && getAfter(lgr(now().tl)).data.n < 0 && now().get('cb', 0) == cb()))));
       allow update: if hp('ver') && uid() != id && ch().hasOnly(['ver', 'verS'])
         && now().get('ver', now().phone) == now().phone && now().get('verS', now().phone) == now().phone;
       function own(k, n, r) { return (
@@ -370,10 +395,6 @@ service cloud.firestore {
           || (k.hasOnly(['bal']) && n.bal == bal() + get(trip()).data.disc
             && get(trip()).data.cust == id && get(trip()).data.status != 'cancel'
             && getAfter(trip()).data.status == 'cancel')))
-        // رقم المحفظة القصير: مرة وحدة، وينحجز بنفس اللحظة
-        || (k.hasOnly(['wn']) && !('wn' in r) && n.wn is string
-        && n.wn.matches('[0-9]{4,5}') && !exists(/databases/$(database)/documents/dc/$(request.resource.data.wn))
-        && getAfter(/databases/$(database)/documents/dc/$(request.resource.data.wn)).data.u == id)
         || (k.hasOnly(['cb', 'cd', 'bal', 'last'])
         && n.get('cb', 0) is int && n.get('cd', 0) is int && n.get('bal', 0) is int
         && n.get('cb', 0) >= 0 && n.get('cd', 0) >= 0 && n.get('bal', 0) >= 0
@@ -436,12 +457,14 @@ service cloud.firestore {
       allow list: if admin() || helper();
       // عليه سلفة، أو رصيده ناقص، أو موقوف: الحذف من الإدارة
       allow delete: if admin() || (bye(id) && resource.data.ok != -1 && ow() == 0 && resource.data.get('cr', 0) >= 0);
-      allow update: if hp('top') && uid() != id && ch().hasOnly(['cr', 'ln']) && now().get('ln', 0) >= 0 && now().get('ln', 0) <= ow()
-        && now().cr - resource.data.get('cr', 0) <= 500000;
+      allow update: if hp('top') && uid() != id && ch().hasOnly(['cr', 'ln', 'tl']) && now().get('ln', 0) >= 0 && now().get('ln', 0) <= ow()
+        && lgOk(now().tl, id) && getAfter(lgr(now().tl)).data.f == 'cr' && getAfter(lgr(now().tl)).data.n <= 500000
+        && now().cr - resource.data.get('cr', 0) + ow() - now().get('ln', 0) == getAfter(lgr(now().tl)).data.n;
       allow update: if hp('drv') && uid() != id
         && ((ch().hasOnly(['ok', 'okBy']) && now().ok in [1, -1] && now().okBy == uid())
-          || (ch().hasOnly(['ok', 'okBy', 'cr']) && now().ok == 1 && now().okBy == uid() && !('cr' in resource.data)
-            && now().cr in [0, get(/databases/$(database)/documents/config/main).data.rate.get('crG', 0)])
+          || (ch().hasOnly(['ok', 'okBy', 'cr', 'tl']) && now().ok == 1 && now().okBy == uid() && !('cr' in resource.data)
+            && (now().cr == 0 || (now().cr == rt('crG', 0) && lgOk(now().tl, id) && getAfter(lgr(now().tl)).data.k == 'free'
+              && getAfter(lgr(now().tl)).data.f == 'cr' && getAfter(lgr(now().tl)).data.n == now().cr)))
           || (ch().hasOnly(['photo', 'newPhoto']) && now().newPhoto == ''
             && now().get('photo', '') in [resource.data.get('photo', ''), resource.data.get('newPhoto', '')]));
       allow create: if signed() && uid() == id
@@ -546,9 +569,10 @@ service cloud.firestore {
     }
 
     match /live/{id} {
-      allow read: if signed();
+      allow get: if signed() && (uid() == id || okc() || admin() || helper());
+      allow list: if signed() && (okc() || admin() || helper());
       allow create, update: if signed() && uid() == id && active() && me().fem != true
-        && now().keys().hasOnly(['name', 'fem', 'card', 'lat', 'lng', 'at', 'fw'])
+        && now().keys().hasOnly(['fem', 'card', 'lat', 'lng', 'at', 'fw'])
         && now().lat is number && now().lng is number && now().at == request.time && now().fem == me().fem
         && now().card == (me().payTo != '');
       allow delete: if signed() && (uid() == id || admin() || hp('drv'));
@@ -606,7 +630,9 @@ service cloud.firestore {
     match /ledger/{id} {
       function mine() { return /databases/$(database)/documents/users/$(request.auth.uid); }
       allow read: if signed() && (resource.data.uid == uid() || admin());
-      allow create: if (admin() || hp('top') || hp('drv')) && now().at == request.time && now().by == uid() && now().n is int
+      allow create: if (admin() || (hp('top') && now().k in ['top', 'wd', 'adj', 'cash']) || (hp('drv') && now().k == 'free' && now().f == 'cr'))
+        && (admin() || (now().f == 'cr' && getAfter(drvd(now().uid)).data.get('tl', '') == id)
+          || (now().f != 'cr' && getAfter(usr(now().uid)).data.get('tl', '') == id)) && now().at == request.time && now().by == uid() && now().n is int
         && now().k in ['top', 'wd', 'adj', 'cash', 'free'] && now().f in ['cb', 'cr', 'bal']
         && now().keys().hasOnly(['uid', 'name', 'k', 'f', 'n', 'at', 'by', 'w']);
       allow create: if signed() && open() && now().uid == uid() && now().keys().hasOnly(['uid', 'name', 'k', 'n', 'at'])
@@ -693,11 +719,26 @@ service cloud.firestore {
     }
 
     // دليل السواق اللي يستقبلون حجوزات: السائق يضيف نفسه بنفسه
+    match /rt/{id} {
+      allow get: if signed();
+      allow list, create: if admin();
+      allow delete: if admin() || bye(id);
+      function t0() { return get(/databases/$(database)/documents/trips/$(request.resource.data.lt)).data; }
+      function t1() { return getAfter(/databases/$(database)/documents/trips/$(request.resource.data.lt)).data; }
+      // أول نجوم للرحلة تزيد العدد، وإذا الزبون غيرها يتغير المجموع بس
+      allow update: if admin() || (signed() && ch().hasOnly(['s', 'n', 'lt']) && now().lt is string && t0().cust == uid() && t0().offer == id
+        && t0().status == 'done' && t1().rc == true && t1().rate in [1, 2, 3, 4, 5]
+        && ((t0().get('rc', false) == false && now().n == resource.data.n + 1 && now().s == resource.data.s + t1().rate)
+          || (t0().get('rc', false) == true && now().n == resource.data.n && now().s == resource.data.s + t1().rate - t0().rate)));
+    }
+
     match /dir/{id} {
-      allow read: if signed();
+      allow get: if signed() && (uid() == id || okc() || admin());
+      allow list: if signed() && (okc() || admin());
+      allow write: if admin();
       allow create, update: if signed() && uid() == id && me().ok == 1 && me().fem != true
         && now().keys().hasOnly(['name', 'car', 'fem', 'photo', 'rat', 'n', 'at']) && now().name == me().name && now().car == me().car
-        && now().fem == me().fem && now().photo == me().get('photo', '') && now().rat is number && now().n is int;
+        && now().fem == me().fem && now().photo == me().get('photo', '') && now().rat is number && now().n is int && rtOk(now().rat, now().n, id);
       allow delete: if signed() && (uid() == id || admin() || hp('drv'));
     }
     // دليل السائقات، للزبونات بس
@@ -706,7 +747,7 @@ service cloud.firestore {
       allow list: if signed() && (okf() || admin());
       allow create, update: if signed() && uid() == id && me().ok == 1 && me().fem == true
         && now().keys().hasOnly(['name', 'car', 'fem', 'photo', 'rat', 'n', 'at']) && now().name == me().name && now().car == me().car
-        && now().fem == true && now().photo == '' && now().rat is number && now().n is int;
+        && now().fem == true && now().photo == '' && now().rat is number && now().n is int && rtOk(now().rat, now().n, id);
       allow write: if admin();
       allow delete: if signed() && (uid() == id || hp('drv'));
     }
@@ -810,8 +851,13 @@ service cloud.firestore {
             && n.get('ns', false) in [false, o.get('ns', false)]
             && n.status in ['search', 'none', 'cancel'] && n.offer != uid())
         || (o.status in ['acc', 'here'] && k.hasOnly(['status']) && n.status == 'cancel')
-        || (o.status == 'done' && k.hasOnly(['status', 'rate', 'paid'])
+        // rc يعني النجوم انحسبت للسائق: بعدها ما تتغير إلا وية المجموع
+        || (o.status == 'done' && k.hasOnly(['status', 'rate', 'paid', 'rc'])
             && n.status in ['done', 'closed'] && n.rate in [0, 1, 2, 3, 4, 5]
+            && (n.get('rc', false) == false || (n.rate == o.rate && o.get('rc', false) == true)
+              || (n.rc == true && n.rate >= 1 && getAfter(rtd(o.offer)).data.lt == id
+                && getAfter(rtd(o.offer)).data.s - get(rtd(o.offer)).data.s == (o.get('rc', false) == true ? n.rate - o.rate : n.rate)))
+            && (o.get('rc', false) == false || n.get('rc', false) == true)
             && (n.paid == o.paid || (o.paid == 'no' && n.paid == 'claimed')))
         // تغيير الوجهة بموافقة الزبون: الأجرة تزيد وما تنقص، والفرق ينكتب
         || (o.status in ['acc', 'here', 'ride'] && k.hasOnly(['to', 'fare', 'xf', 'com']) && n.to.n is string

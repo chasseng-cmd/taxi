@@ -19,8 +19,8 @@ const clr=(x,u)=>x.update(r('upin',u),{n:0,g:''});
 /* إذا انرفضت العملية: الرقم غلط، لو السبب شي ثاني؟ */
 async function why(u,id,t){const ok=await updateDoc(r('upin',u),{n:0,g:''}).then(()=>true,()=>false),i=$(id);if(i)i.value='';toast(ok?t:'الرقم السري غلط.');return ok}
 /* ===== الباركود ===== */
-/* رقم المحفظة ٤ أرقام، مرة وحدة لكل شخص. إذا خلصت، ٥ */
-async function mkCode(){if(CODE)return;if(!on())return;try{const l=rows(await getDocs(query(collection(g.db(),'dc'),where('u','==',uid()))));let i=l.sort((a,b)=>a.id.length-b.id.length)[0]?.id;const w={u:uid(),nm:isD()?g.D().name:nm1(me().name),r:isD()?'d':'c'};if(!i){i=Z.rnd();await setDoc(r('dc',i),w)}CODE=i;IMG=await Z.qr(i)}catch(e){if(!no(e))throw e;CODE='';IMG='x'}redraw()}
+/* رقم المحفظة ٨ أرقام. اللي عنده رقم قديم أقصر ياخذ جديد، والقديم ينمسح. الرصيد بالحساب وما يتغير */
+async function mkCode(){if(CODE)return;if(!on())return;try{const l=rows(await getDocs(query(collection(g.db(),'dc'),where('u','==',uid()))));let i=l.find(d=>d.id.length===8)?.id;const old=l.filter(d=>d.id.length!==8);const w={u:uid(),nm:isD()?g.D().name:nm1(me().name),r:isD()?'d':'c'};if(!i){i=Z.rnd();await setDoc(r('dc',i),w)}for(const d of old)await deleteDoc(r('dc',d.id)).catch(()=>{});try{localStorage['dc8'+uid()]=1}catch(e){}CODE=i;IMG=await Z.qr(i)}catch(e){if(!no(e))throw e;CODE='';IMG='x'}redraw()}
 const linked=()=>Z.cards();
 const myPg=()=>pgH('باركودي',IMG==='x'?'<p>هاي الميزة تشتغل بعد ما تفعّلها الإدارة.</p>':`<p>راويه للي يدفعلك أو للوكيل حتى يشحنلك. <b>يستلم بس</b>، وما أحد يكدر يسحب منه.</p><div class="ecd dcv"><div class="ect"><img src="icon-192.png?v=4" alt=""><span><b>تكسي مشوار بنات</b><small>باركودي</small></span></div>${IMG?`<img class="dqr" src="${IMG}" alt="باركودي">`:'<p>نجهز الباركود…</p>'}<div class="ecr"><span><small>الاسم</small><b>${esc(isD()?g.D().name:nm1(me().name))}</b></span><span><small>الرقم</small><b><bdi dir="ltr">${CODE?fm(CODE):'…'}</bdi></b></span></div></div>`);
 /* الكارت المطبوع: صفحة لوحده */
@@ -104,7 +104,7 @@ function arrive(){if(!off.length)return;const U=uid(),l=[...IN.filter(m=>!m.rb).
 function show(h){let e=$('brg');if(!e){e=document.createElement('div');e.id='brg';document.body.append(e)}e.innerHTML=`<div class="box">${h}<button class="main">تمام</button></div>`;e.querySelector('button').onclick=()=>e.remove();clearTimeout(show.t);show.t=setTimeout(()=>e.remove(),15000)}
 /* رصيد الكارت القديم يندمج ويا الرصيد: رصيد واحد */
 let mg=false;async function merge(){if(mg||!on()||isD()||!(N(me().cd)>0))return;mg=true;try{await runTransaction(g.db(),async x=>{const R=r('users',uid()),u=(await x.get(R)).data();if(!(u.cd>0))return;x.update(R,{cb:N(u.cb)+u.cd,cd:0})})}catch(e){console.warn('merge',e.code)}finally{mg=false}}
-function start(){stop();if(!g.me()||g.adm()||!g.rv())return;up=1;const U=uid(),L=(c,f,s,h)=>off.push(onSnapshot(query(collection(g.db(),c),where(f,'==',U)),x=>{h(rows(x).filter(s));arrive();redraw()},()=>{}));try{seen=+(localStorage[key()]||0);if(!seen)localStorage[key()]=seen=Date.now()}catch(e){seen=Date.now()}
+function start(){stop();if(!g.me()||g.adm()||!g.rv())return;up=1;try{if(!localStorage['dc8'+g.U().uid])mkCode().catch(()=>{})}catch(e){}const U=uid(),L=(c,f,s,h)=>off.push(onSnapshot(query(collection(g.db(),c),where(f,'==',U)),x=>{h(rows(x).filter(s));arrive();redraw()},()=>{}));try{seen=+(localStorage[key()]||0);if(!seen)localStorage[key()]=seen=Date.now()}catch(e){seen=Date.now()}
  L('mv','to',()=>1,l=>IN=l);L('mv','fr',()=>1,l=>OUT=l);L('tcc','drv',()=>1,l=>CH=l);L('tcx','u',t=>(!isD()||t.m==='c')&&['ok','paid'].includes(t.st)&&(!t.card||t.m==='c'),l=>FX=l);hasPin().catch(()=>{})}
 function stop(){up=0;for(const f of off)f();off=[];IN=[];OUT=[];CH=[];FX=[];HP=null;CODE=IMG='';X={step:'scan'};$('brg')?.remove()}
 const btns=()=>on()?`<div class="row two"><button class="gold f" data-pg="bar">باركودي</button><button class="gold f" data-tz="br:go|pay2">امسح وادفع</button></div>`:'';

@@ -18,6 +18,6 @@ T(false,'السائق يحول نقاطه لرصيده',{...B,'upin/D':{c:'1',n:
 const gf=['gifts/Z','set',{fr:'D',name:'d',toM:'07700000002@phone.banat-taxi.app',toP:'07700000002',amt:600,status:'new',by:'',at}];
 T(false,'عمليتين سوا',rd(),'D',['trips/T','up',{status:'done',dp:600}],['drivers/D','up',{cr:8000,lt:'T',nt:1}],['users/D','up',{bal:400,gl:'Z'}],gf);T(true,'هدية وحدها',rd(),'D',['users/D','up',{bal:400,gl:'Z'}],gf);
 // استقبال الطلبات: رصيد صفر ونقاط
-const lv=['live/D','set',{name:'d',fem:false,card:false,lat:32,lng:44,at}];
+const lv=['live/D','set',{fem:false,card:false,lat:32,lng:44,at}];
 T(true,'رصيد صفر وعنده ١٠٠٠ نقطة',{...B,'drivers/D':w(B['drivers/D'],{cr:0})},'D',lv);T(false,'رصيد صفر ونقاط قليلة',{...B,'drivers/D':w(B['drivers/D'],{cr:0}),'users/D':w(B['users/D'],{bal:900})},'D',lv);
 console.log('مشاكل:',bad.length,bad);

@@ -18,5 +18,5 @@ T(true,'الإدارة تحذف سائق',B,'A',d('drivers/D'),d('docs/D'),d('su
 const C0=w('users/C',{cb:0});T(true,'زبون مثل قبل',C0,'C',['gone/C','set',{at}],d('users/C'));T(true,'زبون ورقمه السري',C0,'C',['gone/C','set',{at}],d('upin/C'),d('support/C'),d('users/C'));T(false,'زبون عنده رصيد',B,'C',['gone/C','set',{at}],d('users/C'));
 T(true,'زبون يصفر رصيده الصغير',B,'C',['users/C','up',{cb:0,cd:0}]);
 /* هدية التسجيل ما تنصرف مرتين */
-const N=w('drivers/D',{ok:0});delete N['drivers/D'].cr;const y=(cr)=>['drivers/D','up',{ok:1,okBy:'H',cr}];T(true,'المساعد يقبل بالهدية',N,'H',y(5000));T(true,'المساعد يقبل بدون هدية',N,'H',y(0));T(false,'المساعد يزيد الهدية',N,'H',y(9000));T(false,'مبلغ ثاني',N,'H',y(2500));
+const N=w('drivers/D',{ok:0});delete N['drivers/D'].cr;const y=(cr)=>['drivers/D','up',{ok:1,okBy:'H',cr,...(cr?{tl:'L1'}:{})}],lg=n=>['ledger/L1','set',{uid:'D',name:'d',k:'free',f:'cr',n,by:'H',at}];T(true,'المساعد يقبل بالهدية',N,'H',y(5000),lg(5000));T(true,'المساعد يقبل بدون هدية',N,'H',y(0));T(false,'المساعد يزيد الهدية',N,'H',y(9000),lg(9000));T(false,'مبلغ ثاني',N,'H',y(2500),lg(2500));
 console.log('مشاكل:',bad.length,bad);

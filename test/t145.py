@@ -22,7 +22,7 @@ with P() as p:
     c=h.page('c');c.wait_for_timeout(500);c.click('[data-nav=acc]');c.locator('[data-pg=apq]').click();c.wait_for_selector('.dqr');c.wait_for_timeout(300);ck('الرمز يطلع','mrktz' in c.inner_text('.icc') and c.locator('.box [data-copy]').first.get_attribute('data-copy')=='mrktz');ck('عرض',wide(c)<=390);c.evaluate('scrollTo(0,260)');c.wait_for_timeout(150);c.screenshot(path='/tmp/v_q.png')
     with c.expect_download() as d:c.click('[data-a=apqs]')
     d.value.save_as('/tmp/v_p.png')
-    c.locator('nav button',has_text='ارب').click();c.wait_for_timeout(400);c.click('[data-a=invite]');c.wait_for_timeout(400);s=c.evaluate('window.__sh.text');ck('نص الدعوة','/i/mrktz' in s and 'رمز الدعوة: mrktz' in s and ph['c'] not in s,s)
+    c.locator('nav button',has_text='ارب').click();c.wait_for_timeout(400);c.click('[data-a=invite]');c.wait_for_selector('#shs');s=c.inner_text('#shs .shp');c.click('#shs [data-a=shx]');ck('نص الدعوة','/i/mrktz' in s and 'رمز الدعوة: mrktz' in s and ph['c'] not in s,s)
     def reg(url,name,phn,ref=None,shot=None,via=None):
         x=h.b.new_context(viewport={'width':390,'height':844},device_scale_factor=2);x.route('**/*',Q.serve);g=x.new_page();g.goto('https://app.test/');g.evaluate("d=>{localStorage.db=d}",db_);g.goto('https://app.test/'+url);g.wait_for_selector('#pass');g.locator('button',has_text='إنشاء حساب').click();g.wait_for_timeout(300);g.click('[data-reg=f]');g.wait_for_timeout(300);v=g.input_value('#refp') if g.locator('#refp').count() else None
         g.fill('#name',name);g.fill('#phone',phn);g.fill('#pass','secret1')
