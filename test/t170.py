@@ -49,12 +49,23 @@ with P() as p:
     ck('زر ما دفع',d.locator('[data-np]').count()==1);S(d,'np','#feeb',140)
     wpg(d,'chg>card');S(d,'kp');d.fill('#cdn','22222222222222');d.click('#cdf .main');d.wait_for_timeout(700);ck('كارت مستعمل ينرفض','مستعمل' in toast(d),toast(d))
     d.fill('#cdn','33333333333333');d.click('#cdf .main');d.wait_for_timeout(2000);u=h.db(d,'users/'+C);ck('الأجرة للسائق',h.db(d,'drivers/'+D)['cr']-cr0==T['fare'],(cr0,h.db(d,'drivers/'+D)['cr'],toast(d)));ck('الباقي للزبون',N0(u)==10000-T['fare'],u);ck('الرحلة مدفوعة',ls(h,d)['paid']=='ok')
+    # كشف الرصيد: الكارت والأجرة كل واحد بسطره، والزبون ما عنده مبلغ بلا مصدر
+    import re
+    num=lambda s:int(re.sub(r'\D','',s.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789'))) or 0)
+    def grp(g):
+        o={}
+        for x in g.locator('.stg .row').all_inner_texts():
+            k,v=[y.strip() for y in x.split('\n') if y.strip()];o[k]=num(v)*(-1 if '−' in v else 1)
+        return o
+    wpg(c,'stm');c.wait_for_timeout(1000);G=grp(c);print(G);ck('كشف الزبون: كارت وأجرة',G=={'كارتات':10000,'أجرة تكسي':-T['fare'],'الرصيد هسه':10000-T['fare']},G)
+    wpg(d,'mov');d.wait_for_timeout(1000);G=grp(d);print(G);ck('كشف السائق: كارت وأجرة',G.get('كارتات')==10000 and G.get('أجرة رحلات')==T['fare']-T['fare']*15//100 and G.get('غير مسجل')==20000,G)
     # سحب بدون عمولة
     wpg(d,'wd');d.wait_for_timeout(1300);tx=d.inner_text('#v');net=T['fare']-T['fare']*15//100;print(tx[:300]);ck('أجرة بدون عمولة','بدون عمولة' in tx)
-    d.fill('#wdn',str(net));d.wait_for_timeout(200);ck('عمولتها صفر','العمولة ١٠٪: ٠' in d.inner_text('#wdx'),d.inner_text('#wdx'));d.fill('#wdn',str(net+5000));d.wait_for_timeout(200);ck('الزيادة بس عليها',('٥٠٠ د' in d.inner_text('#wdx')),d.inner_text('#wdx'));S(d,'wd','.wdn',90)
+    d.fill('#wdn',str(net));d.wait_for_timeout(200);ck('عمولتها صفر','محوّل إلك: ٠' in d.inner_text('#wdx'),d.inner_text('#wdx'));d.fill('#wdn',str(net+5000));d.wait_for_timeout(200);ck('الزيادة بس عليها',('٥٠٠ د' in d.inner_text('#wdx')),d.inner_text('#wdx'));S(d,'wd','.wdn',90)
     d.click('[data-wdm=c]');d.wait_for_timeout(300);d.fill('#wdn',str(net+5000));d.click('#wdf .main');d.wait_for_timeout(900)
     db1=json.loads(d.evaluate('localStorage.db'));db1['audit/base']={'at':n-9e6,'m':{D:[0,0,0,20000]}};d.evaluate("x=>{localStorage.db=JSON.stringify(x)}",db1)
     a=h.page('a');a.wait_for_timeout(900);a.evaluate("window.confirm=t=>{window.__c=t;return true}");a.click('.tile[data-sec=crq]');a.wait_for_timeout(1500);a.locator('[data-wdok]').first.click();a.wait_for_timeout(1500);print(a.evaluate('window.__c'));L=[v for k,v in h.db(a).items() if k.startswith('ledger/') and v['k']=='wd'];print(L);ck('الإدارة تحسبها نفسها','عمولة 500، أجرة %d:'%net in L[0]['w'] and 'مطابق' in a.evaluate('window.__c'),a.evaluate('window.__c'))
+    a.evaluate("()=>{const b=document.createElement('button');b.dataset.sec='secu';document.querySelector('#v').append(b);b.click()}");a.wait_for_timeout(700);a.click('[data-a=audit]');a.wait_for_timeout(1500);ck('فحص الأرصدة: دفع بكارت ورقي ما يطلع غلط',a.locator('#v .pt tbody tr').count()==1 and 'أبو حسن' in a.inner_text('#v .pt'),a.inner_text('#v')[:900]);a.evaluate("()=>{const b=document.createElement('button');b.dataset.sec='';document.querySelector('#v').append(b);b.click()}");a.wait_for_timeout(500)
     d.wait_for_timeout(500);ck('بعد السحب صفر',d.evaluate("1")==1)
     # التنبيهات
     d.click('[data-nav=home]');d.wait_for_timeout(300)
