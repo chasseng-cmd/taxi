@@ -36,7 +36,7 @@ def close(c,d):
     d.evaluate("document.querySelector('#brg button')?.click()");c.evaluate("document.querySelector('[data-a=close]')?.click()");c.wait_for_timeout(900);d.wait_for_timeout(300)
     if d.locator('[data-a=on]').count():d.click('[data-a=on]');d.wait_for_timeout(500)
 with P() as p:
-    db=seed(plan=85,tcOn=True,rate={'whN':0,'loyN':5});A=I('a');db['drivers/'+I('d2')]['ok']=0;M=I('m')
+    db=seed(plan=85,tcOn=True,kmT={},rate={'whN':0,'loyN':5});A=I('a');db['drivers/'+I('d2')]['ok']=0;M=I('m')
     for k in'cd':db['users/'+I(k)].update(ref=M,refS='ok')
     db['users/'+I('c')].update(cb=30000,bal=0);db['users/'+M].update(bal=74,log=[{'k':now()-6e6,'n':37,'t':'رحلة من جماعتك، المستوى ١'},{'k':now()-5e6,'n':37,'t':'رحلة من جماعتك، المستوى ١'}])
     db['upin/'+I('c')]={'c':'2468','n':0,'g':'','by':'','at':TS(now()),'tr':''}
