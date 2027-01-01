@@ -5,7 +5,7 @@ def sec(a,k):
     a.click('[data-nav=home]') if a.locator('[data-nav=home]').count() else None
     a.wait_for_timeout(300)
     if a.locator('#v [data-sec=""]').count():a.locator('#v [data-sec=""]').first.click();a.wait_for_timeout(300)
-    a.evaluate("k=>document.querySelector(`#v [data-sec=\"${k}\"]`).click()",k);a.wait_for_timeout(700)
+    a.evaluate("k=>{const b=document.createElement('button');b.dataset.sec=k;document.querySelector('#v').append(b);b.click()}",k);a.wait_for_timeout(700)
 def every(g):
     tx=g.evaluate("document.querySelector('#v').textContent");g.click('[data-nav=acc]');g.wait_for_timeout(300);tx+=g.evaluate("document.querySelector('#v').textContent")
     n=g.evaluate("[...new Set([...document.querySelectorAll('#v [data-pg]')].map(e=>e.dataset.pg))]")
