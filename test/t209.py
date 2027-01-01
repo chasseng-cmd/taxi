@@ -15,12 +15,12 @@ with P() as p:
     h=H(p,db);d=h.page('d');d.wait_for_timeout(600);d.click('[data-a=on]');w(d,'متاح');c=h.page('m');c.wait_for_timeout(1200)
     k,t=order('حي السعد');ck('الرحلة انقبلت',t and t['status']=='acc',t and t['status']);f0=t['fare'];cr0=h.db(d,'drivers/'+I('d'))['cr']
     # وصلت: بعيد
-    at=t['from']['at'];geo(at[0]+.02,at[1]);d.wait_for_timeout(1500);v=tx(d);ck('الزر يبين الباقي','بعدك' in v and 'كم' in v,v[:400]);d.screenshot(path=S+'far.png')
-    d.click('[data-a=arfar]');d.wait_for_timeout(300);ck('ما يشتغل وهو بعيد',h.db(d,k)['status']=='acc' and 'أقرب من' in toast(d),toast(d));ck('ماكو زر وصلت عادي',d.locator('[data-step=here]').count()==0)
+    at=t['from']['at'];geo(at[0]+.02,at[1]);d.wait_for_timeout(1500);v=tx(d);ck('الزر يبين الباقي','باقي' in v and 'كم' in v,v[:400]);d.screenshot(path=S+'far.png')
+    ck('ما يطلع وهو بعيد',h.db(d,k)['status']=='acc' and '«وصلت» يطلع من تقترب' in v,v[:300]);ck('ماكو زر وصلت عادي',d.locator('[data-step=here]').count()==0)
     d.evaluate("(()=>{const o=confirm;window.confirm=()=>false;setTimeout(()=>window.confirm=o,600)})()");go(d,{'a':'nvs'});ck('وصلت من شاشة الطريق هم تلتزم بالمسافة',h.db(d,k)['status']=='acc',h.db(d,k)['status']);d.wait_for_timeout(700)
     d.click('[data-a=arman]');d.wait_for_timeout(700);T=h.db(d,k);ck('بمكان ثاني: يوصل بدون موقع',T['status']=='here' and T.get('hm')==True,T['status']);ck('انسجل للإدارة',any(q.startswith('ev/') and '_hm_' in q for q in h.db(d)),'');c.wait_for_selector('#arv');v=c.inner_text('#arv');ck('الزبون ينسأل','وصل السائق؟' in v and 'إي، وصل' in v and 'لا، بعده' in v and 'طابق' in v and 'السيارة موجودة' not in v,v);c.screenshot(path=S+'arv.png')
     c.click('[data-a=arno]');c.wait_for_timeout(700);T=h.db(c,k);ck('ما شافه: يرجع بالطريق',T['status']=='acc' and T['hm']==False and c.locator('#arv').count()==0,T['status']);d.wait_for_timeout(400);ck('السائق يعرف','بعدك ما وصلت' in toast(d),toast(d))
-    geo(at[0]+.0009,at[1],700);d.wait_for_timeout(1200);ck('موقع ضعيف: الزر موجود ويگول يأكد','موقع موبايلك ضعيف' in tx(d) and d.locator('[data-a=arman]').count()==1,tx(d)[:300])
+    geo(at[0]+.0009,at[1],700);d.wait_for_timeout(1200);ck('موقع ضعيف: الزر موجود ويگول يأكد','موقعك ضعيف' in tx(d) and d.locator('[data-a=arman]').count()==1,tx(d)[:300])
     # تغيير الوجهة
     c.click('[data-a=dch]');dch(c,'المشخاب');c.wait_for_timeout(900);c.screenshot(path=S+'ask0.png',full_page=True);ck('الزر يرسل طلب','أرسل الطلب' in c.inner_text('#dchb'));c.click('[data-a=dchok]');c.wait_for_timeout(700);T=h.db(c,k);ck('ما تتغير قبل الموافقة',T['to']['n']=='حي السعد' and T['fare']==f0 and T['chq']['st']=='ask',T.get('chq'));ck('الزبون ينتظر','ننتظر موافقة' in tx(c) and c.locator('[data-a=dch]').count()==0);c.screenshot(path=S+'wait.png')
     d.wait_for_selector('#chv');v=d.inner_text('#chv');ck('السائق يشوف المكان والأجرة','المشخاب' in v and 'حي السعد' in v and 'زيادة' in v,v);d.screenshot(path=S+'drv.png')

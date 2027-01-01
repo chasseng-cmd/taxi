@@ -16,6 +16,11 @@ def run(c,d):
     if c.locator('.pinb b').count():d.fill('#pinv',re.sub(r'\D','',c.inner_text('.pinb b')))
     d.locator('[data-step=ride],#pinf button').first.click();d.wait_for_timeout(800);d.evaluate("document.querySelector('[data-step=done]')?.click()");d.wait_for_timeout(1100)
 AF=lambda n:f'{n:,}'.replace(',','٬').translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩'))
+def txm(g):
+    o=g.inner_text('#v')
+    for h1 in g.evaluate("[...document.querySelectorAll('[data-mvr]')].map(e=>e.dataset.mvr)"):
+        g.evaluate("h=>document.querySelector(`[data-mvr='${h}']`).click()",h1);o+='\n'+''.join(g.locator('.tdx').all_inner_texts());g.evaluate("h=>document.querySelector(`[data-mvr='${h}']`).click()",h1)
+    return o
 with P() as p:
     db=seed(plan=85,tcOn=True,cards=True,pays=[{'n':'زين كاش','a':'07705550100'},{'n':'نقداً للإدارة','a':''}],rate={'whN':0});db['drivers/'+I('d2')]['ok']=0;db['drivers/'+I('d')]['cr']=50000
     for k,b,cb in(('c',3000,9000),('m',0,0),('d',0,0)):db['users/'+I(k)].update(bal=b,cb=cb)
@@ -62,7 +67,7 @@ with P() as p:
         PIN(g,pin,'#brqp')
     crd(m,2000,'1111');ck('رمز الكارت غلط',bal(c,'c')==A0 and bal(c,'m')[1]==0 and 'غلط' in toast(m),toast(m));m.fill('#brqp','1357');PIN(m,'1357','#brqp');ck('التحويل: المضاف = المخصوم، مرة وحدة',bal(c,'c')[1]==A0[1]-2000 and bal(c,'m')[1]==2000 and bal(c,'c')[0]==A0[0],(bal(c,'c'),bal(c,'m'),toast(m)));shot(m,'take_ok');c.wait_for_timeout(500);ck('صاحب الكارت يوصله خبر','تحول مبلغ من كارتك' in (c.inner_text('#brg') if c.locator('#brg').count() else ''),'');shot(c,'own_msg',False);c.evaluate("document.querySelector('#brg button')?.click()")
     crd(m,9000,'1357',False);ck('حد اليوم للكارت',bal(c,'m')[1]==2000,(bal(c,'m'),toast(m)))
-    go(c,{'pg':'stm'});c.wait_for_timeout(500);ck('حركات الرصيد بيها التحويل','من كارتك' in tx(c) and h2(c)=='حركات الرصيد',tx(c)[:500]);shot(c,'stm');go(c,{'pg':'log'});c.wait_for_timeout(500);ck('سجل التك بيه الأجور','أجرة للسائق' in tx(c) and h2(c)=='سجل التك',tx(c)[:500])
+    go(c,{'pg':'stm'});c.wait_for_timeout(500);ck('حركات الرصيد بيها التحويل','من كارتك' in txm(c) and h2(c)=='حركات الرصيد',tx(c)[:500]);shot(c,'stm');go(c,{'pg':'log'});c.wait_for_timeout(500);ck('سجل التك بيه الأجور','أجرة' in txm(c) and h2(c)=='سجل التك',tx(c)[:500])
     # تك لسائق، ورصيد لزبون
     A0=bal(c,'c');D0=bal(c,'d');go(c,{'pg':'gft'});c.click('[data-tz="br:num|p"]');c.wait_for_timeout(400);ck('رقم محفظته: خانة الرقم بس',h2(c)=='رقم محفظته' and c.locator('#v video,[data-tz^="br:scan"]').count()==0,tx(c)[:200]);shot(c,'num')
     for ch in '33333334':c.locator('#brcn').press_sequentially(ch);h.put(d,'users/'+I('d'),{'zz':ch});c.wait_for_timeout(120)

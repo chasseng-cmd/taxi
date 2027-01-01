@@ -52,6 +52,8 @@ class H:
     def page(s,k,wait='#v h2,#v .bnd,#v .main'):
         g=s.x.new_page();g.on('pageerror',lambda e:er.append(k+' '+str(e)));g.on('console',lambda m:er.append(k+' '+m.text[:300]) if m.type=='error' and 'net::' not in m.text and '404' not in m.text else None);g.on('dialog',lambda d:d.accept())
         g.add_init_script(f"sessionStorage.u='u{ph[k]}'")
+        # السائق بالفحص واگف يم الزبون: شرط «تحرك أول» يشتغل بس بالفحص الخاص بيه (h.still)
+        if not getattr(s,'still',False):g.add_init_script('window.__mv=1')
         if k=='a' and not getattr(s,'fold',False):g.add_init_script("setInterval(()=>document.querySelectorAll('details.fold:not([open])').forEach(e=>e.open=true),100)")
         if not getattr(s,'keep',False):g.add_init_script("setInterval(()=>{document.querySelectorAll('details.tmo:not([open])').forEach(e=>e.open=true);},100)")
         if not s.ask:g.add_init_script("setInterval(()=>{document.querySelector('#pkl [data-i=m]')?.click();const p=document.getElementById('pk'),b=document.getElementById('pks');if(p&&!p.hidden&&b&&!b.hidden)b.click();const n=document.querySelector('#nv:not([hidden]) [data-a=nav]');if(n&&!n.disabled)n.click()},50)")

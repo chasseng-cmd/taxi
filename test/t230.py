@@ -1,11 +1,16 @@
 from h import *
 import re
-# مربع «استلام الأجرة» و«دفع الأجرة»: ضغطة ثانية تسده، و«رجوع» بداخله. والسحب: أجرة الرحلات أول وبدون عمولة، والنافذة تگول منين العمولة
+# مربع «استلام الأجرة» و«دفع الأجرة»: ضغطة ثانية تسده، وماكو «رجوع» بداخله. والسحب: أجرة الرحلات أول وبدون عمولة، والنافذة تگول منين العمولة
 S='/tmp/p230_';I=lambda k:'u'+ph[k]
 def go(g,a):g.evaluate("a=>{document.querySelector('#zz')?.remove();const b=document.createElement('button');b.id='zz';Object.assign(b.dataset,a);document.querySelector('#v').append(b);b.click()}",a);g.wait_for_timeout(450)
 def shot(g,n,full=False):
     g.evaluate("document.querySelector('#brg button')?.click()");g.evaluate("document.querySelector('#toast').hidden=true");g.evaluate("f=>{for(const q of['#nav','#ord'])if(document.querySelector(q))document.querySelector(q).style.display=f?'none':''}",full);g.wait_for_timeout(500);g.screenshot(path=S+n+'.png',full_page=full);g.evaluate("for(const q of['#nav','#ord'])if(document.querySelector(q))document.querySelector(q).style.display=''")
-tx=lambda g:g.inner_text('#v')
+def tx(g):
+    # الجدول يبين تفاصيل صف واحد، فنفتحهم واحد واحد ونجمعهم
+    o=g.inner_text('#v')
+    for h1 in g.evaluate("[...document.querySelectorAll('[data-mvr]')].map(e=>e.dataset.mvr)"):
+        g.evaluate("h=>document.querySelector(`[data-mvr='${h}']`).click()",h1);o+='\n'+''.join(g.locator('.tdx').all_inner_texts());g.evaluate("h=>document.querySelector(`[data-mvr='${h}']`).click()",h1)
+    return o
 num=lambda s:int(re.sub(r'\D','',s.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789'))) or 0)
 AF=lambda n:f'{n:,}'.replace(',','٬').translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩'))
 def ride(c,d,to='حي السعد'):
@@ -48,11 +53,11 @@ with P() as p:
     d.click(W);d.wait_for_timeout(300);ck('المحفظة تنفتح','باركودي' in d.inner_text('#feeb'));shot(d,'feo2');d.click(W);d.wait_for_timeout(300);ck('ضغطة ثانية تسد المحفظة','باركودي' not in d.inner_text('#feeb') and d.locator(W).get_attribute('aria-pressed')=='false')
     d.click(C);d.wait_for_timeout(200);ck('النقد ينفتح','استلمت النقد' in d.inner_text('#feeb'));d.click(C);d.wait_for_timeout(200);ck('ضغطة ثانية تسد النقد','استلمت النقد' not in d.inner_text('#feeb'))
     d.click(W);d.click(F);d.wait_for_timeout(700);ck('نفس المربع يسده',d.locator('#feeb').count()==0 and ex(d)=='false');d.click(F);d.wait_for_timeout(500);ck('ينفتح نظيف',d.locator('#feeb [aria-pressed=true]').count()==0)
-    d.click('#feeb >> text=رجوع');d.wait_for_timeout(700);ck('رجوع يسده',d.locator('#feeb').count()==0);ck('المربع باقي بالشاشة',d.evaluate("(()=>{const r=document.querySelector('.dt.fee').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));ck('عرض',wide(d)<=390)
+    ck('ماكو زر رجوع بداخله',d.locator('#feeb button:has-text("رجوع")').count()==0);d.click(F);d.wait_for_timeout(700);ck('ينسد',d.locator('#feeb').count()==0);ck('المربع باقي بالشاشة',d.evaluate("(()=>{const r=document.querySelector('.dt.fee').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));ck('عرض',wide(d)<=390)
     d.click('[data-a=on]');w(d,'متاح')
     # الزبون
     c=h.page('c');c.wait_for_timeout(900);c.select_option('[data-s=to]','حي السعد');c.wait_for_timeout(600);c.click(F);c.wait_for_timeout(300);ck('دفع الأجرة ينفتح',c.locator('#payb').count()==1);c.click(F);c.wait_for_timeout(300);ck('نفس المربع يسده، زبون',c.locator('#payb').count()==0)
-    c.click(F);c.click('#payb >> text=رجوع');c.wait_for_timeout(300);ck('رجوع يسده، زبون',c.locator('#payb').count()==0)
+    c.click(F);c.wait_for_timeout(200);ck('ماكو رجوع، زبون',c.locator('#payb button:has-text("رجوع")').count()==0);c.click(F);c.wait_for_timeout(300)
     c.click(F);c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('اختار المحفظة وباقي مفتوح',c.locator('#payb [data-wt]').count()==2);shot(c,'pyo');c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('ضغطة ثانية على المختار تسده والاختيار يبقى',c.locator('#payb').count()==0 and 'محفظتي' in c.inner_text(F),c.inner_text(F))
     c.click(F);c.click('#payb [data-pay=c]');c.wait_for_timeout(200);ck('النقد يتبدل وباقي مفتوح',c.locator('#payb').count()==1);c.click('#payb [data-pay=c]');c.wait_for_timeout(200);ck('نقد ثاني مرة تسده',c.locator('#payb').count()==0 and 'نقد' in c.inner_text(F));ck('عرض زبون',wide(c)<=390)
     # السحب قبل أي رحلة: كله شحن
@@ -80,13 +85,13 @@ with P() as p:
     X=tx(a);SP=[num(x) for x in a.locator('.spx .row>b').all_inner_texts()];ck('كشف السائق: التقسيم',SP[0]==0 and SP[2:]==[3000,5000] and sum(SP)==b0-n,(SP,b0-n));G=grp(a);print(G)
     ck('المجموع حسب المصدر',G.get('أجرة رحلات')==free and G.get('محوّل إله')==3000 and G.get('سحب')==-n and G.get('غير مسجل')==20000 and sum(v for k,v in G.items() if k!='الرصيد هسه')==b0-n==G['الرصيد هسه'],G)
     ck('سطر الأجرة بيه رمز الرحلة والزبون',re.search(r'أجرة رحلة \u2066?[٠-٩]{6}-[٠-٩]+\u2069?\nمن نور',X) is not None,X[:900]);ck('سطر التحويل: الاسم والوقت',re.search(r'تحويل من نور\nمن زبون[\s\S]{0,60}[٠-٩]{4}/[٠-٩]{2}/[٠-٩]{2} [٠-٩]+:[٠-٩]{2}',X) is not None);ck('عرض الإدارة',wide(a)<=390);shot(a,'bmv',True)
-    go(a,{'sec':'balc'});a.wait_for_timeout(900);a.click(f'[data-bmv="{I("c")}|c"]');a.wait_for_timeout(1500);G=grp(a);B=h.db(a,'users/'+I('c'));print(G);ck('كشف الزبون',G.get('غير مسجل')==30000 and G.get('محوّل لغيره')==-3000 and sum(v for k,v in G.items() if k!='الرصيد هسه')==B['cb']+B.get('cd',0),G);ck('تحويل إلى السائق','تحويل إلى أبو علي' in tx(a) and 'إلى سائق' in tx(a));ck('صورة الزبون والسائق بالإدارة',a.locator('.stp img').count()==1 and a.locator('.stl .stf img').count()>=3,(a.locator('.stp img').count(),a.locator('.stl .stf img').count()));shot(a,'bmvc',True);a.close()
+    go(a,{'sec':'balc'});a.wait_for_timeout(900);a.click(f'[data-bmv="{I("c")}|c"]');a.wait_for_timeout(1500);G=grp(a);B=h.db(a,'users/'+I('c'));print(G);ck('كشف الزبون',G.get('غير مسجل')==30000 and G.get('محوّل لغيره')==-3000 and sum(v for k,v in G.items() if k!='الرصيد هسه')==B['cb']+B.get('cd',0),G);ck('تحويل إلى السائق','تحويل إلى أبو علي' in tx(a) and 'إلى سائق' in tx(a));ck('صورة الزبون والسائق بالإدارة',a.locator('.stp img').count()==1 and a.locator('.mvw .stf img').count()>=3,(a.locator('.stp img').count(),a.locator('.mvw .stf img').count()));shot(a,'bmvc',True);a.close()
     # صاحب الرصيد: شحن من الإدارة وكارت ووكيل، كل واحد بمصدره
     Dd=h.db(d,'drivers/'+I('d'));T0=now()
     for k,v in{'ledger/L1':{'uid':I('d'),'name':'أبو علي','k':'top','f':'cr','n':4000,'by':I('a'),'at':TS(T0),'w':'زين كاش'},'ledger/L2':{'uid':I('d'),'name':'أبو علي','k':'adj','f':'cr','n':-500,'by':I('a'),'at':TS(T0)},'tcc/C1':{'k':'dr','drv':I('d'),'v':2000,'nm':'محل السلام','by':'zz','cm':0,'at':TS(T0)},'mv/m_rb':{'fr':I('c'),'to':I('d'),'frn':'نور','ton':'أبو علي','v':7000,'k':'cd','at':TS(T0),'rb':True}}.items():h.put(d,k,v)
     h.put(d,'drivers/'+I('d'),{'cr':Dd['cr']+5500});d.wait_for_timeout(500);go(d,{'pg':'mov'});d.wait_for_timeout(1000);G=grp(d);X=tx(d);print(G)
     ck('السائق: المصادر',G.get('شحن')==6000 and G.get('محوّل إلك')==3000 and G.get('تعديل من الإدارة')==-500 and G.get('غير مسجل')==20000 and G['الرصيد هسه']==Dd['cr']+5500,G);ck('طريقة الشحن واسم الوكيل','الطريقة: زين كاش' in X and 'شحن من الوكيل محل السلام' in X and 'السبب غير مسجل' in X);ck('المرجوع ما يطلع','٧٬٠٠٠' not in X)
-    ck('السائق ما يشوف صورة الزبون',d.locator('.stl img').count()==0);ck('عرض',wide(d)<=390);shot(d,'mov2',True);h.put(d,'drivers/'+I('d'),{'cr':Dd['cr']+6500});d.wait_for_timeout(900);ck('يتحدث ويا الرصيد',grp(d).get('غير مسجل')==21000,grp(d));h.put(d,'drivers/'+I('d'),{'cr':Dd['cr']})
-    go(c,{'pg':'stm'});c.wait_for_timeout(1000);X=tx(c);G=grp(c);print(G);ck('الزبون: كشفه','محوّل لغيره' in G and 'أجرة رحلة' in X and 'للسائق أبو علي' in X and G['الرصيد هسه']==h.db(c,'users/'+I('c'))['cb'],X[:500]);ck('الزبون يشوف صورة السائق',c.locator('.stl .stf img').count()>=1);shot(c,'stm',True);ck('عرض زبون',wide(c)<=390)
+    ck('السائق ما يشوف صورة الزبون',d.locator('.mvw img').count()==0);ck('عرض',wide(d)<=390);shot(d,'mov2',True);h.put(d,'drivers/'+I('d'),{'cr':Dd['cr']+6500});d.wait_for_timeout(900);ck('يتحدث ويا الرصيد',grp(d).get('غير مسجل')==21000,grp(d));h.put(d,'drivers/'+I('d'),{'cr':Dd['cr']})
+    go(c,{'pg':'stm'});c.wait_for_timeout(1000);X=tx(c);G=grp(c);print(G);ck('الزبون: كشفه','محوّل لغيره' in G and 'أجرة رحلة' in X and 'للسائق أبو علي' in X and G['الرصيد هسه']==h.db(c,'users/'+I('c'))['cb'],X[:500]);ck('الزبون يشوف صورة السائق',c.locator('.mvw .stf img').count()>=1);shot(c,'stm',True);ck('عرض زبون',wide(c)<=390)
     go(d,{'nav':'home'});t,b=wd(5000,None);print(t);ck('بعد سحب الأجرة: الباقي شحن','٥٠٠' in t and spl(d)[0]==0,t)
 end()

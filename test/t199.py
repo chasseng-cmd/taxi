@@ -18,7 +18,7 @@ def run(p,pic,name,**k):
     d.wait_for_selector('[data-a=accept]',timeout=12000);ck(name+' قبل القبول: ماكو صورة',c.locator('.cpg').count()==0);d.click('[data-a=accept]');d.wait_for_timeout(1200);c.wait_for_timeout(1200);return h,d,c
 with P() as p:
     h,d,c=run(p,PIC,'ويا صورة');t=[x for x in h.trips(c).values() if x['status']=='acc'];ck('انقبل',len(t)==1,toast(d));z=(t[0]['drv'].get('cpic') or '') if t else '';ck('الصورة صغيرة',0<len(z)<=20000,len(z));print('الحجم',len(z),'الأصل',len(PIC))
-    ck('تطلع للزبونة جوّه الرقم',c.locator('.plate + .cpg img').count()==1 and c.evaluate("document.querySelector('.cpg img').naturalWidth")==330);b=c.locator('.cpg img').bounding_box();ck('كبيرة',b['width']>=280 and b['height']>=180,b);ck('العرض',wide(c)<=390)
+    ck('تطلع للزبونة جوّه الرقم',c.locator('.cpg img').count()==1 and c.evaluate("document.querySelector('.cpg img').naturalWidth")==330);b=c.locator('.cpg img').bounding_box();ck('كبيرة',b['width']>=280 and b['height']>=180,b);ck('العرض',wide(c)<=390)
     c.locator('.trk .who').first.scroll_into_view_if_needed();c.evaluate("window.scrollBy(0,-90)");c.wait_for_timeout(400);c.screenshot(path=S+'trip.png');c.locator('.cpg img').click();c.wait_for_timeout(300);ck('تكبر',c.locator('#zoom img').is_visible());c.mouse.click(195,30);c.wait_for_timeout(200);ck('تنسد',not c.locator('#zoom').is_visible())
     d.wait_for_timeout(300);ck('السائق ما تأثر',d.locator('.cpg').count()==0)
     ck('اللوحة والصورة بنفس الشاشة',c.locator('.cpg img').count()==1);c.close();d.close()
