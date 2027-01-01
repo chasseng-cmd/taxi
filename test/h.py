@@ -4,6 +4,7 @@ import json,time,sys
 APP='/home/claude/real/app/';T='/home/claude/real/test/'
 import os
 RULES=os.environ.get('RULES',APP+'firestore.rules');er=[];NOM={'sub':'حي الأمير'};CF='/home/claude/pdf/cairo/files/cairo-arabic-700-normal.woff2';GEO=[];SEEN=[];STEPS=[]
+HD=['المدينة القديمة','حي السعد','حي الأمير','حي الغدير','حي الحنانة','حي الزهراء','حي الإمام الحسن','حي المعلمين','حي الكرامة','حي الأنصار','حي القدس','حي القادسية','حي الجامعة','حي السلام','حي المكرمة','حي النصر','حي النداء','المجمعات السكنية','مطار النجف','الكوفة','المناذرة','الحيرة','المشخاب','ناحية القادسية','كربلاء','بغداد']
 def serve(r):
     u=r.request.url;h=lambda t:{'access-control-allow-origin':'*','content-type':t}
     if 'config.js' in u:return r.fulfill(content_type='text/javascript',body='export const firebaseConfig={apiKey:"x"}')
@@ -54,12 +55,17 @@ class H:
         if not getattr(s,'keep',False):g.add_init_script("setInterval(()=>{document.querySelectorAll('details.tmo:not([open])').forEach(e=>e.open=true);},100)")
         if not s.ask:g.add_init_script("setInterval(()=>{document.querySelector('#pkl [data-i=m]')?.click();const p=document.getElementById('pk'),b=document.getElementById('pks');if(p&&!p.hidden&&b&&!b.hidden)b.click();const n=document.querySelector('#nv:not([hidden]) [data-a=nav]');if(n&&!n.disabled)n.click()},50)")
 
+        # اختيار الحي انشال من الشاشة. الفحوصات القديمة تختاره من هاي القائمة، ونفس دالة التطبيق تشتغل
+        if k!='a' and not getattr(s,'nosel',False):g.add_init_script("setInterval(()=>{const b=document.querySelector('#v .gvr,#v .srg');if(!b||document.querySelector('#v [data-s=to]'))return;const e=document.createElement('select');e.dataset.s='to';let l=[];try{l=(JSON.parse(localStorage.db)['config/main'].places||[]).map(p=>p.n)}catch(x){}const d=%s;e.innerHTML='<option selected disabled value=\"\"></option>'+[...new Set([...l,...d])].map(n=>'<option>'+n+'</option>').join('');b.after(e)},40)"%json.dumps(HD,ensure_ascii=False))
         g.goto('https://app.test/');g.wait_for_selector(wait);g.wait_for_timeout(500);return g
     def db(s,g,k=None):
         d=json.loads(g.evaluate('localStorage.db'));return d if k is None else d.get(k)
     def put(s,g,k,v):g.evaluate("([k,v])=>{const d=JSON.parse(localStorage.db);d[k]={...d[k],...v};localStorage.db=JSON.stringify(d);dispatchEvent(new Event('storage'))}",[k,v])
     def trips(s,g):return {k:v for k,v in s.db(g).items() if k.startswith('trips/')}
 def w(g,t,ms=7000):g.wait_for_function('t=>document.querySelector("#v").innerText.includes(t)',arg=t,timeout=ms)
+def dch(g,n):
+    # تغيير الوجهة وقت الرحلة بالبحث
+    g.click('#dchb [data-qk=dch]');g.wait_for_selector('#pq');g.fill('#pq',n);g.wait_for_timeout(700);g.locator('#qr .crow',has=g.locator(f'b:text-is("📍 {n}")')).first.click()
 def toast(g):return g.inner_text('#toast')
 import atexit;atexit.register(lambda:print('ER',er[-4:]))
 def wide(g):return g.evaluate('document.documentElement.scrollWidth')
