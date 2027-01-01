@@ -34,7 +34,7 @@ with P() as p:
     ck('غيره ما يقرا الرقم',m.evaluate("async()=>{const F=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');try{await F.getDoc(F.doc(F.getFirestore(),'audit','sup'));return 'READ'}catch(e){return e.code}}")=='permission-denied')
     for n,g in(('الزبونة',c),('السائق',d),('زبون بدون توثيق',m)):
         q=walk(g);ck('مطفي: ولا رقم عند '+n,not q,q)
-    go(c,{'a':'support'});ck('الدعم يشتغل',c.locator('#v form').count()>=1 and 'مسؤول التطبيق' not in c.inner_text('#v'));c.screenshot(path=S+'sup.png');go(c,{'a':'supback'});go(c,{'a':'sos'});ck('الطوارئ باقية','911' in c.inner_text('#v') and c.locator('[data-a=sosadm]').count()==1)
+    go(c,{'a':'support'});ck('الدعم يشتغل',c.locator('#v form').count()>=1 and 'فريق الدعم' not in c.inner_text('#v'));c.screenshot(path=S+'sup.png');go(c,{'a':'supback'});go(c,{'a':'sos'});ck('الطوارئ باقية','911' in c.inner_text('#v') and c.locator('[data-a=sosadm]').count()==1)
     ck('إعلان راسلنا يختفي',c.locator('[data-bn=o_job]').count()==0)
     # نسيت كلمة المرور: موبايل محفوظ بيه الرقم القديم
     g=h.x.new_page();g.goto('https://app.test/');g.wait_for_timeout(500);g.click('[data-a=fpw]');g.wait_for_timeout(700);t=g.inner_text('#v');ck('نسيت الكلمة: إيميل','بالإيميل' in t and 'واتساب' not in t and 'taxi.banat.najaf@gmail.com' in t and not g.evaluate('localStorage.supwa'),t);ck('كوكل موجود',g.locator('[data-a=gin]').count()==1);ck('ولا رقم',not leak(g));g.screenshot(path=S+'fpw.png');g.evaluate("document.querySelector('#gwa').scrollIntoView({block:'end'});scrollBy(0,90)");g.wait_for_timeout(200);g.screenshot(path=S+'fpw2.png')

@@ -15,7 +15,7 @@ with P() as p:
         see('home');g.evaluate("document.querySelector('[data-nav=acc]').click()");g.wait_for_timeout(400);see('acc');L=g.eval_on_selector_all('#v [data-pg]','l=>[...new Set(l.map(x=>x.dataset.pg))]')
         for z in L+['prof','num','fpw','safe','ctips','dtips','notif']:
             add(g,pg=z);see(z);g.evaluate("document.querySelector('[data-nav=acc]')?.click()");g.wait_for_timeout(200)
-        add(g,a='support');see('support');ck(k+' الدعم من داخل التطبيق','محادثة مباشرة' in tx(g) and 'مسؤول التطبيق' not in tx(g),tx(g)[:200])
+        add(g,a='support');see('support');ck(k+' الدعم من داخل التطبيق','محادثة مباشرة' in tx(g) and 'فريق الدعم' not in tx(g),tx(g)[:200])
     ck('كل المفاتيح مطفية: ماكو زر ولا رقم ولا رابط',not bad,bad[:6])
     c=h.page('c');c.wait_for_timeout(900);add(c,pg='prof');ck('التوثيق بدون واتساب',c.locator('[data-a=verask]').count()==1 and c.locator('[data-ver]').count()==0,tx(c)[:300]);c.click('[data-a=verask]');c.wait_for_timeout(900);v=h.db(c,'support/'+I('c'));ck('وصل طلب التوثيق','☎️' in v['msgs'][-1]['t'] and v['open'],v)
     a=h.page('a');a.wait_for_timeout(900);add(a,sec='wait');ck('الإدارة تشوف الطلب',a.locator(f'[data-verok="{I("c")}"]').count()==1,tx(a)[:400]);a.click(f'[data-verok="{I("c")}"]');a.wait_for_timeout(1000);ck('توثق',h.db(a,'users/'+I('c')).get('ver')==ph['c'])
