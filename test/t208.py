@@ -23,7 +23,7 @@ with P() as p:
     go(a,{'sec':'crq'});a.wait_for_timeout(800);net(a,netms='500');two(a,'[data-crok]',3,200);a.wait_for_timeout(3500);net(a,netms='');b2=B(a);ck('انضاف مرة وحدة',b2['c']==b1['c']+10000 and sum(b2.values())==sum(b1.values())+10000,(b1,b2,toast(a)))
     # تحويل لشخص: ضغطتين، ونت مقطوع بنص الدفع، وانقطاع بعد ما وصلت
     def send(v,pre=None,clicks=1):
-        go(c,{'tz':'br:go|pay2'});c.wait_for_timeout(500);c.fill('#brcn','22223333');c.click('#brc button:not([type])');c.wait_for_timeout(900);c.fill('#brsv',v);c.click('#brs .main');c.wait_for_timeout(500);c.fill('#brpp','٧٣٩١'); 
+        go(c,{'tz':'br:num|'});c.wait_for_timeout(500);c.fill('#brcn','22223333');c.click('#brc button:not([type])');c.wait_for_timeout(900);c.fill('#brsv',v);c.click('#brs .main');c.wait_for_timeout(500);c.fill('#brpp','٧٣٩١'); 
         if pre:net(c,**pre)
         two(c,'#brp .main',clicks,150);c.wait_for_timeout(2600)
     send('2000',{'netms':'500'},3);net(c,netms='');b3=B(c);ck('التحويل مرة وحدة',b3['c']==b2['c']-2000 and b3['m']==b2['m']+2000,(b2,b3,toast(c)));ck('المجموع ثابت',sum(b3.values())==sum(b2.values()))

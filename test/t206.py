@@ -23,7 +23,7 @@ with P() as p:
     go(c,{'tz':'br:go|upn'});c.wait_for_timeout(500);ck('يختار الجديد بس، بدون كلمة مرور',c.locator('#brn0,#brnp').count()==0 and c.locator('#brn1').count()==1,c.inner_text('#v'));c.screenshot(path=S+'pin5.png');pin(c,brn1='9630',brn2='9630');ck('رقمه الجديد انحفظ',h.db(c,U)['c']=='9630' and h.db(c,U)['n']==0,(toast(c),h.db(c,U)));ck('الرصيد مثل ما هو',h.db(c,'users/'+I('c'))['cb']==20000)
     # الدفعات
     B=lambda:{k:v for k,v in h.db(a).items() if k.startswith('batches/')};C=lambda:{k:v for k,v in h.db(a).items() if k.startswith('cards/')}
-    go(a,{'sec':'cards'});a.wait_for_timeout(700);sec=a.locator('#caf').count()
+    go(a,{'sec':'cdm'});a.wait_for_timeout(500);a.click('[data-ckw=t]');a.wait_for_timeout(300);sec=a.locator('#caf').count()
     if not sec:
         import re
         for q in sorted(set(re.findall(r'data-sec="([a-z0-9]+)"',open(APP+'app.js',encoding='utf8').read()))):
@@ -34,8 +34,8 @@ with P() as p:
     ck('الضغط المكرر ما يسوي قوائم',len(B())==1,(len(B()),toast(a)));a.screenshot(path=S+'b1.png')
     a.click('[data-a=cpag]');a.wait_for_timeout(2500);ck('ثانية بطلبه بس',len(B())==2 and len(C())==6,(len(B()),toast(a)))
     k=[x for x in C() if C()[x]['ser'].startswith('001')][0];h.put(a,k,{'st':'used','name':'أبو علي','to':'d','by':I('d'),'ut':TS(now())})
-    a.wait_for_timeout(3500);a.evaluate("[...document.querySelectorAll('#v h3')].find(x=>x.textContent==='الدفعات').scrollIntoView({block:'start'})");a.evaluate('scrollBy(0,-120)');a.wait_for_timeout(300);a.screenshot(path=S+'b2.png');ids=[x.get_attribute('data-cbdel') for x in a.locator('[data-cbdel]').all()]
+    a.wait_for_timeout(3500);go(a,{'sec':'cdb'});a.wait_for_timeout(700);a.wait_for_timeout(300);a.screenshot(path=S+'b2.png');ids=[x.get_attribute('data-cbdel') for x in a.locator('[data-cbdel]').all()]
     for i in ids:a.click(f'[data-cbdel="{i}"]');a.wait_for_timeout(1000)
     ck('انمسحن من القائمة',a.locator('[data-cbdel]').count()==0,toast(a));ck('المستعمل باقي بالسجل بس',list(C())==[k],C());ck('رقم الدفعة ما ينعاد',h.db(a,'config/main').get('cbNo')==2);a.screenshot(path=S+'b3.png')
-    a.fill('#can','1');a.click('#caf .main');a.wait_for_timeout(2500);ck('الجديدة رقمها ٣',[v['no'] for v in B().values() if not v.get('hid')]==[3],B())
+    go(a,{'sec':'cdm'});a.click('[data-ckd=d]');a.wait_for_timeout(200);a.fill('#cav','5000');a.fill('#can','1');a.click('#caf .main');a.wait_for_timeout(2500);ck('الجديدة رقمها ٣',[v['no'] for v in B().values() if not v.get('hid')]==[3],B())
     end()

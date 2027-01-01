@@ -10,15 +10,17 @@ def base():
 def tr(o,**x):return {'cust':I('c'),'custName':'نور حسين','custG':'f','from':{'n':'حي الأمير','at':[32.03,44.36]},'to':{'n':'حي السعد','at':[32.01,44.35]},'note':'','fare':4000,'label':'','pay':'c','paid':'cash','want':'','kind':'s','status':'closed','offer':o,'tried':[],'code':'1234','msgs':[],'drv':{'name':'أبو علي','phone':ph['d'],'plate':'نجف ١','car':'كورولا','fem':False,'payTo':'','photo':'','rat':5,'n':999},'dloc':None,'rate':0,'created':TS(now()-36e5),'com':15,'comp':True,**x}
 def wal(g):
     g.evaluate("document.querySelector('[data-nav=acc]').click()");g.wait_for_timeout(300);g.locator('#v [data-pg=wal]').first.click();g.wait_for_timeout(900)
+def sndw(g):
+    g.evaluate("document.querySelector('[data-nav=acc]').click()");g.wait_for_timeout(300);g.click('.wlc');g.wait_for_timeout(700);g.click('#v [data-pg=snd]');g.wait_for_timeout(300);g.click('[data-tz="br:num|"]');g.wait_for_timeout(600)
 with P() as p:
     db=base();h=H(p,db);m=h.page('m');wal(m);m.wait_for_timeout(700);D=h.db(m);mine=[k for k,v in D.items() if k.startswith('dc/') and v['u']==I('m')];ck('رقم جديد ٨ أرقام والقديم راح',len(mine)==1 and len(mine[0])==11,mine);ck('الرصيد ما تغير',D['users/'+I('m')]['cb']==1000)
     new=mine[0][3:] if mine else '';m.evaluate("document.querySelector('[data-nav=acc]').click()");m.wait_for_timeout(300);m.evaluate("goPg&&0" if 0 else "1")
-    c=h.page('c');wal(c);c.fill('#brwn',new);c.click('#brw .main');c.wait_for_timeout(1200);t=c.inner_text('#v');ck('لگى صاحب الرقم الجديد','مهند' in t,t[:200]);c.screenshot(path=S+'1.png');q=h.db(c,'dq/'+I('c'))
+    c=h.page('c');sndw(c);c.fill('#brcn',new);c.click('#brc .main');c.wait_for_timeout(1200);t=c.inner_text('#v');ck('لگى صاحب الرقم الجديد','مهند' in t,t[:200]);c.screenshot(path=S+'1.png');q=h.db(c,'dq/'+I('c'))
     ck('العداد انحسب' if not OLD else 'القواعد القديمة: بدون عداد',(q or {}).get('n')==1 if not OLD else q is None,q)
     c.fill('#brsv','2000');c.click('#brs .main');c.wait_for_timeout(500);c.fill('#brpp','5678');c.locator('#brp .main').click();c.wait_for_timeout(1500);D=h.db(c);v=[x for k,x in D.items() if k.startswith('mv/')];ck('التحويل تم',len(v)==1 and D['users/'+I('m')]['cb']==3000,(len(v),D['users/'+I('m')]['cb'],c.inner_text('#v')[:300]));ck('اسم المحوّل',v and v[0]['frn']=='نور',v)
-    wal(c);c.fill('#brwn','4827');c.click('#brw .main');c.wait_for_timeout(900);ck('رقم قديم: رسالة واضحة','رقم قديم' in toast(c),toast(c));c.screenshot(path=S+'2.png')
+    sndw(c);c.fill('#brcn','4827');c.click('#brc .main');c.wait_for_timeout(900);ck('رقم قديم: رسالة واضحة','رقم قديم' in toast(c),toast(c));c.screenshot(path=S+'2.png')
     if not OLD:
-        dd=int(time.time()//86400);h.put(c,'dq/'+I('c'),{'i':'1','n':60,'d':dd});c.fill('#brwn','11112222');c.click('#brw .main');c.wait_for_timeout(1200);ck('حد اليوم','هواي اليوم' in toast(c),toast(c))
+        dd=int(time.time()//86400);h.put(c,'dq/'+I('c'),{'i':'1','n':60,'d':dd});c.fill('#brcn','11112222');c.click('#brc .main');c.wait_for_timeout(1200);ck('حد اليوم','هواي اليوم' in toast(c),toast(c))
     h.b.close()
     # التقييم
     db=base();db['trips/o1']=tr(I('d'),rate=4);db['trips/o2']=tr(I('d'),rate=5);db['trips/o3']=tr(I('d2'),rate=2);db['trips/n1']=tr(I('d'),status='done',comp=False);db['dir/'+I('d')]={'name':'أبو علي','car':'كورولا صفراء','fem':False,'photo':'','rat':5,'n':999,'at':TS(1)}

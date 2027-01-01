@@ -24,7 +24,7 @@ with P() as p:
     for c,k in(('11111111111111','c'),('22222222222222','d'),('33333333333333','c'),('44444444444444','')):db['cards/'+sh(c)]={'ser':'001-00'+c[0],'v':10000,'b':'B','st':'new',**({'kd':k} if k else {})}
     H.keep=True;h=H(p,db);d=h.page('d');c=h.page('c');d.wait_for_timeout(600)
     def use(g,code):
-        g.click('[data-nav=acc]');g.wait_for_timeout(250);g.locator('#v [data-pg=wal]').first.click();g.wait_for_timeout(400);g.locator('#v [data-pg=card]').first.click();g.wait_for_timeout(250);g.fill('#cdn',code);g.click('#cdf .main');g.wait_for_timeout(900);return toast(g)
+        wpg(g,'chg>card');g.wait_for_timeout(250);g.fill('#cdn',code);g.click('#cdf .main');g.wait_for_timeout(900);return toast(g)
     t=use(d,'11111111111111');ck('كارت الزبون ما ينشحن بحساب السائق','كارت زبون' in t and h.db(d,'drivers/'+D)['cr']==20000,t)
     t=use(c,'22222222222222');ck('كارت السائق ما ينشحن بمحفظة الزبون','كارت سائق' in t and not h.db(c,'users/'+C).get('cd'),t)
     t=use(d,'22222222222222');ck('كارت السائق يشتغل للسائق',h.db(d,'drivers/'+D)['cr']==30000,t)
@@ -46,12 +46,12 @@ with P() as p:
     ck('بدت وحدها',ls(h,d)['status']=='ride',ls(h,d)['status']);nv(d);d.wait_for_timeout(500);ck('ماكو إلغاء',c.locator('[data-a=cancel]').count()==0);S(c,'auto')
     go(.97);d.wait_for_timeout(800);nv(d);d.click('#v [data-step=done]');d.wait_for_timeout(1800);cr0=h.db(d,'drivers/'+D)['cr'];T=ls(h,d);ck('خلصت',T['status']=='done')
     # كارت الزبون على الرحلة
-    d.locator(f'[data-nc$="|c"]').first.click();d.wait_for_timeout(200);ck('زر ما دفع',d.locator('[data-np]').count()==1);S(d,'np','.sqg',140)
-    d.locator('[data-nc$="|h"]').first.click();d.wait_for_timeout(300);S(d,'kp','.sqg',90);d.fill('#kpn','22222222222222');d.click('#kpf .gold');d.wait_for_timeout(700);ck('كارت مستعمل ينرفض','مستعمل' in toast(d),toast(d))
-    d.fill('#kpn','33333333333333');d.click('#kpf .gold');d.wait_for_timeout(2000);u=h.db(d,'users/'+C);ck('الأجرة للسائق',h.db(d,'drivers/'+D)['cr']-cr0==T['fare'],(cr0,h.db(d,'drivers/'+D)['cr'],toast(d)));ck('الباقي للزبون',N0(u)==10000-T['fare'],u);ck('الرحلة مدفوعة',ls(h,d)['paid']=='ok')
+    ck('زر ما دفع',d.locator('[data-np]').count()==1);S(d,'np','#feeb',140)
+    wpg(d,'chg>card');S(d,'kp');d.fill('#cdn','22222222222222');d.click('#cdf .main');d.wait_for_timeout(700);ck('كارت مستعمل ينرفض','مستعمل' in toast(d),toast(d))
+    d.fill('#cdn','33333333333333');d.click('#cdf .main');d.wait_for_timeout(2000);u=h.db(d,'users/'+C);ck('الأجرة للسائق',h.db(d,'drivers/'+D)['cr']-cr0==T['fare'],(cr0,h.db(d,'drivers/'+D)['cr'],toast(d)));ck('الباقي للزبون',N0(u)==10000-T['fare'],u);ck('الرحلة مدفوعة',ls(h,d)['paid']=='ok')
     # سحب بدون عمولة
-    d.click('[data-nav=acc]');d.wait_for_timeout(250);d.locator('#v [data-pg=wd]').first.click();d.wait_for_timeout(1300);tx=d.inner_text('#v');net=T['fare']-T['fare']*15//100;print(tx[:300]);ck('أجرة بدون عمولة','بدون عمولة' in tx)
-    d.fill('#wdn',str(net));d.wait_for_timeout(200);ck('عمولتها صفر','العمولة ١٠٪: ٠' in d.inner_text('#wdx'),d.inner_text('#wdx'));d.fill('#wdn',str(net+5000));d.wait_for_timeout(200);ck('الزيادة بس عليها',('٥٠٠ د' in d.inner_text('#wdx')),d.inner_text('#wdx'));S(d,'wd','.wdn',90)
+    wpg(d,'wd');d.wait_for_timeout(1300);tx=d.inner_text('#v');net=T['fare']-T['fare']*15//100;print(tx[:300]);ck('أجرة بدون عمولة','بدون عمولة' in tx)
+    d.fill('#wdn',str(net));d.wait_for_timeout(200);ck('عمولتها صفر','العمولة 10٪: 0' in d.inner_text('#wdx'),d.inner_text('#wdx'));d.fill('#wdn',str(net+5000));d.wait_for_timeout(200);ck('الزيادة بس عليها',('500 د' in d.inner_text('#wdx')),d.inner_text('#wdx'));S(d,'wd','.wdn',90)
     d.click('[data-wdm=c]');d.wait_for_timeout(300);d.fill('#wdn',str(net+5000));d.click('#wdf .main');d.wait_for_timeout(900)
     db1=json.loads(d.evaluate('localStorage.db'));db1['audit/base']={'at':n-9e6,'m':{D:[0,0,0,20000]}};d.evaluate("x=>{localStorage.db=JSON.stringify(x)}",db1)
     a=h.page('a');a.wait_for_timeout(900);a.evaluate("window.confirm=t=>{window.__c=t;return true}");a.click('.tile[data-sec=crq]');a.wait_for_timeout(1500);a.locator('[data-wdok]').first.click();a.wait_for_timeout(1500);print(a.evaluate('window.__c'));L=[v for k,v in h.db(a).items() if k.startswith('ledger/') and v['k']=='wd'];print(L);ck('الإدارة تحسبها نفسها','عمولة 500، أجرة %d:'%net in L[0]['w'] and 'مطابق' in a.evaluate('window.__c'),a.evaluate('window.__c'))
@@ -59,5 +59,5 @@ with P() as p:
     # التنبيهات
     d.click('[data-nav=home]');d.wait_for_timeout(300)
     # طباعة
-    a.click('[data-sec=""]') if a.locator('[data-sec=""]').count() else 0;a.wait_for_timeout(300);a.locator('[data-sec=cards]').first.click();a.wait_for_timeout(700);S(a,'mint','.ckd',150);a.click('#caf .main');a.wait_for_timeout(400);ck('لازم يختار النوع','اختار النوع' in toast(a),toast(a));a.click('[data-ckd=d]');a.wait_for_timeout(200);S(a,'mint2','.ckd',150);a.click('#caf .main');a.wait_for_timeout(5000);q=[v for k,v in h.db(a).items() if k.startswith('cards/') and v.get('kd')=='d' and v['st']=='new'];ck('انطبع بالنوع',len(q)==10,len(q))
+    a.click('[data-sec=""]') if a.locator('[data-sec=""]').count() else 0;a.wait_for_timeout(300);a.locator('[data-sec=cards]').first.click();a.wait_for_timeout(500);a.click('[data-sec=cdm]');a.wait_for_timeout(600);a.click('[data-ckw=t]');a.wait_for_timeout(200);S(a,'mint','.ckd',150);a.click('#caf .main');a.wait_for_timeout(400);ck('لازم يختار النوع','اختار النوع' in toast(a),toast(a));a.click('[data-ckd=d]');a.wait_for_timeout(200);S(a,'mint2','.ckd',150);a.click('#caf .main');a.wait_for_timeout(5000);q=[v for k,v in h.db(a).items() if k.startswith('cards/') and v.get('kd')=='d' and v['st']=='new'];ck('انطبع بالنوع',len(q)==10,len(q))
     ck('عرض',wide(a)<=390 and wide(d)<=390 and wide(c)<=390);end()

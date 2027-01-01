@@ -67,6 +67,26 @@ def dch(g,n):
     # تغيير الوجهة وقت الرحلة بالبحث
     g.click('#dchb [data-qk=dch]');g.wait_for_selector('#pq');g.fill('#pq',n);g.wait_for_timeout(700);g.locator('#qr .crow',has=g.locator(f'b:text-is("📍 {n}")')).first.click()
 def toast(g):return g.inner_text('#toast')
+# الدفعة ٤: الأجرة من محفظة الزبون زرين، وبداخلها ثلاث طرق. الكاميرا ما تفتح بالفحص فيطلع زر الرقم
+def wopen(d,t):
+    if d.locator(f'[data-nc="{t}|w"]').count():d.click(f'[data-nc="{t}|w"]');d.wait_for_timeout(250)
+def num0(g,i,b='br:num0|'):g.wait_for_selector(f'[data-tz="{b}"]');g.click(f'[data-tz="{b}"]');g.fill('#brcn',i);g.click('#brc .main');g.wait_for_timeout(500)
+def wcard(d,t,i):wopen(d,t);d.click(f'[data-tz="br:crd|{t}"]');num0(d,i)
+def wpin(d,t):wopen(d,t);d.click(f'[data-tz="br:dead|{t}"]');d.wait_for_selector('#brdp')
+def lkn(g,i):g.click('[data-tz="br:lk0|"]');g.click('[data-tz="br:lnk|"]');g.wait_for_selector('#brkn');g.fill('#brkn',i);g.click('#brk button');g.wait_for_timeout(500)
+def wpg(g,pg):
+    if g.locator('[data-nav=home]').first.is_visible():g.click('[data-nav=home]');g.wait_for_timeout(250)
+    g.click('[data-nav=acc]');g.wait_for_timeout(300);g.click('.wlc');g.wait_for_timeout(500)
+    for x in pg.split('>'):g.locator(f'#v [data-pg={x}]').first.click();g.wait_for_timeout(500)
+def agn(g,i,k='p'):
+    if not g.locator('#tznn').count():
+        if g.locator('[data-tz="agc|"].main').count():g.click('[data-tz="agc|"].main');g.click(f'[data-tz="agk|{k}"]')
+        else:g.click('[data-tz="scan|ag"]')
+        g.wait_for_selector('#tznn')
+    g.fill('#tznn',i);g.wait_for_timeout(300)
+def adz(g,a):g.evaluate("a=>{document.activeElement?.blur();const b=document.createElement('button');Object.assign(b.dataset,a);document.querySelector('#v').append(b);b.click();b.remove()}",a);g.wait_for_timeout(900)
+def bkf(g,q):
+    adz(g,{'sec':'balk'});g.wait_for_selector('#blq');g.click('#blq');g.keyboard.insert_text(q);g.wait_for_timeout(250);b=g.locator('#bll tr:not([hidden]) [data-bkc]');n=b.count();b.first.click() if n==1 else 0;g.wait_for_timeout(900);return n
 import atexit;atexit.register(lambda:print('ER',er[-4:]))
 def wide(g):return g.evaluate('document.documentElement.scrollWidth')
 OK=[0,0]

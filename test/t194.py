@@ -18,7 +18,7 @@ with P() as p:
     a.locator('#v [data-sec=crq]').first.evaluate('x=>x.click()');a.wait_for_timeout(1200);t=a.inner_text('#tpw');ck('النص نفسه ما تغير','4,500' in t and '2026/' in t or '/' in t,t[:200]);look(a,'تعبئة_وسحب',0);a.screenshot(path=S+'تعبئة_وسحب.png',full_page=True)
     for k in ('tpw','tpa'):
         a.click(f'[data-pdf={k}]');a.wait_for_selector(f'[data-a=sh{k}]',timeout=20000);b=a.evaluate(f"fetch(document.querySelector('#{k} a[download]').href).then(r=>r.arrayBuffer()).then(b=>btoa(Array.from(new Uint8Array(b),c=>String.fromCharCode(c)).join('')))");b=base64.b64decode(b);i=b.index(b'\xff\xd8\xff');open(S+k+'.jpg','wb').write(b[i:b.index(b'\nendstream',i)]);ck('ملف '+k,len(b)>9000)
-    for k in a.evaluate("[...document.querySelectorAll('[data-sec]')].length") and ['drv','reg','rep','bal','price','find','cards','tcd','cost']:
+    for k in a.evaluate("[...document.querySelectorAll('[data-sec]')].length") and ['drv','reg','rep','bal','price','find','cards','balk','cost']:
         hub();q=a.locator(f'#v [data-sec="{k}"]')
         if q.count():q.first.evaluate('x=>x.click()');a.wait_for_timeout(600);look(a,'إدارة_'+k)
     # البحث بالنوعين

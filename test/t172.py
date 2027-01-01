@@ -32,7 +32,7 @@ with P() as p:
     ck('وصلتني فارغ','ماكو مبالغ' in a.inner_text('#tpa'))
     a.locator(f'[data-wdno="{C}"]').click();a.wait_for_timeout(1200);ck('الرفض ما يخصم',h.db(a,'users/'+C)['cb']==9000)
     d=h.page('d',js="localStorage['ns%s']=1"%D) if 0 else h.page('d');d.wait_for_timeout(1000);d.evaluate("u=>localStorage['ns'+u]=Date.now()-36e5",D);d.reload();d.wait_for_timeout(1800);ck('جرس السائق',d.locator('[data-pg=notif] em').count()>=1);d.locator('[data-pg=notif]').first.click();d.wait_for_timeout(500);t=d.inner_text('#v');ck('إشعار السائق','وحوّلنا لك' in t,t[:300]);S(d,'5drv');d.click('[data-nav=acc]');d.wait_for_timeout(400);ck('راح رقم السائق',d.locator('.hgr[data-pg=notif] em').count()==0)
-    d.locator('#v [data-pg=wd]').first.click();d.wait_for_timeout(1300);t=d.inner_text('#v');ck('بدون تأكيد',d.locator('[data-wdgot]').count()==0 and 'حوّلنا لك' in t and d.locator('#wdf').count()==1,t[:300]);S(d,'6drvwd')
+    (d.click('.wlc'),d.wait_for_timeout(400),d.locator('#v [data-pg=wd]').first.click());d.wait_for_timeout(1300);t=d.inner_text('#v');ck('بدون تأكيد',d.locator('[data-wdgot]').count()==0 and 'حوّلنا لك' in t and d.locator('#wdf').count()==1,t[:300]);S(d,'6drvwd')
     ck('عرض',wide(a)<=390 and wide(d)<=390)
     # طلب قديم «دفعنا لك» ينسد وحده، وطلب محجوز قديم ينتهي بضغطة
     d.evaluate("([D,n])=>{const x=JSON.parse(localStorage.db);x['support/'+D].msgs=[{w:'u',t:'💸 سحب 5000 دينار. الحساب: زين كاش 0780',k:n},{w:'s',t:'💸 انخصم ٥٬٠٠٠ دينار من رصيدك للسحب. العمولة ٥٠٠، نحوّلك ٤٬٥٠٠.',k:n+1},{w:'s',t:'💸 دفعنا لك ٤٬٥٠٠ دينار. وصلك المبلغ؟',k:n+2}];localStorage.db=JSON.stringify(x)}",[D,n])

@@ -11,6 +11,10 @@ def every(g):
     n=g.evaluate("[...new Set([...document.querySelectorAll('#v [data-pg]')].map(e=>e.dataset.pg))]")
     for q in n+['wal']:
         g.click('[data-nav=acc]');g.wait_for_timeout(150);g.evaluate("q=>document.querySelector(`#v [data-pg=\"${q}\"]`)?.click()",q);g.wait_for_timeout(300);tx+='\n#'+q+'\n'+g.evaluate("document.querySelector('#v').textContent")
+    # صفحات المحفظة صارت بداخل بطاقة «محفظتي»
+    g.click('[data-nav=acc]');g.wait_for_timeout(150);g.click('.wlc');g.wait_for_timeout(300);m=g.evaluate("[...new Set([...document.querySelectorAll('#v [data-pg]')].map(e=>e.dataset.pg))]")
+    for q in m:
+        g.click('[data-nav=acc]');g.wait_for_timeout(150);g.click('.wlc');g.wait_for_timeout(200);g.evaluate("q=>document.querySelector(`#v [data-pg=\"${q}\"]`)?.click()",q);g.wait_for_timeout(300);tx+='\n#'+q+'\n'+g.evaluate("document.querySelector('#v').textContent")
     g.click('[data-nav=acc]');g.wait_for_timeout(150);g.locator('nav button',has_text='ارب').click();g.wait_for_timeout(400);tx+='\n#win\n'+g.evaluate("document.querySelector('#v').textContent")
     return tx
 with P() as p:
@@ -21,7 +25,7 @@ with P() as p:
     ck('نسبة كل جائزة',all(q in s.replace('\n',' ') for q in('١٠٠ تك ٢٥٪','٢٠٠ تك ١٢٪','٣٠٠ تك ٣٪','بدون جائزة ٦٠٪')),s);ck('الحد الشهري','٥٠٬٠٠٠' in s,s);ck('العرض',wide(c)<=390);c.locator('.whod').scroll_into_view_if_needed();c.screenshot(path=S+'odds.png');c.screenshot(path=S+'wheel.png',full_page=True);c.close()
     d=h.page('d');d.wait_for_timeout(1200);t=every(d);ck('قبل: السلفة والدولاب للسائق','سلفة' in t and 'دولاب وليد' in t);d.close()
     a=h.page('a');a.wait_for_timeout(2500)
-    sec(a,'bal');ck('رصيد السواق بدون سلف','سلف' not in a.inner_text('#v'),a.inner_text('#v')[:300]);ck('الشحن باقي',a.locator('#bsf').count()==1)
+    adz(a,{'sec':'bald'});ck('رصيد السواق بدون سلف','سلف' not in a.inner_text('#v'),a.inner_text('#v')[:300]);adz(a,{'sec':'bal'});ck('الشحن باقي',a.locator('#bsf').count()==1)
     sec(a,'loan');s=a.inner_text('#v');ck('تبويب السلفة','سلف السواق' in s and a.locator('[data-rate=lnM]').input_value()=='7000' and a.locator('[data-lnoff]').count()==1 and a.get_attribute('[data-zsw=lnM]','aria-checked')=='true',s);a.screenshot(path=S+'loan_on.png')
     a.click('[data-zsw=lnM]');a.wait_for_timeout(900);C=h.db(a,'config/main');ck('السلفة انطفت',C['rate']['lnM']==0 and C['lnMV']==7000 and a.get_attribute('[data-zsw=lnM]','aria-checked')=='false' and a.locator('[data-rate=lnM]').count()==0 and a.locator('[data-lnoff]').count()==1,(C['rate'],toast(a)));ck('الدولاب ما تأثر',C['rate']['whN']==10);a.screenshot(path=S+'loan_off.png')
     sec(a,'prize');ON=lambda:[i+1 for i in range(5) if a.locator(f'.pz{i+1} h3 i.on').count()];SW=lambda k:(a.click(f'[data-zsw={k}]'),a.wait_for_timeout(800));CF=lambda:h.db(a,'config/main')
