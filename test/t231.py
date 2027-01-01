@@ -64,5 +64,14 @@ with P() as p:
     # من البداية يمها: يأكدون
     h.put(d,k,{'status':'acc','hr':None});d.evaluate("localStorage.removeItem('acp')");d.reload();d.wait_for_timeout(1600);ck('بعد إعادة الفتح بدون حركة',d.locator('[data-step=here]').count()==0,tx(d)[:200]);d.evaluate(BAD);d.click('[data-a=arman]');d.wait_for_timeout(900);q=h.db(d,k);ck('آني يمها من البداية: يوصل والزبونة تعرف',q['status']=='here' and (q.get('hm')==True or any('📍 وصلت' in m.get('t','') for m in q['msgs'])),q);print('hm',q.get('hm'),q['msgs'][-1:] )
     if NEW:ck('انسجل للإدارة',any(v.get('k')=='hm' and 'ما تحرك' in v.get('a','') for kk,v in h.db(d).items() if kk.startswith('ev/')))
+    # بعيد: ما يعبر بضغطته وحده
+    h.put(d,'config/main',{'pin2':False,'pinOn':False});h.put(d,k,{'status':'acc','hr':None,'hm':None,'ak':None});geo(32.0505,44.3655);d.wait_for_timeout(1800);d.evaluate(BAD)
+    if not NEW:
+        ck('٩١٩: البعيد ما عنده زر',d.locator('[data-a=arman]').count()==0);go(d,{'a':'arman'});d.wait_for_timeout(600);ck('٩١٩: وما يعبر',h.db(d,k)['status']=='acc' and 'بعدك تبعد' in toast(d),(h.db(d,k)['status'],toast(d)))
+    else:
+        d.click('[data-a=arman]');d.wait_for_timeout(900);ck('البعيد: ينتظر الزبونة',h.db(d,k)['status']=='here' and h.db(d,k)['hm']==True);go(d,{'step':'ride'});d.wait_for_timeout(700);ck('ما تبدي بدون تأكيدها',h.db(d,k)['status']=='here' and 'وصولك أول' in toast(d),(h.db(d,k)['status'],toast(d)));ck('الزبونة تنسأل',c.locator('#arv [data-a=arno]').count()==1);c.click('#arv [data-a=arno]');c.wait_for_timeout(800);ck('لا: ترجع بالطريق',h.db(d,k)['status']=='acc')
+        d.click('[data-a=arman]');d.wait_for_timeout(900);c.click('#arv [data-a=ak]');c.wait_for_timeout(600);go(d,{'step':'ride'});d.wait_for_timeout(900);ck('أكدت: تبدي',h.db(d,k)['status']=='ride',(h.db(d,k)['status'],toast(d)))
+        ck('الإدارة تشوف بعد السائق',any(v.get('k')=='hm' and 'متر' in v.get('a','') for kk,v in h.db(d).items() if kk.startswith('ev/')))
+    ck('نص التفاصيل داخل الكارت',d.evaluate("(()=>{const e=document.querySelector('.tmo>summary');return e?parseFloat(getComputedStyle(e).paddingRight)>=14:true})()"))
     ck('عرض سائق وزبون',wide(d)<=390 and wide(c)<=390)
 end()
