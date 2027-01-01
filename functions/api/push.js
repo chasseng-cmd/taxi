@@ -56,11 +56,17 @@ export async function onRequest({request:q,env,waitUntil}){
   if(b.a==='trip'&&idk(b.id)){const t=await rd('trips/'+b.id,tk);if(!t)return J({},404);const c=t.cust===u,d=t.offer===u,P=t.svc==='p',F=(m,f)=>t.drv?.fem?f:m,S=async(id,x,ttl)=>await once(`${u}.${b.id}.${b.ev}.${id}`,b.ev==='msg'?6:20)?to(env,id,x,ttl):0;
    /* رنة وحدة ما تكفي: يتكرر كل ٧ ثواني، ويوگف أول ما يرد */
    const again=(id,x,ttl,n,still)=>waitUntil((async()=>{for(let i=0;i<n;i++){await new Promise(r=>setTimeout(r,globalThis.__gap||7000));const q=await rd('trips/'+b.id,tk).catch(()=>null);if(!q||!still(q))return;if(!await to(env,id,x,ttl))return}})().catch(()=>{}));
-   if(b.ev==='new'&&c&&t.status==='search'){const x={t:P?'طلب توصيل غراض':'طلب تكسي جديد',b:`من ${tx(t.from?.n,40)} إلى ${tx(t.to?.n,40)}، ${iq(t.fare)}. افتحه حتى تقبل.`,g:'trip',s:1},n=await S(t.offer,x,60),o=t.offer;if(n)again(o,x,30,3,q=>q.status==='search'&&q.offer===o);return J({n})}
+   if(b.ev==='new'&&c&&t.status==='search'){const x={t:P?'طلب توصيل غراض':String(t.label||'').startsWith('ذهاب وإياب')?'طلب ذهاب وإياب':'طلب تكسي جديد',b:`من ${tx(t.from?.n,40)} إلى ${tx(t.to?.n,40)}، ${iq(t.fare)}. افتحه حتى تقبل.`,g:'trip',s:1},n=await S(t.offer,x,60),o=t.offer;if(n)again(o,x,30,3,q=>q.status==='search'&&q.offer===o);return J({n})}
    if(b.ev==='acc'&&d&&t.status==='acc')return J({n:await S(t.cust,{t:F('السائق قبل طلبك','السائقة قبلت طلبك'),b:`${fst(t.drv?.name)} بالطريق إلك. ${tx(t.drv?.car,40)}`,g:'trip',s:1},600)});
    if(b.ev==='here'&&d&&t.status==='here'){const x={t:'وصل التكسي',b:F('السائق','السائقة')+' بالباب. طابق رقم السيارة قبل ما تصعد.',g:'trip',s:1},n=await S(t.cust,x,600);if(n)again(t.cust,x,60,2,q=>q.status==='here'&&q.ak!==true);return J({n})}
    if(b.ev==='ride'&&d&&t.status==='ride'&&!P){const x={t:'أنت بالسيارة؟',b:'السيارة تحركت. افتح التطبيق وجاوب نعم أو لا.',g:'trip',s:1};return J({n:await S(t.cust,x,600)})}
    if(b.ev==='nb'&&c&&t.status==='here'&&t.nb===true)return J({n:await S(t.offer,{t:'الزبون مو بالسيارة',b:'توقفت الرحلة، ورجعت نسبة التطبيق. ارجعله أو اتصل بيه.',g:'trip',s:1},600)});
+   const q=t.chq||{},on=['acc','here','ride'].includes(t.status);
+   if(b.ev==='chq'&&c&&on&&q.st==='ask'){const x={t:'الزبون يريد يغيّر الوجهة',b:`إلى ${tx(q.to?.n,40)}، والأجرة ${iq(q.f)}. افتح التطبيق ووافق أو ارفض.`,g:'trip',s:1},n=await S(t.offer,x,120);if(n)again(t.offer,x,60,3,y=>y.chq?.st==='ask');return J({n})}
+   if(b.ev==='cho'&&d&&on&&q.st==='ok')return J({n:await S(t.cust,{t:F('السائق وافق على الوجهة','السائقة وافقت على الوجهة'),b:`إلى ${tx(t.to?.n,40)}، والأجرة ${iq(t.fare)}.`,g:'trip',s:1},600)});
+   if(b.ev==='chn'&&d&&on&&q.st==='no')return J({n:await S(t.cust,{t:F('السائق ما وافق على التغيير','السائقة ما وافقت على التغيير'),b:`الرحلة باقية إلى ${tx(t.to?.n,40)}، بنفس الأجرة.`,g:'trip',s:1},600)});
+   if(b.ev==='ws'&&d&&t.status==='ride'&&t.ws)return J({n:await S(t.cust,{t:F('السائق ينتظرك','السائقة تنتظرك'),b:'وصلتوا الوجهة وبدا الانتظار. افتح التطبيق حتى تشوف الوقت.',g:'trip',s:1},600)});
+   if(b.ev==='hno'&&c&&t.status==='acc')return J({n:await S(t.offer,{t:'الزبون ما يشوف السيارة',b:'تأكد من مكانه، أو راسله من التطبيق.',g:'trip',s:1},300)});
    if(b.ev==='dcx'&&d&&['acc','rejected'].includes(t.status))return J({n:await S(t.cust,{t:'السائق اعتذر',b:'ندورلك سائق ثاني. خلي التطبيق مفتوح.',g:'trip',s:1},600)});
    if(b.ev==='ns'&&d&&t.status==='none'&&t.ns===true)return J({n:await S(t.cust,{t:F('السائق انتظر ومشى','السائقة انتظرت ومشت'),b:'ما طلعت خلال ٥ دقايق. افتح التطبيق حتى تطلب مرة ثانية.',g:'trip',s:1},600)});
    if(b.ev==='done'&&d&&t.status==='done')return J({n:await S(t.cust,{t:'خلصت الرحلة',b:`الأجرة ${iq(t.fare)}. قيّم ${F('السائق','السائقة')}.`,g:'trip'},3600)});

@@ -27,7 +27,8 @@ ok(false,'رايح راد أقل',mkT(D,tr(H,M,'s',true,{fare:6000})));ok(false,
 ok(false,'بغداد بالحد الأدنى',mkT(D,tr(H,'بغداد','s',false,{fare:4000},[33.315,44.366])));ok(true,'بغداد على المسافة',mkT(D,tr(H,'بغداد','s',false,{},[33.315,44.366])));ok(true,'أعلى من السعر، مثل سعر قبل تغييره',mkT(D,tr(H,M,'s',false,{fare:7000})));
 ok(false,'الزبون يعلّم الرحلة محسوبة',mkT(D,tr(H,M,'s',false,{comp:true})));ok(true,'قبل ما ينكتب الجدول، مثل السابق',mkT(db((({fp,...x})=>x)(C)),tr(H,M,'s',false,{to:{n:'مكان',at:at1},fare:2000})));ok(false,'بدون جدول وأقل من الأدنى',mkT(db((({fp,...x})=>x)(C)),tr(H,M,'s',false,{fare:1000})));
 // تغيير الوجهة
-const G=(want,t,o,d)=>ok(want,t,batch(R,w(D,{'trips/T':tr(H,'حي الغدير','s',false,{status:'ride',drv:{name:'d'},...o})}),'C',[['trips/T','up',d]])),to=(n,p=at1)=>({n,at:p,a:'',ap:false});
+// الزبون يطلب، والسائق يوافق بنفس المكان والأجرة
+const G=(want,t,o,d)=>{const T=tr(H,'حي الغدير','s',false,{status:'ride',drv:{name:'d'},offer:'D',...o}),q={to:d.to||T.to,f:d.fare,com:T.com??0,st:'ask',at};ok(false,t+': الزبون وحده',batch(R,w(D,{'trips/T':T}),'C',[['trips/T','up',d]]));ok(want,t,batch(R,w(D,{'trips/T':{...T,chq:q}}),'D',[['trips/T','up',{...d,chq:{...q,st:'ok'}}]]))},to=(n,p=at1)=>({n,at:p,a:'',ap:false});
 G(true,'وجهة أبعد بسعرها',{},{to:to(M),fare:6000,xf:3000});G(false,'وجهة أبعد بنفس السعر',{},{to:to(M),fare:3000,xf:0});G(true,'وجهة بنفس السعر',{},{to:to('حي الزهراء'),fare:3000,xf:0});G(false,'أجرة أكثر من سعر المكان',{},{to:to(M),fare:60000,xf:57000});G(false,'يرفعها ونفس المكان',{},{fare:500000,xf:497000});
 G(true,'بغداد بعد التغيير',{},{to:to('بغداد',[33.315,44.366]),fare:47000,xf:44000});G(false,'بغداد بسعر قليل',{},{to:to('بغداد',[33.315,44.366]),fare:5000,xf:2000});G(false,'بغداد بسعر خيالي',{},{to:to('بغداد',[33.315,44.366]),fare:900000,xf:897000});G(true,'المكان بدون نقطة على الخارطة',{},{to:to(M,null),fare:6000,xf:3000});G(true,'أجرته الأصلية أعلى',{fare:7000},{to:to(M),fare:7000,xf:0});
 // الحجز

@@ -27,5 +27,5 @@ with P() as p:
     ck('تسجل رجل',any(v.get('name')=='محمد جديد' and v.get('g')=='m' for k,v in h.db(g).items() if k.startswith('users/')),toast(g))
 with P() as p:
     db=seed(plan=85,crOn=True);db['users/u'+ph['m']].update(gx=True);h=H(p,db);c=h.page('m');c.wait_for_timeout(1500);c.locator('[data-dest],#to').first.evaluate("e=>0") if 0 else None
-    ck('الرقم مخفي بالكود',"me.gx||cfg.hideN?{}:{custPhone" in open('/home/claude/real/app/app.js').read())
+    ck('الرقم مخفي بالكود',"me.gx||cfg.hideN||mHid()?{}:{custPhone" in open('/home/claude/real/app/app.js').read())
 end()

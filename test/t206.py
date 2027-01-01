@@ -34,7 +34,7 @@ with P() as p:
     ck('الضغط المكرر ما يسوي قوائم',len(B())==1,(len(B()),toast(a)));a.screenshot(path=S+'b1.png')
     a.click('[data-a=cpag]');a.wait_for_timeout(2500);ck('ثانية بطلبه بس',len(B())==2 and len(C())==6,(len(B()),toast(a)))
     k=[x for x in C() if C()[x]['ser'].startswith('001')][0];h.put(a,k,{'st':'used','name':'أبو علي','to':'d','by':I('d'),'ut':TS(now())})
-    a.locator('[data-cbdel]').first.scroll_into_view_if_needed();a.screenshot(path=S+'b2.png');ids=[x.get_attribute('data-cbdel') for x in a.locator('[data-cbdel]').all()]
+    a.wait_for_timeout(3500);a.evaluate("[...document.querySelectorAll('#v h3')].find(x=>x.textContent==='الدفعات').scrollIntoView({block:'start'})");a.evaluate('scrollBy(0,-120)');a.wait_for_timeout(300);a.screenshot(path=S+'b2.png');ids=[x.get_attribute('data-cbdel') for x in a.locator('[data-cbdel]').all()]
     for i in ids:a.click(f'[data-cbdel="{i}"]');a.wait_for_timeout(1000)
     ck('انمسحن من القائمة',a.locator('[data-cbdel]').count()==0,toast(a));ck('المستعمل باقي بالسجل بس',list(C())==[k],C());ck('رقم الدفعة ما ينعاد',h.db(a,'config/main').get('cbNo')==2);a.screenshot(path=S+'b3.png')
     a.fill('#can','1');a.click('#caf .main');a.wait_for_timeout(2500);ck('الجديدة رقمها ٣',[v['no'] for v in B().values() if not v.get('hid')]==[3],B())

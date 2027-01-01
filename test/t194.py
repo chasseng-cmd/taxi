@@ -32,7 +32,7 @@ with P() as p:
         c.evaluate("document.querySelector('[data-nav=acc]').click()");c.wait_for_timeout(250)
     ck('رابط الاتصال ما تغير',all(all(ord(z)<128 for z in u) for u in c.evaluate("[...document.querySelectorAll('a[href^=\"tel:\"]')].map(x=>x.getAttribute('href'))")))
     # خانة العدد تقبل النوعين
-    c.evaluate("()=>{const i=document.createElement('input');i.type='number';i.id='zz';document.body.append(i);i.focus()}");c.keyboard.insert_text('٥٠');c.keyboard.type('00');ck('خانة العدد',c.evaluate("document.getElementById('zz').value")=='5000',c.evaluate("document.getElementById('zz').value"))
+    c.evaluate("()=>{const i=document.createElement('input');i.type='text';i.dataset.nu='';i.id='zz';document.body.append(i);i.focus()}");c.keyboard.insert_text('٥٠');c.keyboard.type('00');ck('خانة العدد',c.evaluate("document.getElementById('zz').value")=='5000',c.evaluate("document.getElementById('zz').value"))
     # نافذة التأكيد
     m=c.evaluate("()=>new Promise(r=>r(1))");ds=[];c.on('dialog',lambda d:ds.append(d.message));c.evaluate("confirm('إيقاف 25,000 يوم 2026/12/30 رقم M01-001؟')");c.wait_for_timeout(300);ck('نافذة التأكيد',ds and '٢٥٬٠٠٠' in ds[0] and '٢٠٢٦/١٢/٣٠' in ds[0] and 'M01-001' in ds[0],ds)
 end()

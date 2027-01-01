@@ -18,7 +18,7 @@ with P() as p:
     t=order('المناذرة')
     tid=[k for k,v in h.trips(c).items() if v['status']=='search'][-1]
     # تغيير الوجهة
-    d.wait_for_selector('[data-a=accept]');d.click('[data-a=accept]');d.wait_for_timeout(600);c.click('[data-a=dch]');c.select_option('#dcs','المشخاب');c.wait_for_timeout(800);c.click('[data-a=dchok]');c.wait_for_timeout(900);t=h.db(c,tid);ck('تغيرت الوجهة بسعرها',t['fare']==15000 and t['to']['n']=='المشخاب',str((t['fare'],toast(c))))
+    d.wait_for_selector('[data-a=accept]');d.click('[data-a=accept]');d.wait_for_timeout(600);c.click('[data-a=dch]');c.select_option('#dcs','المشخاب');c.wait_for_timeout(800);c.click('[data-a=dchok]');c.wait_for_timeout(900);d.click('#chv [data-a=chyes]');d.wait_for_timeout(700);c.wait_for_timeout(300);t=h.db(c,tid);ck('تغيرت الوجهة بسعرها',t['fare']==15000 and t['to']['n']=='المشخاب',str((t['fare'],toast(c))))
     d.click('[data-step=here]');d.wait_for_timeout(500);c.wait_for_timeout(300)
     if c.locator('.pinb b').count():d.fill('#pinv',c.inner_text('.pinb b'));d.click('#pinf .main')
     d.wait_for_timeout(1200);t=h.db(c,tid);ck('بدت وانخصمت النسبة كاملة',t['status']=='ride' and t.get('cp')==2250,str((t['status'],t.get('cp'),toast(d))));d.click('[data-step=done]');d.wait_for_timeout(900);ck('خلصت',h.db(c,tid)['status']=='done');cr=h.db(d,'drivers/'+I('d'))['cr'];ck('رصيد السائق',cr==50000-2250,cr)
