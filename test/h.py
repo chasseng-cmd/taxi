@@ -25,12 +25,13 @@ def serve(r):
         n=u.split('/')[-1].split('?')[0] or 'index.html';return r.fulfill(path=APP+n,**({'headers':{'content-type':'text/html','content-security-policy':CSP}} if n=='index.html' else {})) if os.path.exists(APP+n) and n!='version.txt' else r.fulfill(status=404)
     if 'nominatim' in u and 'reverse' in u:return r.fulfill(json={'name':'شارع','address':{'suburb':NOM['sub']}})
     if 'nominatim' in u:SEEN.append(u);return r.fulfill(json=NOM['l'] if NOM.get('l') else [{'display_name':'مكان، النجف','lat':'31.90','lon':'44.45',**NOM.get('hit',{})}])
+    if 'router.project' in u and ROUTE=='off':return r.abort()
     if 'router.project' in u:
         a,b=[tuple(map(float,q.split(','))) for q in u.split('/')[-1].split('?')[0].split(';')];pts=[[a[0]+(b[0]-a[0])*i/20,a[1]+(b[1]-a[1])*i/20] for i in range(21)]
-        return r.fulfill(json={'routes':[{'distance':5000,'duration':600,'geometry':{'coordinates':pts},'legs':[{'steps':STEPS}]}]})
+        return r.fulfill(json={'routes':[{'distance':ROUTE(a,b) if ROUTE else 5000,'duration':600,'geometry':{'coordinates':pts},'legs':[{'steps':STEPS}]}]})
     r.abort()
 CSP=[l.split(':',1)[1].strip() for l in open(APP+'_headers') if 'Content-Security' in l][0].replace("script-src 'self'","script-src 'self' https://app.test")
-PUSH=None
+PUSH=None;ROUTE=None;FIXD={k:True for k in['النجف','الكوفة','المناذرة','الحيرة','المشخاب','ناحية القادسية','كربلاء','بغداد']}  # الفحوصات القديمة على الأسعار الثابتة
 TS=lambda ms:{'__t':ms}
 now=lambda:int(time.time()*1000)
 ph={'a':'07705550100','d':'07705550101','c':'07705550103','m':'07705550104','d2':'07705550102','g':'07705550105'}
@@ -42,7 +43,7 @@ def seed(**cfg):
     return {'admins/u'+ph['a']:{},'users/u'+ph['a']:U('a','غسان','c','m'),'users/u'+ph['d']:U('d','أبو علي','d','m'),'users/u'+ph['d2']:U('d2','أبو حسن','d','m'),
      'users/u'+ph['c']:U('c','نور حسين','c','f'),'users/u'+ph['m']:U('m','مهند','c','m'),'users/u'+ph['g']:U('g','أبو الدكان','c','m'),
      'drivers/u'+ph['d']:D('d','أبو علي'),'drivers/u'+ph['d2']:D('d2','أبو حسن'),
-     'config/main':{'crOn':True,'cbOn':True,'verOn':True,'pinOn':True,'pin2':True,'net':{'on':True,'p':[5,4,3,2,1]},'payTo':'wallet-admin','rate':rate,**cfg}}
+     'config/main':{'kmT':dict(FIXD),'crOn':True,'cbOn':True,'verOn':True,'pinOn':True,'pin2':True,'net':{'on':True,'p':[5,4,3,2,1]},'payTo':'wallet-admin','rate':rate,**cfg}}
 class H:
     ask=False
     def __init__(s,p,db,geo=(32.0305,44.3655)):
