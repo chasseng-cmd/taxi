@@ -45,7 +45,7 @@ def seed(**cfg):
 class H:
     ask=False
     def __init__(s,p,db,geo=(32.0305,44.3655)):
-        s.b=p.chromium.launch();s.x=s.b.new_context(viewport={'width':390,'height':844},permissions=['geolocation','clipboard-read','clipboard-write'],geolocation={'latitude':geo[0],'longitude':geo[1]});s.x.route('**/*',serve)
+        s.b=p.chromium.launch(args=['--process-per-site']);s.x=s.b.new_context(viewport={'width':390,'height':844},permissions=['geolocation','clipboard-read','clipboard-write'],geolocation={'latitude':geo[0],'longitude':geo[1]});s.x.route('**/*',serve)
         g=s.x.new_page();g.goto('https://app.test/');g.evaluate("([d,p])=>{localStorage.db=JSON.stringify(d);localStorage.pw=JSON.stringify(p)}",[db,{v+'@phone.banat-taxi.app':'secret1' for v in ph.values()}]);g.close()
     def page(s,k,wait='#v h2,#v .bnd,#v .main'):
         g=s.x.new_page();g.on('pageerror',lambda e:er.append(k+' '+str(e)));g.on('console',lambda m:er.append(k+' '+m.text[:300]) if m.type=='error' and 'net::' not in m.text and '404' not in m.text else None);g.on('dialog',lambda d:d.accept())

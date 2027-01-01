@@ -4,7 +4,7 @@ export class Timestamp{constructor(m){this.m=m}toMillis(){return this.m}static f
 const enc=v=>v instanceof Timestamp?{__t:v.m}:v&&v.__now?{__t:Date.now()}:Array.isArray(v)?v.map(enc):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)])):v;
 const dec=v=>v&&v.__t!==undefined?new Timestamp(v.__t):Array.isArray(v)?v.map(dec):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)])):v;
 export const initializeApp=()=>({}),getFirestore=()=>({}),serverTimestamp=()=>({__now:1}),arrayUnion=x=>({__u:x});
-export const doc=(d,...p)=>{if(d.c&&!p.length)p=[d.c,Math.random().toString(36).slice(2)];return{p:p.join('/'),id:p.at(-1)}},collection=(d,c)=>({c,w:[]}),where=(...w)=>w,query=(q,...w)=>({c:q.c,w:[...q.w,...w]});
+export const doc=(d,...p)=>{if(d.c&&!p.length)p=[d.c,Math.random().toString(36).slice(2)];return{p:p.join('/'),path:p.join('/'),id:p.at(-1)}},collection=(d,c)=>({c,w:[]}),where=(...w)=>w,query=(q,...w)=>({c:q.c,w:[...q.w,...w]});
 const snap=(p,v)=>({id:p.split('/').at(-1),exists:()=>v!==undefined,data:()=>dec(v)});
 const val=v=>v instanceof Timestamp?v.m:v;
 const run=q=>({docs:Object.entries(load()).filter(([k])=>k.split('/')[0]===q.c).filter(([k,v])=>q.w.every(([f,o,x])=>{const a=val(dec(v)[f]),b=val(x);return o==='=='?a===b:o==='in'?b.includes(a):o==='>='?a>=b:o==='<'?a<b:a>b})).map(([k,v])=>snap(k,v))});
