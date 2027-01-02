@@ -5,7 +5,7 @@ def say(g,t):g.wait_for_selector('#stext');g.fill('#stext',t);g.press('#stext','
 def sup(g):g.evaluate("()=>{document.querySelector('#zz')?.remove();const b=document.createElement('button');b.id='zz';b.dataset.a='support';document.querySelector('#v').append(b);b.click()}");g.wait_for_timeout(600)
 tx=lambda g:g.inner_text('#v')
 mode=lambda g,k:(g.evaluate("k=>{const b=document.createElement('button');b.dataset.mode=k;document.querySelector('#v').append(b);b.click()}",k),g.wait_for_timeout(1800))
-back=lambda g:(g.evaluate("document.querySelector('#adb').click()"),g.wait_for_timeout(2000))
+back=lambda g:(g.evaluate("document.querySelector('#adb [data-mode=a]').click()"),g.wait_for_timeout(2000))
 last=lambda g,k:h.db(g,'support/'+I(k))['msgs'][-1]
 with P() as p:
     db=seed(plan=85,hlp=True);old=now()-40*864e5

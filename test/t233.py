@@ -33,7 +33,7 @@ with P() as p:
     a=h.page('a');ck('الإدارة تنزل ملفها',got('/admin.js')>0);ck('اللوحة تفتح','Promise' not in tx(a) and a.locator('[data-sec]').count()>5,tx(a)[:200]);ck('العلامة محفوظة للفتح الجاي',a.evaluate('localStorage.adp')=='1')
     h.b.close()
     db=seed();db['helpers/'+I('m')]={'n':'مساعد','at':TS(now()),'p':{'sup':True,'drv':True}};h=mk(p,db);m=h.page('m');m.wait_for_timeout(1200);ck('المساعد تفتح لوحته',got('/admin.js')>0 and 'Promise' not in tx(m) and m.locator('#nav [data-nav=hub]').count()==1,tx(m)[:200])
-    m.evaluate("()=>{document.activeElement?.blur();const b=document.createElement('button');b.dataset.mode='c';document.querySelector('#v').append(b);b.click()}");m.wait_for_timeout(1800);ck('المساعد كزبون',m.locator('#adb').is_visible() and 'Promise' not in tx(m),tx(m)[:200]);m.click('#adb');m.wait_for_timeout(1800);ck('ويرجع للوحة',m.locator('#nav [data-nav=hub]').count()==1,tx(m)[:200]);h.b.close()
+    m.evaluate("()=>{document.activeElement?.blur();const b=document.createElement('button');b.dataset.mode='c';document.querySelector('#v').append(b);b.click()}");m.wait_for_timeout(1800);ck('المساعد كزبون',m.locator('#adb').is_visible() and 'Promise' not in tx(m),tx(m)[:200]);m.click('#adb button');m.wait_for_timeout(1800);ck('ويرجع للوحة',m.locator('#nav [data-nav=hub]').count()==1,tx(m)[:200]);h.b.close()
     # ===== ملف الإدارة ما وصل: رسالة وزر، والمحاولة الثانية تشتغل
     h=mk(p,seed());st={'m':'off'}
     def adm(r):

@@ -24,7 +24,7 @@ with P() as p:
     H.keep=True;h=H(p,db);a=h.page('a');a.wait_for_timeout(1500);a.evaluate("window.confirm=t=>{window.__c=t;return true}")
     b0=bdg(a);print('badge',b0);ck('الجرس بيه رقم',b0!='');a.click('.hbl');a.wait_for_timeout(500);t=a.inner_text('#v');ck('الطلبات بالقائمة','طلب سحب، علي كاظم' in t,t[:200]);ck('بدون تكرار','رسالة من' not in t);S(a,'1bell')
     a.locator('[data-sec=""]').first.click();a.wait_for_timeout(500);ck('الرقم راح من الجرس',bdg(a)=='',bdg(a));S(a,'2home');a.reload();a.wait_for_timeout(2000);ck('يبقى رايح بعد الفتح',bdg(a)=='',bdg(a));a.evaluate("window.confirm=t=>{window.__c=t;return true}")
-    ck('المربع يبقى',a.locator('.tile[data-sec=crq] em').count()==1)
+    ck('المربع يبقى مكتوب بدون رقم أحمر',a.locator('.tile[data-sec=crq] em').count()==0 and 'ينتظر' in a.inner_text('.tile[data-sec=crq]'),a.inner_text('.tile[data-sec=crq]'))
     a.click('.tile[data-sec=crq]');a.wait_for_timeout(1500);t=a.inner_text('#v');print(t[:700]);ck('الصافي','٤٬٥٠٠' in t);ck('نسخ',a.locator('[data-copy="7700123456"]').count()==1);ck('ما يكفي','لا تحوّل' in t and a.locator(f'[data-wdok="{C}"]').is_disabled());S(a,'3req')
     a.locator(f'[data-wdok="{D}"]').dblclick();a.wait_for_timeout(1800);print(a.evaluate('window.__c'));x=h.db(a);ck('انخصم مرة',x['drivers/'+D]['cr']==15000,x['drivers/'+D]['cr']);m=x['support/'+D]['msgs'][-1]['t'];print(m);L=[v for k,v in x.items() if k.startswith('ledger/')];ck('سجل واحد',len(L)==1,L);ck('الطلب خلص',a.locator(f'[data-wdok="{D}"],[data-wdpd="{D}"]').count()==0)
     t=a.inner_text('#tpw');print(t);ck('السجل',all(q in t for q in('علي كاظم','4,500','500')));S(a,'4log','#tpw')
