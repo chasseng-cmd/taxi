@@ -3,7 +3,7 @@ import re
 # نسخة المتجر: ولا صفحة بيها تحويل بين الناس أو سلفة أو دولاب. والموقع يبقى مثل ما هو
 S='/tmp/p202_';I=lambda k:'u'+ph[k]
 BAD=re.compile(r'لشخص ثاني|حوّله? لأي شخص|تحوّل لأي|أحوّل|يحوّل لمنو|تحويل رصيد|تحويل ودفع|تهدي|اهدي|إهداء|سلفة|السلفة|تستلف|استلف|دولاب|لفة ببلاش|لغيري')
-s=open(APP+'app.js',encoding='utf8').read();i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
+s=(open(APP+'app.js',encoding='utf8').read()+open(APP+'admin.js',encoding='utf8').read());i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
 PG=sorted(set(re.findall(r"[,{\n ]([a-zA-Z0-9]{2,6}):\(\)=>",s[j:k]))|{'pay2','bar','stm','upn','pcr','snd','treat','acc','loan','win','ad','past','log','notif'})
 WD=re.compile(r'سحب أموال|سحب النقاط|تسحبها فلوس|السحب فلوس|اسحبه|استلام الأرباح|تسحبها')
 def walk(g,R=BAD):

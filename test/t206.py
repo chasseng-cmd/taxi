@@ -26,7 +26,7 @@ with P() as p:
     go(a,{'sec':'cdm'});a.wait_for_timeout(500);a.click('[data-ckw=t]');a.wait_for_timeout(300);sec=a.locator('#caf').count()
     if not sec:
         import re
-        for q in sorted(set(re.findall(r'data-sec="([a-z0-9]+)"',open(APP+'app.js',encoding='utf8').read()))):
+        for q in sorted(set(re.findall(r'data-sec="([a-z0-9]+)"',(open(APP+'app.js',encoding='utf8').read()+open(APP+'admin.js',encoding='utf8').read())))):
             go(a,{'sec':q})
             if a.locator('#caf').count():break
     a.wait_for_timeout(600);a.click('[data-ckd=d]');a.wait_for_timeout(200);a.fill('#cav','5000');a.fill('#can','3');a.fill('#cas','محل النور');a.click('#caf .main');a.wait_for_timeout(2500);ck('دفعة وحدة',len(B())==1 and len(C())==3,(toast(a),B()))

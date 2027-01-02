@@ -5,7 +5,7 @@ S='/tmp/p203_';I=lambda k:'u'+ph[k];WN='07812345678';TL='07898765432'
 LOC=lambda x:re.sub(r'\D','',x.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')))
 def leak(g):
     t=g.evaluate("document.body.outerHTML");t=t.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789'));t=re.sub(r'[\s\u200e\u200f\u2066-\u2069-]','',t);return [x for x in('7812345678','7898765432') if x in t]
-s=open(APP+'app.js',encoding='utf8').read();i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
+s=(open(APP+'app.js',encoding='utf8').read()+open(APP+'admin.js',encoding='utf8').read());i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
 PG=sorted(set(re.findall(r"[,{\n ]([a-zA-Z0-9]{2,6}):\(\)=>",s[j:k]))|{'bar','stm','acc','prof','top','wd','wal','pts','fpw','safe'})
 def go(g,a):g.evaluate("a=>{document.querySelector('#zz')?.remove();const b=document.createElement('button');b.id='zz';Object.assign(b.dataset,a);document.querySelector('#v').append(b);b.click()}",a);g.wait_for_timeout(260)
 def walk(g):

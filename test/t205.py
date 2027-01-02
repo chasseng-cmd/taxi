@@ -2,7 +2,7 @@
 from h import *
 import re
 S='/tmp/p205_';I=lambda k:'u'+ph[k]
-s=open(APP+'app.js',encoding='utf8').read();i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
+s=(open(APP+'app.js',encoding='utf8').read()+open(APP+'admin.js',encoding='utf8').read());i=s.find(' wal:()=>walPg()');j=s.rfind('\nconst ',0,i);k=s.find('function goPg(',i)
 PG=sorted(set(re.findall(r"[,{\n ]([a-zA-Z0-9]{2,6}):\(\)=>",s[j:k]))|{'acc','prof','wd','wal','pts','card','idea'})
 def go(g,a):g.evaluate("a=>{document.activeElement?.blur();document.querySelector('#zz')?.remove();const b=document.createElement('button');b.id='zz';Object.assign(b.dataset,a);document.querySelector('#v').append(b);b.click();b.remove()}",a);g.wait_for_timeout(450)
 n=[0]
