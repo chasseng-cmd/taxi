@@ -62,4 +62,4 @@ async function open(){if(el)return;K=g.at(g.here()||gv().c)||'النجف';if(!G(
  M.on('moveend',()=>{const c=M.getCenter(),n=g.at([c.lat,c.lng]);if(n&&n!==K&&G().some(x=>x.n===n)){setG(n,true);gn()}});
  if(m0)A=P(m0,'',{me:1});sheet();pins();await g.geo();if(!el)return;{const s=$('tjg');s.innerHTML=G().map(x=>`<option>${esc(x.n)}</option>`).join('');const h=g.here(),n=h&&g.at(h);if(n&&G().some(x=>x.n===n))K=n;s.value=K;gn()}load(key()).then(()=>names?.());
  if(!A){const p=await g.locate();if(el&&p&&!A){A=P(p,'',{me:1});if(!B)fly(p,13);pins();way()}}}
-return{open,close,on:()=>!!el}}
+return{open,close,step:()=>canBk()?back():close(),on:()=>!!el}}
