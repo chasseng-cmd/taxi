@@ -14,7 +14,10 @@ def run(c,d):
     d.click('[data-step=here]');d.wait_for_timeout(600)
     if c.locator('#arv [data-a=ak]').count():c.click('#arv [data-a=ak]')
     if c.locator('.pinb b').count():d.fill('#pinv',re.sub(r'\D','',c.inner_text('.pinb b')))
-    d.locator('[data-step=ride],#pinf button').first.click();d.wait_for_timeout(800);d.evaluate("document.querySelector('[data-step=done]')?.click()");d.wait_for_timeout(1100)
+    d.locator('[data-step=ride],#pinf button').first.click();d.wait_for_timeout(800)
+    for k,t in h.trips(c).items():
+        if t['status']=='ride':h.put(d,k,{'sr':TS(now()-600000)})
+    d.wait_for_timeout(300);d.evaluate("document.querySelector('[data-step=done]')?.click()");d.wait_for_timeout(1100)
 AF=lambda n:f'{n:,}'.replace(',','٬').translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩'))
 def txm(g):
     o=g.inner_text('#v')

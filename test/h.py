@@ -20,9 +20,11 @@ def serve(r):
     if 'fonts.googleapis' in u:return r.fulfill(body='@font-face{font-family:Cairo;font-weight:200 1000;src:url(https://fonts.gstatic.com/a.woff2)}',headers=h('text/css'))
     if 'fonts.gstatic' in u:return r.fulfill(path=CF,headers=h('font/woff2'))
     if 'leaflet.min.css' in u:return r.fulfill(path='/tmp/leaflet.min.css',headers=h('text/css'))
+    if 'app.test/srv/' in u:return r.fulfill(path=APP+'srv/'+u.split('/')[-1].split('?')[0],headers=h('text/javascript'))
+    if 'app.test/api/bal' in u:return r.fulfill(json={'on':1 if SV else 0}) if r.request.method=='GET' else r.fulfill(status=404,json={'e':'off'})
     if 'app.test/api/push' in u:return r.fulfill(json=PUSH(r.request)) if PUSH else r.fulfill(status=404)
     if 'app.test' in u:
-        n=u.split('/')[-1].split('?')[0] or 'index.html';return r.fulfill(path=APP+n,**({'headers':{'content-type':'text/html','content-security-policy':CSP}} if n=='index.html' else {})) if os.path.exists(APP+n) and n!='version.txt' else r.fulfill(status=404)
+        n=u.split('/')[-1].split('?')[0] or 'index.html';return r.fulfill(**({'body':__import__('re').sub(r' integrity="[^"]*"','',open(APP+n).read())} if n=='index.html' else {'path':APP+n}),**({'headers':{'content-type':'text/html','content-security-policy':CSP}} if n=='index.html' else {})) if os.path.exists(APP+n) and n!='version.txt' else r.fulfill(status=404)
     if 'nominatim' in u and 'reverse' in u:return r.fulfill(json={'name':'شارع','address':{'suburb':NOM['sub']}})
     if 'nominatim' in u:SEEN.append(u);return r.fulfill(json=NOM['l'] if NOM.get('l') else [{'display_name':'مكان، النجف','lat':'31.90','lon':'44.45',**NOM.get('hit',{})}])
     if 'router.project' in u and ROUTE=='off':return r.abort()
@@ -31,6 +33,13 @@ def serve(r):
         return r.fulfill(json={'routes':[{'distance':ROUTE(a,b) if ROUTE else 5000,'duration':600,'geometry':{'coordinates':pts},'legs':[{'steps':STEPS}]}]})
     r.abort()
 CSP=[l.split(':',1)[1].strip() for l in open(APP+'_headers') if 'Content-Security' in l][0].replace("script-src 'self'","script-src 'self' https://app.test")
+# SV=1: كل دفع وشحن وتحويل يمشي على عمليات السيرفر الحقيقية (srv/ops.js) على قاعدة الفحص
+SV=os.environ.get('SV')=='1'
+SVJ='''(()=>{const F=window.fetch.bind(window);window.__sv=[];window.fetch=async(u,o)=>{if(!/api\\/bal$/.test(String(u))||o?.method!=='POST')return F(u,o);if(window.__svNet){window.__svNet--;if(window.__svLate)await go(o);throw Error('net')}return go(o)};
+const go=async o=>{const{run}=await import('/srv/ops.js'),{TS,NOW}=await import('/srv/fs.js'),L=()=>JSON.parse(localStorage.db||'{}'),dec=v=>v&&typeof v==='object'?'__t'in v?new TS(v.__t):Array.isArray(v)?v.map(dec):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)])):v,enc=v=>v===NOW?{__t:Date.now()}:v instanceof TS?{__t:v.ms}:v&&typeof v==='object'?Array.isArray(v)?v.map(enc):Object.fromEntries(Object.entries(v).filter(([,x])=>x!==undefined).map(([k,x])=>[k,enc(x)])):v;
+const ER=(c,x)=>Object.assign(Error(c),{code:c,...x}),put=w=>{const d=L();for(const[p,{k,d:v}]of w){if(k==='up'&&!d[p])throw ER('gone');if(k==='add'&&d[p])throw ER('dup');if(k==='del')delete d[p];else d[p]=k==='up'?{...d[p],...enc(v)}:enc(v)}localStorage.db=JSON.stringify(d);dispatchEvent(new Event('storage'))};
+const st={tx:async f=>{for(let n=0;n<6;n++){const c=new Map,w=new Map,x={all:async(...p)=>{const d=L();for(const q of p)if(!c.has(q))c.set(q,JSON.stringify(d[q]??null));return p.map(q=>dec(JSON.parse(c.get(q))))},get:async p=>(await x.all(p))[0],up(p,d){const o=w.get(p);w.set(p,o?{...o,d:{...o.d,...d}}:{k:'up',d})},add(p,d){w.set(p,{k:'add',d})},put(p,d){w.set(p,{k:'put',d})},del(p){w.set(p,{k:'del'})}};let r;try{r=await f(x)}catch(e){if(e.keep)put(new Map([[e.keep[0],{k:'up',d:e.keep[1]}]]));throw e}const d=L();if([...c].some(([p,v])=>JSON.stringify(d[p]??null)!==v))continue;put(w);return r}throw ER('srv')}};
+const b=JSON.parse(o.body),cf=dec(L()['config/main']||{});let j,s=200;try{j={ok:1,...await run(st,b.op,b.a,{u:sessionStorage.u,at:Date.now()/1000,now:Date.now(),cfg:{...cf,rate:cf.rate||{}}})}}catch(e){if(!e.code)console.error('bal '+b.op+' '+e.stack);j={e:e.code||'srv',left:e.left};s=409}window.__sv.push([b.op,j]);if(window.__svLog)console.log(b.op,JSON.stringify(j));return new Response(JSON.stringify(j),{status:s,headers:{'content-type':'application/json'}})}})()'''
 PUSH=None;ROUTE=None;FIXD={k:True for k in['النجف','الكوفة','المناذرة','الحيرة','المشخاب','ناحية القادسية','كربلاء','بغداد']}  # الفحوصات القديمة على الأسعار الثابتة
 TS=lambda ms:{'__t':ms}
 now=lambda:int(time.time()*1000)
@@ -43,7 +52,7 @@ def seed(**cfg):
     return {'admins/u'+ph['a']:{},'users/u'+ph['a']:U('a','غسان','c','m'),'users/u'+ph['d']:U('d','أبو علي','d','m'),'users/u'+ph['d2']:U('d2','أبو حسن','d','m'),
      'users/u'+ph['c']:U('c','نور حسين','c','f'),'users/u'+ph['m']:U('m','مهند','c','m'),'users/u'+ph['g']:U('g','أبو الدكان','c','m'),
      'drivers/u'+ph['d']:D('d','أبو علي'),'drivers/u'+ph['d2']:D('d2','أبو حسن'),
-     'config/main':{'kmT':dict(FIXD),'crOn':True,'cbOn':True,'verOn':True,'pinOn':True,'pin2':True,'net':{'on':True,'p':[5,4,3,2,1]},'payTo':'wallet-admin','rate':rate,**cfg}}
+     'config/main':{'kmT':dict(FIXD),'crOn':True,'cbOn':True,'verOn':True,'pinOn':True,'pin2':True,'net':{'on':True,'p':[5,4,3,2,1]},'payTo':'wallet-admin','rate':rate,**({'sv':True} if SV else {}),**cfg}}
 class H:
     ask=False
     def __init__(s,p,db,geo=(32.0305,44.3655)):
@@ -52,6 +61,7 @@ class H:
     def page(s,k,wait='#v h2,#v .bnd,#v .main,#v [data-qk]'):
         g=s.x.new_page();g.on('pageerror',lambda e:er.append(k+' '+str(e)));g.on('console',lambda m:er.append(k+' '+m.text[:300]) if m.type=='error' and 'net::' not in m.text and '404' not in m.text else None);g.on('dialog',lambda d:d.accept())
         g.add_init_script(f"sessionStorage.u='u{ph[k]}'")
+        if SV:g.add_init_script(SVJ)
         # السائق بالفحص واگف يم الزبون: شرط «تحرك أول» يشتغل بس بالفحص الخاص بيه (h.still)
         if not getattr(s,'still',False):g.add_init_script('window.__mv=1')
         if k=='a' and not getattr(s,'fold',False):g.add_init_script("setInterval(()=>document.querySelectorAll('details.fold:not([open])').forEach(e=>e.open=true),100)")
