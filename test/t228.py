@@ -17,7 +17,7 @@ with P() as p:
         g.set_input_files('#avaf','/tmp/av3.txt');g.wait_for_timeout(700);ck(nm+': ملف مو صورة ينرفض',h.db(g,'pp/'+I(k)) is None and 'ما انفتحت' in toast(g),toast(g))
         g.set_input_files('#avaf',A1);g.wait_for_timeout(1500);v=h.db(g,'pp/'+I(k));ck(nm+': انحفظت صغيرة',v and v['p'].startswith('data:image/jpeg;base64,') and len(v['p'])<60000 and set(v)=={'p','at'},v and len(v['p']));ck(nm+': ما دخلت بسجل الحساب','photo' not in h.db(g,'users/'+I(k)) and 'p' not in h.db(g,'users/'+I(k)));g.screenshot(path=S+k+'1.png')
         acc(g);ck(nm+': تطلع بحسابي',g.locator('.avb img.face').get_attribute('src')==v['p']);g.screenshot(path=S+k+'2.png');g.set_input_files('#avaf',A2) if g.locator('#avaf').count() else (g.click('.avb'),g.wait_for_timeout(400),g.set_input_files('#avaf',A2));g.wait_for_timeout(1300);v2=h.db(g,'pp/'+I(k));ck(nm+': تتغير',v2['p']!=v['p']);g.reload();g.wait_for_timeout(1800);ck(nm+': تبقى بعد الفتح',g.locator('.mecard img.face').count()==1 and g.locator('.mecard img.face').get_attribute('src')==v2['p'])
-        g.click('.mecard');g.wait_for_timeout(500);ck(nm+': زر بمعلوماتي','تغيير الصورة' in tx(g),tx(g)[:300]);ck(nm+' عرض',wide(g)<=390)
+        g.click('.mecard');g.wait_for_timeout(500);ck(nm+': زر بمعلوماتي','الصورة الشخصية' in tx(g),tx(g)[:300]);ck(nm+' عرض',wide(g)<=390)
     # السائق ما يشوف صورة الزبونة
     c=h.page('c');c.wait_for_timeout(900);d=h.page('d');d.wait_for_timeout(900);pc=h.db(c,'pp/'+I('c'))['p'];ck('السائق ما توصله',pc not in d.content() and not any('data:image' in json.dumps(v) and v.get('p')==pc for k2,v in h.db(d).items() if not k2.startswith('pp/')))
     # السائق: بموافقة
