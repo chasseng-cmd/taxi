@@ -33,11 +33,11 @@ with P() as p:
     d.click('.tmo summary');d.wait_for_timeout(200);d.click('[data-dcx="1"]');d.wait_for_timeout(300);S(d,'dcx','#dcb',300);d.click('[data-dcx=car]');c.wait_for_timeout(1800)
     T=ls(h,c);ck('اعتذر: راح لغيره أو ماكو',T['status'] in('none','search') and T['drv'] is None and D in T['tried'],T['status']);ck('سجل الاعتذار',any(k.startswith('ev/') and v['k']=='dcx' for k,v in h.db(c).items()));ck('السائق فاضي',d.locator('[data-a=off]').count()==1)
     onl=lambda:(d.click('[data-a=off]'),d.wait_for_timeout(400),d.click('[data-a=on]'),d.wait_for_timeout(900))
-    onl();c.click('[data-a=again]');c.wait_for_timeout(1500);print(ls(h,c)['status'],ls(h,c)['offer'],toast(d),[k for k in h.db(c) if k.startswith('live')],er);d.screenshot(path='/tmp/wm/k2.png');d.wait_for_selector('[data-a=accept]',timeout=9000);d.click('[data-a=accept]');d.wait_for_timeout(1200);nv(d)
+    onl();again(c);c.wait_for_timeout(1500);print(ls(h,c)['status'],ls(h,c)['offer'],toast(d),[k for k in h.db(c) if k.startswith('live')],er);d.screenshot(path='/tmp/wm/k2.png');d.wait_for_selector('[data-a=accept]',timeout=9000);d.click('[data-a=accept]');d.wait_for_timeout(1200);nv(d)
     # وصل وما طلع
     d.click('#v [data-step=here]');d.wait_for_timeout(900);nv(d);ck('ماكو زر قبل ٥ دقايق',d.locator('[data-a=nsgo]').count()==0 and 'دقايق' in d.inner_text('.tgo'),d.inner_text('.tgo'));k=lk(h,d);ck('وقت الوصول انكتب','hr' in ls(h,d));S(d,'wait','.tgo',120)
     h.put(d,k,{'hr':TS(now()-330000)});d.wait_for_timeout(500);ck('الزر طلع',d.locator('[data-a=nsgo]').count()==1);S(d,'ns','.tgo',120);d.click('[data-a=nsgo]');d.wait_for_timeout(1500);T=ls(h,c);ck('انسد',T['status']=='none' and T['ns'] is True,T['status']);tx=c.inner_text('#v');ck('خبر الزبون','انتظر ومشى' in tx,tx[:200]);S(c,'nsc')
-    onl();c.click('[data-a=again]');c.wait_for_timeout(1200);ck('طلب ثاني',ls(h,c)['status']=='search' and ls(h,c)['ns'] is False);d.wait_for_selector('[data-a=accept]',timeout=9000);d.click('[data-a=accept]');d.wait_for_timeout(1200);nv(d);d.click('#v [data-step=here]');d.wait_for_timeout(900);nv(d)
+    onl();again(c);c.wait_for_timeout(1200);ck('طلب ثاني',ls(h,c)['status']=='search' and ls(h,c)['ns'] is False);d.wait_for_selector('[data-a=accept]',timeout=9000);d.click('[data-a=accept]');d.wait_for_timeout(1200);nv(d);d.click('#v [data-step=here]');d.wait_for_timeout(900);nv(d)
     # تتحرك السيارة
     to=ls(h,d)['to']['at'];fr=(32.0305,44.3655);print('to',to)
     def go(f):h.x.set_geolocation({'latitude':fr[0]+(to[0]-fr[0])*f,'longitude':fr[1]+(to[1]-fr[1])*f});d.wait_for_timeout(1500)

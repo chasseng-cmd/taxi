@@ -33,7 +33,7 @@ async function on(){if(st==='home'||st==='no'||st==='den')return q.goto('ntf');i
 /* مسح هذا الموبايل، بالإطفاء أو بتسجيل الخروج، حتى ما توصل إشعارات شخص لغيره */
 async function drop(out){try{const s=await reg?.pushManager.getSubscription();if(s){await post({a:'unsub',e:s.endpoint});if(!out)try{localStorage.puX=g.U().uid}catch(e){}await s.unsubscribe()}}catch(e){if(!out)throw e}try{delete localStorage.pu}catch(e){}st='off';L=[];if(!out){toast('طفت الإشعارات بهذا الموبايل.');redraw()}}
 /* الرحلة تغيرت: اللي سوى التغيير هو اللي يبلغ الثاني، مرة وحدة */
-function trip(t,me){if(!K||!t||!me)return;const c=me.role==='c'||t.cust===g.U().uid&&t.offer!==g.U().uid,e=c?(t.status==='search'?'new':''):({acc:'acc',here:'here',ride:'ride'})[t.status];if(!e)return;const k=`${t.id}.${e}.${c?t.offer:''}`;if(done.has(k))return;done.add(k);try{localStorage.puD=JSON.stringify([...done].slice(-30))}catch(x){}ev({a:'trip',id:t.id,ev:e});
+function trip(t,me){if(!K||!t||!me)return;const c=me.role==='c'||t.cust===g.U().uid&&t.offer!==g.U().uid,e=c?(t.status==='search'?'new':''):({acc:'acc',here:'here',ride:'ride'})[t.status];if(!e||e==='new'&&!t.offer)return;const k=`${t.id}.${e}.${c?t.offer:''}`;if(done.has(k))return;done.add(k);try{localStorage.puD=JSON.stringify([...done].slice(-30))}catch(x){}ev({a:'trip',id:t.id,ev:e});
  /* ٤ رنات من الخدمة، وبعدها ينعاد التذكير لحد ما يخلص وقته (دقيقتين) */
  if(e==='new')for(const[w,a]of[[28000,0],[65000,1],[95000,1]])setTimeout(()=>{const n=g.T();if(n?.id===t.id&&n.status==='search'&&n.offer===t.offer&&(a||q.slow(t.offer)))ev({a:'trip',id:t.id,ev:'new'})},window.__rg?window.__rg*(w/28000):w)}
 /* فتح الجرس يشيل اللي باقي بشاشة الموبايل هم */

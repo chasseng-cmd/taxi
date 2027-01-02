@@ -10,7 +10,7 @@ with P() as p:
     m.click('[data-a=order]');m.wait_for_timeout(900);PK();m.wait_for_timeout(1500);ck('ما توصلها طلب رجل',not any(t['status']=='search' and t['offer']==N('d') for t in h.trips(m).values()) and d.locator('[data-a=accept]').count()==0,toast(m))
     d.click('[data-a=fw0]');d.wait_for_timeout(900);ck('قبلت الكل',h.db(d,'drivers/'+N('d'))['fw'] is False)
     if m.locator('[data-a=order]').count()==0:m.reload();m.wait_for_timeout(1500);m.select_option('[data-s=to]','حي السعد') if m.locator('[data-s=to]').count() else 0;m.wait_for_timeout(1000)
-    if m.locator('[data-a=again]').count():m.click('[data-a=again]')
+    if m.locator('.rdr').count():again(m)
     else:m.click('[data-want=f]');m.click('[data-a=order]');m.wait_for_timeout(900);PK()
     d.wait_for_selector('[data-a=accept]',timeout=9000);ck('وصلها طلب الرجل',True);d.click('[data-a=accept]');d.wait_for_timeout(900);ck('انقبل',any(t['status']=='acc' for t in h.trips(d).values()))
     c=h.page('c');c.wait_for_timeout(600);ck('الزبونة نفس الخيارات',c.locator('[data-want]').count()==3 and 'منو يوصلج' in c.inner_text('#v'));ck('العرض',wide(m)<=390 and wide(d)<=390);end()
