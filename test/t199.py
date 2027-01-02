@@ -29,5 +29,5 @@ with P() as p:
     h,d,c=run(p,'','بدون صورة');t=[x for x in h.trips(c).values() if x['status']=='acc'];ck('بدون صورة: انقبل',len(t)==1 and 'cpic' not in t[0]['drv']);ck('بدون صورة: ماكو مربع مكسور',c.locator('.plate').count()==1 and c.locator('.cpg').count()==0);d.evaluate("document.querySelector('[data-nav=acc]')?.click()");c.close();d.close()
     # صورة خربانة ما توقف القبول
     h,d,c=run(p,'data:image/jpeg;base64,AAAA','خربانة');ck('خربانة: انقبل',any(x['status']=='acc' and 'cpic' not in x['drv'] for x in h.trips(c).values()),toast(d));c.close();d.close()
-    db=seed(plan=85,crOn=True);db['drivers/'+I('d')]['carPic']=PIC;h=H(p,db);d=h.page('d');d.wait_for_timeout(900);d.click('[data-nav=acc]');d.wait_for_timeout(300);d.evaluate("document.querySelector('#v [data-pg=car]').click()");d.wait_for_timeout(500);ck('السائق يعرف إنها تطلع للزبون','صورة السيارة تطلع للزبون' in d.inner_text('#v'));d.screenshot(path=S+'drv.png',full_page=True)
+    db=seed(plan=85,crOn=True);db['drivers/'+I('d')]['carPic']=PIC;h=H(p,db);d=h.page('d');d.wait_for_timeout(900);d.click('[data-nav=acc]');d.wait_for_timeout(300);d.evaluate("document.querySelector('#v [data-pg=prof]').click()");d.wait_for_timeout(500);ck('السائق يعرف إنها تطلع للزبون','صورة السيارة تطلع للزبون' in d.inner_text('#v'));d.screenshot(path=S+'drv.png',full_page=True)
     end()
