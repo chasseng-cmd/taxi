@@ -33,7 +33,7 @@ def start(c,d,to='حي السعد',pay=None):
     d.wait_for_timeout(900);geo(P0[0]+1e-5,P0[1]);d.wait_for_timeout(500);t=h.db(c,'trips/'+k);ck('بدت الرحلة',t['status']=='ride',t['status']);return k,t
 def fin(d):d.wait_for_selector('[data-step=done]');d.click('[data-step=done]');d.wait_for_timeout(1500);print('عداد',d.evaluate('localStorage.odo'),toast(d)[:80],d.locator('#egb').count())
 def close(c,d):
-    d.evaluate("document.querySelector('#brg button')?.click()");c.evaluate("document.querySelector('[data-a=close]')?.click()");c.wait_for_timeout(900);d.wait_for_timeout(300)
+    d.evaluate("document.querySelector('#brg button')?.click()");c.evaluate("document.querySelector('#mvb [data-a=mvy]')?.click()");c.wait_for_timeout(500);c.evaluate("document.querySelector('[data-a=close]')?.click()");c.wait_for_timeout(900);d.wait_for_timeout(300)
     if d.locator('[data-a=on]').count():d.click('[data-a=on]');d.wait_for_timeout(500)
 with P() as p:
     db=seed(plan=85,tcOn=True,kmT={},rate={'whN':0,'loyN':5});A=I('a');db['drivers/'+I('d2')]['ok']=0;M=I('m')

@@ -13,7 +13,7 @@ with P() as p:
     d.locator('.sq',has_text='كارت مشوار دائم').click();d.wait_for_timeout(1300);ck('مشوار','كارت مشوار' in d.inner_text('#v'));d.click('[data-nav=home]');d.wait_for_timeout(300)
     d.click('[data-paid=T1]');d.wait_for_timeout(500);ck('راحت',d.locator('.sqg').count()==0)
     h.put(d,'drivers/'+N('d'),{'cr':24000});d.wait_for_timeout(600);ck('زاد',"+٤٬٠٠٠" in d.inner_text('.balt'),d.inner_text('.balt'));d.screenshot(path='/tmp/g3.png',full_page=True)
-    hs=d.evaluate("[...document.querySelectorAll('.strp')].map(e=>e.getBoundingClientRect().height)");ck('نفس الطول',len(hs)==2 and hs[0]==hs[1],hs)
+    hs=d.evaluate("[...document.querySelectorAll('.strp')].map(e=>e.getBoundingClientRect().height)");ck('شريط الدولاب بس، والدعوة مو بالرئيسية',len(hs)==1 and d.locator('#v .strp[data-a=ad]').count()==0,hs)
     y=d.evaluate("['[data-a=on]','[data-bk]','.duo','.strs'].map(s=>document.querySelector(s).getBoundingClientRect().top)");ck('الترتيب',y==sorted(y) and d.locator('.hlp').count()==0 and d.locator('.duo .balt').count()==1,y)
     d.click('[data-nav=acc]');d.wait_for_timeout(500);ck('المحفظة بطاقة وحدة برقمين',d.locator('.wlc').count()==1 and d.locator('.wlc2 b').count()==2);d.screenshot(path='/tmp/g2.png',full_page=True)
     d.click('.wlc');d.wait_for_timeout(400);d.click('#v [data-pg=wd]');d.wait_for_timeout(400);ck('سحب','سحب أموال' in d.inner_text('#v'))
