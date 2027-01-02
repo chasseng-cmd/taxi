@@ -20,6 +20,7 @@ def serve(r):
     if 'fonts.googleapis' in u:return r.fulfill(body='@font-face{font-family:Cairo;font-weight:200 1000;src:url(https://fonts.gstatic.com/a.woff2)}',headers=h('text/css'))
     if 'fonts.gstatic' in u:return r.fulfill(path=CF,headers=h('font/woff2'))
     if 'leaflet.min.css' in u:return r.fulfill(path='/tmp/leaflet.min.css',headers=h('text/css'))
+    if 'app.test/geo/' in u:return r.fulfill(path=APP+'geo/'+__import__('urllib.parse').parse.unquote(u.split('/')[-1].split('?')[0]),headers=h('application/json'))
     if 'app.test/srv/' in u:return r.fulfill(path=APP+'srv/'+u.split('/')[-1].split('?')[0],headers=h('text/javascript'))
     if 'app.test/api/bal' in u:return r.fulfill(json={'on':1 if SV else 0}) if r.request.method=='GET' else r.fulfill(status=404,json={'e':'off'})
     if 'app.test/api/push' in u:return r.fulfill(json=PUSH(r.request)) if PUSH else r.fulfill(status=404)
