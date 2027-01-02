@@ -19,7 +19,7 @@ with P() as p:
     db=seed(plan=85,crOn=True);db['rv/85']={}
     db['live/u'+ph['d']]={'name':'أبو علي','fem':False,'card':True,'lat':32.031,'lng':44.366,'at':TS(now()-6*60000)}
     h=H(p,db);h.x.add_init_script(JS);EXTRA.add('u'+ph['d'])
-    c=h.page('c');c.wait_for_timeout(500);c.click('[data-nav=acc]');c.wait_for_timeout(300);ck('سطر بحسابي','فعّل الإشعارات' in c.inner_text('#v'));c.click('[data-pg=ntf]');c.wait_for_timeout(300);c.screenshot(path='/tmp/n_c.png');c.click('[data-pu=on]');c.wait_for_timeout(700);ck('تفعلت','شغالة بهذا الموبايل' in c.inner_text('#v') and LOG[-1]['a']=='sub',toast(c));ck('عرض',wide(c)<=390)
+    c=h.page('c');c.wait_for_timeout(500);c.click('[data-nav=acc]');c.wait_for_timeout(300);ck('بحسابي الجرس بس','إشعارات' not in c.inner_text('#v') and c.locator('[data-pg=notif]').count()==1);c.click('[data-pg=notif]');c.wait_for_timeout(300);c.evaluate("document.querySelector('[data-pg=ntf]')?.click()");c.wait_for_timeout(300);c.screenshot(path='/tmp/n_c.png');c.click('[data-pu=on]');c.wait_for_timeout(700);ck('تفعلت','شغالة، توصلك' in c.inner_text('#v') and LOG[-1]['a']=='sub',toast(c));ck('عرض',wide(c)<=390)
     c.click('[data-nav=home]') if c.locator('[data-nav=home]').count() else None;c.wait_for_timeout(300)
     c.click('[data-qk=to]');c.fill('#pq','السعد');c.wait_for_timeout(900);c.locator('#qr [data-qp]').first.click();c.wait_for_timeout(900);c.click('[data-a=order]');c.wait_for_timeout(1800)
     T=h.trips(c);t=list(T.values())[-1] if T else {};ck('انرسل لسائق طالع من التطبيق',t.get('offer')=='u'+ph['d'] and t['status']=='search',str(t)[:200]+toast(c));ck('إشعار الطلب',len(ev('new'))==1,str(LOG));c.wait_for_timeout(1500);ck('دفعة رنات ثانية',len(ev('new'))==2,str(len(ev('new'))))

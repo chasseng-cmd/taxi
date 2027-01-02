@@ -58,7 +58,7 @@ with P() as p:
     # الزبون
     c=h.page('c');c.wait_for_timeout(900);c.select_option('[data-s=to]','حي السعد');c.wait_for_timeout(600);c.click(F);c.wait_for_timeout(300);ck('دفع الأجرة ينفتح',c.locator('#payb').count()==1);c.click(F);c.wait_for_timeout(300);ck('نفس المربع يسده، زبون',c.locator('#payb').count()==0)
     c.click(F);c.wait_for_timeout(200);ck('ماكو رجوع، زبون',c.locator('#payb button:has-text("رجوع")').count()==0);c.click(F);c.wait_for_timeout(300)
-    c.click(F);c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('اختار المحفظة وباقي مفتوح',c.locator('#payb [data-wt]').count()==2);shot(c,'pyo');c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('ضغطة ثانية على المختار تسده والاختيار يبقى',c.locator('#payb').count()==0 and 'محفظتي' in c.inner_text(F),c.inner_text(F))
+    c.click(F);c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('اختار المحفظة وباقي مفتوح','بعد ما تخلص الرحلة' in c.inner_text('#payb'));shot(c,'pyo');c.click('#payb [data-pay=w]');c.wait_for_timeout(300);ck('ضغطة ثانية على المختار تسده والاختيار يبقى',c.locator('#payb').count()==0 and 'محفظتي' in c.inner_text(F),c.inner_text(F))
     c.click(F);c.click('#payb [data-pay=c]');c.wait_for_timeout(200);ck('النقد يتبدل وباقي مفتوح',c.locator('#payb').count()==1);c.click('#payb [data-pay=c]');c.wait_for_timeout(200);ck('نقد ثاني مرة تسده',c.locator('#payb').count()==0 and 'نقد' in c.inner_text(F));ck('عرض زبون',wide(c)<=390)
     # السحب قبل أي رحلة: كله شحن
     cr=lambda:h.db(d,'drivers/'+I('d'))['cr']
@@ -68,7 +68,7 @@ with P() as p:
         d.click('#wdf .main');d.wait_for_timeout(500);return d.evaluate('window.__c'),b
     t,b=wd(5000,'wd0');print(t);ck('شحن: العمولة وسببها',t=='سحب ٥٬٠٠٠ د.ع؟\nأجرة رحلاتك: ٠ د.ع، بدون عمولة\nمشحون أو محوّل إلك: ٥٬٠٠٠ د.ع، عمولته ١٠٪: ٥٠٠ د.ع\nتوصلك ٤٬٥٠٠ د.ع.',t);ck('تقسيم الرصيد بصفحة السحب',spl(d)==[0,15000,0,5000],spl(d));ck('نفس الكلام بالصفحة','مشحون' in b and '٤٬٥٠٠' in b,b);go(d,{'nav':'home'})
     # رحلة يدفعها الزبون من محفظته بالطلب
-    c.click(F);c.click('#payb [data-pay=w]');c.wait_for_timeout(200);a=cr();k=ride(c,d);f1=cr()-a;ck('وصلت الأجرة للسائق',f1>0,f1);close(c,d,k)
+    c.click(F);c.click('#payb [data-pay=w]');c.wait_for_timeout(200);a=cr();k=ride(c,d);c.click('[data-tz="br:fare|"]');c.wait_for_selector('#brpp');c.fill('#brpp','2468');c.evaluate("document.querySelector('#brpp').closest('form').querySelector('button.main').click()");c.wait_for_timeout(1300);f1=cr()-a;ck('وصلت الأجرة للسائق',f1>0,f1);close(c,d,k)
     t,b=wd(f1 if f1>=1000 else 1000,None);print(f1,t);ck('أجرة رحلات: بدون عمولة','بدون عمولة' in t and '٪' not in t and 'توصلك '+AF(f1) in t,t);ck('الصفحة تگول المبلغ الحر',spl(d)==[f1,15000,0,5000],spl(d));go(d,{'pg':'wal'});d.wait_for_timeout(700);ck('وبالمحفظة',spl(d)==[f1,15000,0,5000],spl(d));shot(d,'wal',True);B0=cr();snd(c,3000);d.wait_for_timeout(900);ck('تحويل من زبون: سطر «محوّل إلك» يتحدث وحده',cr()==B0+3000 and spl(d)==[f1,15000,3000,5000],(cr()-B0,spl(d)));shot(d,'wal',True);go(d,{'pg':'mov'});d.wait_for_timeout(600);ck('حركات الرصيد بيها اسم المحوّل','نور' in tx(d),tx(d)[:300]);shot(d,'mov',True);go(d,{'nav':'home'})
     # رحلة ثانية: نقد بالطلب، وتندفع من المحفظة بالنهاية
     c.click(F);c.click('#payb [data-pay=c]');c.wait_for_timeout(200);a=cr();k=ride(c,d)

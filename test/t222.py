@@ -15,7 +15,7 @@ Object.defineProperty(navigator,'serviceWorker',{value:{register:async()=>{if(B=
 with P() as p:
     db=seed(plan=85,crOn=True);db['rv/85']={};db['config/main']['net']={'on':True,'p':[5,4,3]}
     db['support/'+I('c')]={'name':'نور حسين','phone':ph['c'],'role':'c','open':True,'seen':True,'at':TS(now()),'msgs':[{'w':'u','t':'🧾 مشكلة بعملية: شحن، المبلغ 5000، 2027-01-01 12:30، رقمها aB3dE9xK2mQ7rT5v وموبايلي 07701234567','k':now()}]}
-    h=H(p,db);h.x.add_init_script(JS);c=h.page('c');c.wait_for_timeout(700);c.click('[data-nav=acc]');c.click('[data-pg=ntf]');c.wait_for_timeout(300)
+    h=H(p,db);h.x.add_init_script(JS);c=h.page('c');c.wait_for_timeout(700);c.click('[data-nav=acc]');c.click('[data-pg=notif]');c.wait_for_timeout(300);c.evaluate("document.querySelector('[data-pg=ntf]')?.click()");c.wait_for_timeout(300)
     for b,w,x in(('dis','سماح','اضغط «سماح»'),('svc','خدمة إشعارات الموبايل','VPN'),('nallow','هذا المتصفح','كروم'),('srv','خدمتنا ما حفظته','للدعم'),('net','النت انقطع','تأكد من النت')):
         c.evaluate("b=>{B=b;Notification.permission='default'}",b);c.locator('[data-pu=on]').last.click();c.wait_for_timeout(3600 if b in('svc','srv','net') else 900);t=c.inner_text('#pue') if c.locator('#pue').count() else '';ck(b+': السبب والحل',w in t and x in t,(t,toast(c)));c.screenshot(path=S+b+'.png')
     c.evaluate("B='once';Notification.permission='default'");n=c.evaluate('N()');c.evaluate("0");c.locator('[data-pu=on]').last.click();c.wait_for_timeout(800);ck('بعد كل الأخطاء تتفعل','شغالة بهذا الموبايل' in c.inner_text('#v') and c.locator('#pue').count()==0,c.inner_text('#v')[:200]);ck('عرض',wide(c)<=390)
